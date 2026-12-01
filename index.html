@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Table de blackjack rétro, plein écran et jouable aux gestes.">
+<meta name="description" content="Retro full-screen blackjack table, played with gestures.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -85,57 +85,57 @@ details li{margin:3px 0}
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div><div class="bgv" aria-hidden="true"></div>
-<canvas id="cv" aria-label="Table de blackjack, jeu au toucher et aux gestes"></canvas>
+<canvas id="cv" aria-label="Blackjack table, played with taps and swipes"></canvas>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="home" id="home">
-  <div><h1 class="ttl">Blackjack</h1><p class="sub">Le blackjack paie 3 pour 2</p></div>
+  <div><h1 class="ttl">Blackjack</h1><p class="sub">Blackjack pays 3 to 2</p></div>
   <div class="hbot">
-    <p class="hbank">Solde <b id="hbank">1 000 €</b></p>
-    <div class="rules" role="radiogroup" aria-label="Règles de la table"><button role="radio" data-r="us">Américaines</button><button role="radio" data-r="eu">Européennes</button></div>
-    <button class="play" id="play">Jouer</button>
-    <button class="howb" id="how">Comment jouer</button>
+    <p class="hbank">Balance <b id="hbank">€1,000</b></p>
+    <div class="rules" role="radiogroup" aria-label="Table rules"><button role="radio" data-r="us">American</button><button role="radio" data-r="eu">European</button></div>
+    <button class="play" id="play">Play</button>
+    <button class="howb" id="how">How to play</button>
   </div>
 </div>
-<button class="mb" id="menu" aria-label="Menu et options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button class="mb" id="menu" aria-label="Menu and options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-label="Options">
-    <div class="ph"><h2>Options</h2><button class="x" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <label><input type="checkbox" id="hint"> Conseil de stratégie de base</label>
-    <label><input type="checkbox" id="eu"> <span>Règles européennes <small>· entre deux donnes</small></span></label>
-    <label><input type="checkbox" id="snd" checked> Son</label>
-    <div class="seg" role="radiogroup" aria-label="Dos des cartes"><span>Dos des cartes</span>
-      <label><input type="radio" name="bk" value="red"> Rouge</label><label><input type="radio" name="bk" value="blue"> Bleu</label></div>
-    <button class="wide" id="fsb">Plein écran</button>
-    <button class="wide" id="tohome">Retour à l'accueil</button>
-    <button class="wide" id="reload">Remettre le solde à 1 000 €</button>
+    <div class="ph"><h2>Options</h2><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label><input type="checkbox" id="hint"> Basic strategy hints</label>
+    <label><input type="checkbox" id="eu"> <span>European rules <small>· between hands</small></span></label>
+    <label><input type="checkbox" id="snd" checked> Sound</label>
+    <div class="seg" role="radiogroup" aria-label="Card backs"><span>Card backs</span>
+      <label><input type="radio" name="bk" value="red"> Red</label><label><input type="radio" name="bk" value="blue"> Blue</label></div>
+    <button class="wide" id="fsb">Full screen</button>
+    <button class="wide" id="tohome">Back to home</button>
+    <button class="wide" id="reload">Reset balance to €1,000</button>
     <p id="stats"></p>
-    <h3>Gestes</h3>
+    <h3>Gestures</h3>
     <ul class="gest">
-      <li><b>Toucher</b><span>Tirer une carte. Entre deux donnes : nouvelle donne.</span></li>
-      <li><b>Glisser ← →</b><span>Rester</span></li>
-      <li><b>Glisser ↑</b><span>Doubler. Pendant la mise : distribuer.</span></li>
-      <li><b>Glisser ↓</b><span>Séparer. Pendant la mise : reprendre la mise.</span></li>
-      <li><b>Appui long</b><span>Abandonner (règles américaines)</span></li>
-      <li><b>Mise</b><span>Touchez les jetons en bas, puis le cercle ou glissez ↑.</span></li>
+      <li><b>Tap</b><span>Hit. Between hands: deal the next hand.</span></li>
+      <li><b>Swipe ← →</b><span>Stand</span></li>
+      <li><b>Swipe ↑</b><span>Double down. While betting: deal.</span></li>
+      <li><b>Swipe ↓</b><span>Split. While betting: take back your bet.</span></li>
+      <li><b>Hold</b><span>Surrender (American rules)</span></li>
+      <li><b>Bet</b><span>Tap the chips at the bottom, then the circle, or swipe ↑.</span></li>
     </ul>
     <details>
-      <summary>Règles de la table</summary>
+      <summary>Table rules</summary>
       <ul>
-        <li>Sabot de 6 jeux, remélangé quand la carte de coupe sort (environ 75 % du sabot).</li>
-        <li>Le croupier tire jusqu'à 16 et reste sur tous les 17, y compris 17 souple.</li>
-        <li>Règles américaines (par défaut) : avec un As ou une figure visible, le croupier vérifie s'il a blackjack avant que vous jouiez.</li>
-        <li>Blackjack payé 3 pour 2, assurance payée 2 pour 1.</li>
-        <li>Doublement sur deux cartes quelconques, y compris après séparation.</li>
-        <li>Séparation de deux cartes de même valeur, jusqu'à 4 mains. As séparés : une seule carte chacun ; 21 après séparation n'est pas un blackjack.</li>
-        <li>Abandon tardif sur les deux premières cartes : vous récupérez la moitié de la mise.</li>
-        <li>Mise de 5 à 500 €. Le solde est gardé dans ce navigateur.</li>
+        <li>6-deck shoe, reshuffled when the cut card comes out (about 75% through the shoe).</li>
+        <li>Dealer draws to 16 and stands on all 17s, including soft 17.</li>
+        <li>American rules (default): with an Ace or ten-value card showing, the dealer checks for blackjack before you play.</li>
+        <li>Blackjack pays 3 to 2, insurance pays 2 to 1.</li>
+        <li>Double down on any two cards, including after a split.</li>
+        <li>Split any two cards of equal value, up to 4 hands. Split Aces get one card each; 21 after a split is not a blackjack.</li>
+        <li>Late surrender on your first two cards: you get half your bet back.</li>
+        <li>Bets from €5 to €500. Your balance is saved on this device.</li>
       </ul>
-      <p style="margin:12px 0 0;font-weight:600">Règles européennes</p>
+      <p style="margin:12px 0 0;font-weight:600">European rules</p>
       <ul>
-        <li>Pas de carte cachée : le croupier ne reçoit sa deuxième carte qu'après que vous avez joué.</li>
-        <li>S'il fait blackjack, il gagne toutes vos mises, y compris les doublements et les mains séparées.</li>
-        <li>Doublement seulement sur un total de 9, 10 ou 11. Pas d'abandon.</li>
-        <li>L'assurance reste proposée face à un As ; elle se règle quand le croupier tire sa deuxième carte.</li>
+        <li>No hole card: the dealer takes a second card only after you have played.</li>
+        <li>A dealer blackjack wins all your bets, including doubles and split hands.</li>
+        <li>Double down on 9, 10 or 11 only. No surrender.</li>
+        <li>Insurance is still offered against an Ace; it is settled when the dealer draws a second card.</li>
       </ul>
     </details>
   </div>
@@ -155,9 +155,9 @@ const PIPS={2:[[1,0],[1,1]],3:[[1,0],[1,.5],[1,1]],4:[[0,0],[2,0],[0,1],[2,1]],5
   6:[[0,0],[2,0],[0,.5],[2,.5],[0,1],[2,1]],7:[[0,0],[2,0],[1,.25],[0,.5],[2,.5],[0,1],[2,1]],
   8:[[0,0],[2,0],[1,.25],[0,.5],[2,.5],[1,.75],[0,1],[2,1]],9:[[0,0],[2,0],[0,1/3],[2,1/3],[1,.5],[0,2/3],[2,2/3],[0,1],[2,1]],
   10:[[0,0],[2,0],[1,1/6],[0,1/3],[2,1/3],[0,2/3],[2,2/3],[1,5/6],[0,1],[2,1]]};
-const LBL={hit:'Tirer',stand:'Rester',double:'Doubler',split:'Séparer',surr:'Abandonner'};
-const RES={bj:['BLACKJACK','#d9b15a','#231805'],win:['GAGNÉ','#2fa860','#fff'],lose:['PERDU','#8e1630','#fff'],push:['ÉGALITÉ','#e8e1cf','#231805'],bust:['DÉPASSÉ','#8e1630','#fff'],sur:['ABANDON','#5b5b5b','#fff']};
-const money=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2});
+const LBL={hit:'Hit',stand:'Stand',double:'Double',split:'Split',surr:'Surrender'};
+const RES={bj:['BLACKJACK','#d9b15a','#231805'],win:['WIN','#2fa860','#fff'],lose:['LOSE','#8e1630','#fff'],push:['PUSH','#e8e1cf','#231805'],bust:['BUST','#8e1630','#fff'],sur:['SURRENDER','#5b5b5b','#fff']};
+const money=new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2});
 const fmt=n=>money.format(n);
 const isRed=s=>s==='H'||s==='D';
 const v=c=>c.r==='A'?11:'JQK'.includes(c.r)&&c.r.length===1?10:+c.r;
@@ -323,7 +323,7 @@ function aceCard(g,s,col){
     /* banderole */
     g.fillStyle=PAPER;g.strokeStyle=col;g.lineWidth=.5;
     g.beginPath();g.moveTo(X-18,Y+20.5);g.lineTo(X-12.5,Y+19.2);g.quadraticCurveTo(X,Y+22.8,X+12.5,Y+19.2);g.lineTo(X+18,Y+20.5);g.lineTo(X+15,Y+23);g.lineTo(X+18,Y+25.6);g.lineTo(X+12.5,Y+24.9);g.quadraticCurveTo(X,Y+28.6,X-12.5,Y+24.9);g.lineTo(X-18,Y+25.6);g.lineTo(X-15,Y+23);g.closePath();g.fill();g.stroke();
-    g.fillStyle=col;g.font=`700 4.6px ${IDXF}`;g.textAlign='center';g.textBaseline='middle';g.fillText('AS  DE  PIQUE',X,Y+24);
+    g.fillStyle=col;g.font=`700 4.6px ${IDXF}`;g.textAlign='center';g.textBaseline='middle';g.fillText('ACE  OF  SPADES',X,Y+24);
   }else{
     for(const fx of[-1,1]){curl(g,X+fx*3.5,Y+15,1,fx,1,.45);curl(g,X+fx*3.5,Y-15,1,fx,-1,.45)}
     engravedSuit(g,s,X,Y,s==='D'?28:26,col);
@@ -377,10 +377,10 @@ function renderFelt(){
   const gr=g.createRadialGradient(cw/2,ch*.55,30,cw/2,ch*.5,Math.max(cw,ch)*.8);gr.addColorStop(0,'#17804e');gr.addColorStop(1,'#073a1f');g.fillStyle=gr;g.fillRect(0,0,cw,ch);
   for(let i=0;i<9000;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.03)':'rgba(0,0,0,.06)';g.fillRect(Math.random()*cw,Math.random()*ch,1.6,1.6)}
   g.setTransform(P,0,0,P,OX,OY);
-  arcText(g,'LE BLACKJACK PAIE 3 POUR 2',318,`700 16px ${FONT}`,'#e3c27a');
-  arcText(g,eu?'Sans carte cachée · le croupier reste sur tous les 17':'Le croupier tire à 16 et reste sur tous les 17',339,`italic 400 11px ${FONT}`,'rgba(255,255,255,.78)');
+  arcText(g,'BLACKJACK PAYS 3 TO 2',318,`700 16px ${FONT}`,'#e3c27a');
+  arcText(g,eu?'No hole card · dealer stands on all 17s':'Dealer draws to 16 and stands on all 17s',339,`italic 400 11px ${FONT}`,'rgba(255,255,255,.78)');
   g.strokeStyle='#e3c27a';g.lineWidth=1.1;for(const R of[352,377]){g.beginPath();g.arc(W/2,ARC-318,R,Math.PI/2-.7,Math.PI/2+.7);g.stroke()}
-  arcText(g,'ASSURANCE PAIE 2 POUR 1',365,`700 11px ${FONT}`,'#e3c27a');
+  arcText(g,'INSURANCE PAYS 2 TO 1',365,`700 11px ${FONT}`,'#e3c27a');
   g.strokeStyle='rgba(227,194,122,.85)';g.lineWidth=2;g.beginPath();g.arc(W/2,BETY,32,0,6.283);g.stroke();
   g.lineWidth=.8;g.beginPath();g.arc(W/2,BETY,27,0,6.283);g.stroke();
   return c;
@@ -393,7 +393,7 @@ function newShoe(){shoe=[];for(let d=0;d<DECKS;d++)for(const s of SUITS)for(cons
   cutAt=Math.floor(shoe.length*(.22+Math.random()*.06));needShuffle=false;discCount=0;cutFx=null}
 function take(){if(!shoe.length)newShoe();return shoe.pop()}
 /* la carte de coupe jaune arrive en tête du sabot : le croupier la sort, on finit la donne, puis on mélange */
-async function cutOut(){cutFx={t0:performance.now()/1000,back:0};banner={t:'Carte de coupe !',s:'Dernière donne avant le mélange',l:2.4,c:'#ffd84a'};cutSnd();buzz([25,60,25,60,40]);hudDirty=true;await wait(GL&&!RMo?2050:900)}
+async function cutOut(){cutFx={t0:performance.now()/1000,back:0};banner={t:'Cut card!',s:'Last hand before the shuffle',l:2.4,c:'#ffd84a'};cutSnd();buzz([25,60,25,60,40]);hudDirty=true;await wait(GL&&!RMo?2050:900)}
 function hv(cs){let t=0,a=0;for(const c of cs){t+=v(c);if(c.r==='A')a++}while(t>21&&a){t-=10;a--}return{t,soft:a>0}}
 const isBJ=h=>!h.split&&h.cards.length===2&&hv(h.cards).t===21;
 
@@ -599,8 +599,8 @@ function rackCounts(v){let r=Math.floor(Math.round(v*100)/500)*5;const c={5:0,25
   c[25]=(r/25)%4;while(c[25]<4&&r>=25*(c[25]+4))c[25]+=4;r-=25*c[25];
   c[100]=(r/100)%5;while(c[100]<3&&r>=100*(c[100]+5))c[100]+=5;r-=100*c[100];c[500]=r/500;return c}
 const RACK=[5,25,100,500],rackX=i=>W/2+(i-1.5)*64,BZ=()=>H-48;
-const GEST=[['hit','●','Toucher','Tirer'],['stand','↔','Glisser','Rester'],['double','↑','Glisser','Doubler'],['split','↓','Glisser','Séparer'],['surr','◎','Appui long','Abandon']];
-function insBtns(){const y=BZ();return[{x:W/2-84,y:y-6,w:156,h:44,t:'Assurance '+fmt(hands[0]?hands[0].bet/2:0),a:true},{x:W/2+86,y:y-6,w:132,h:44,t:'Non merci',a:false}]}
+const GEST=[['hit','●','Tap','Hit'],['stand','↔','Swipe','Stand'],['double','↑','Swipe','Double'],['split','↓','Swipe','Split'],['surr','◎','Hold','Surrender']];
+function insBtns(){const y=BZ();return[{x:W/2-84,y:y-6,w:156,h:44,t:'Insurance '+fmt(hands[0]?hands[0].bet/2:0),a:true},{x:W/2+86,y:y-6,w:132,h:44,t:'No thanks',a:false}]}
 function txt(t,x,y,font,col,align='center'){cx.font=font;cx.fillStyle=col;cx.textAlign=align;cx.textBaseline='middle';cx.fillText(t,x,y)}
 /* ---------- accueil : éventail de cartes animées en 3D ---------- */
 const HOMEC=[['A','S'],['K','H'],['Q','D'],['J','C'],['10','S']];
@@ -747,7 +747,7 @@ function draw(){
   if(state==='home'){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(P,0,0,P,OX,OY);drawHome();return}
   if(GL){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(P,0,0,P,OX,OY);GL.sink=[]}
   else{cx.setTransform(1,0,0,1,0,0);if(!felt)felt=renderFelt();cx.drawImage(felt,0,0);cx.setTransform(P,0,0,P,OX,OY);drawDiscard();drawShoe()}
-  {const ip=inPlay(),t='Solde '+fmt(bank+ip),sub=ip>0?'Disponible '+fmt(bank)+' · En jeu '+fmt(ip):null;
+  {const ip=inPlay(),t='Balance '+fmt(bank+ip),sub=ip>0?'Available '+fmt(bank)+' · In play '+fmt(ip):null;
    cx.font='700 13px Inter,sans-serif';let w=cx.measureText(t).width;if(sub){cx.font='600 10.5px Inter,sans-serif';w=Math.max(w,cx.measureText(sub).width)}w+=22;
    const h=sub?42:28;cx.fillStyle='rgba(4,24,13,.65)';cx.beginPath();cx.roundRect(56,10,w,h,14);cx.fill();cx.strokeStyle='rgba(227,194,122,.55)';cx.lineWidth=1;cx.stroke();
    txt(t,56+w/2,sub?22:24.5,'700 13px Inter,sans-serif','#fff');if(sub)txt(sub,56+w/2,38,'600 10.5px Inter,sans-serif','#e3c27a')}
@@ -777,7 +777,7 @@ function draw(){
   for(const h of hands)for(const s of h.cards)paint(s);
 
   const dv=dealer.filter(seen);
-  if(dv.length&&state!=='bet'){const d=hv(dv).t;tpill(DCX,162,dv.length===2&&dealer.length===2&&d===21?'BLACKJACK':d>21?d+' · DÉPASSÉ':handText(dv),'rgba(8,30,18,.85)','#fff',11)}
+  if(dv.length&&state!=='bet'){const d=hv(dv).t;tpill(DCX,162,dv.length===2&&dealer.length===2&&d===21?'BLACKJACK':d>21?d+' · BUST':handText(dv),'rgba(8,30,18,.85)','#fff',11)}
   hands.forEach((h,j)=>{
     const hs=h.cards.filter(seen);if(!hs.length)return;const act=state==='play'&&j===cur,bottom=PY0+(1-h.sc)*CH*.6+CH*h.sc+12;
     tpill(h.x,bottom,isBJ(h)&&hs.length===2&&state!=='done'?'BLACKJACK':handText(hs),act?'#d9b15a':'rgba(8,30,18,.85)',act?'#231805':'#fff',11,act?'#fff5d6':null);
@@ -787,7 +787,7 @@ function draw(){
   /* zone du bas */
   const by=BZ();
   if(state==='bet'){
-    if(bank+bet<MIN){ttxt('Solde épuisé',W/2,PY0+36,`700 16px ${FONT}`,'#ffe08a');ttxt('Touchez pour recharger 1 000 €',W/2,PY0+60,'600 13px Inter,sans-serif','rgba(255,255,255,.8)')}
+    if(bank+bet<MIN){ttxt('Out of chips',W/2,PY0+36,`700 16px ${FONT}`,'#ffe08a');ttxt('Tap to reload €1,000',W/2,PY0+60,'600 13px Inter,sans-serif','rgba(255,255,255,.8)')}
     else{
       /* les piles du rack représentent exactement le solde disponible, réparti comme à la caisse */
       const rc=rackCounts(bank);
@@ -795,16 +795,16 @@ function draw(){
         cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(x+2.5,by+15,24,12.5,0,0,6.283);cx.fill();cx.restore();
         if(!n)chip3d(x,by+9,val,21,true,ok?.5:.2);else for(let j=0;j<k;j++)chip3d(x,by+9-j*4.6,val,21,j===k-1,a);
         if(n>8)txt('×'+n,x+20,by+9-(k-1)*4.6-12,'700 10px Inter,sans-serif','#ffe08a')});
-      const L=bet?['Touchez la mise ou glissez ↑ pour distribuer','Glissez ↓ pour reprendre la mise']:lastBet&&bank>=lastBet?['Touchez un jeton pour miser','Touchez le cercle pour remiser '+fmt(lastBet)]:['Touchez un jeton pour miser','Mise de 5 à 500 €'];
+      const L=bet?['Tap the bet or swipe ↑ to deal','Swipe ↓ to take back your bet']:lastBet&&bank>=lastBet?['Tap a chip to bet','Tap the circle to rebet '+fmt(lastBet)]:['Tap a chip to bet','Bets from €5 to €500'];
       ttxt(L[0],W/2,PY0+36,'600 14px Inter,sans-serif','rgba(255,255,255,.92)');ttxt(L[1],W/2,PY0+58,'400 13px Inter,sans-serif','rgba(255,255,255,.65)');
     }
   }else if(state==='ins'){
     for(const b of insBtns()){cx.fillStyle=b.a?'#d9b15a':'rgba(8,30,18,.85)';cx.beginPath();cx.roundRect(b.x-b.w/2,b.y-b.h/2,b.w,b.h,12);cx.fill();
       cx.strokeStyle=b.a?'#fff5d6':'rgba(227,194,122,.6)';cx.lineWidth=1.2;cx.stroke();txt(b.t,b.x,b.y+.5,'700 14px Inter,sans-serif',b.a?'#231805':'#fff')}
-    txt('Glissez ↑ pour assurer, ↓ pour refuser',W/2,by+33,'400 12px Inter,sans-serif','rgba(255,255,255,.7)');
+    txt('Swipe ↑ to insure, ↓ to decline',W/2,by+33,'400 12px Inter,sans-serif','rgba(255,255,255,.7)');
   }else if(state==='done'){
-    txt('Touchez pour la donne suivante',W/2,by-8,'600 15px Inter,sans-serif','#fff');
-    txt(lastBet&&bank>=lastBet?'Glissez ↑ : même mise ('+fmt(lastBet)+') et distribuer':'Mise suivante à choisir',W/2,by+16,'400 13px Inter,sans-serif','rgba(255,255,255,.68)');
+    txt('Tap for the next hand',W/2,by-8,'600 15px Inter,sans-serif','#fff');
+    txt(lastBet&&bank>=lastBet?'Swipe ↑: same bet ('+fmt(lastBet)+') and deal':'Choose your next bet',W/2,by+16,'400 13px Inter,sans-serif','rgba(255,255,255,.68)');
   }else if(hands.length){
     const can=state==='play'&&!busy,o=opts(),rec=can&&$('hint').checked?advise():null;
     GEST.forEach(([a,g,how,lab],i)=>{const x=W*(i+.5)/5,ok=can&&o[a],r=rec===a;
@@ -814,7 +814,7 @@ function draw(){
       txt(lab,x,by+10,'700 12px Inter,sans-serif',r?'#ffe08a':'#fff');
       txt(how,x,by+24,'400 10px Inter,sans-serif','rgba(255,255,255,.65)');
       cx.globalAlpha=1});
-    if(hands.length>1&&state==='play')txt('Main '+(cur+1)+' sur '+hands.length,W/2,by-42,'600 12px Inter,sans-serif','rgba(255,255,255,.75)');
+    if(hands.length>1&&state==='play')txt('Hand '+(cur+1)+' of '+hands.length,W/2,by-42,'600 12px Inter,sans-serif','rgba(255,255,255,.75)');
   }
 
   if(cutFx&&!cutFx.back&&!RMo){const p=performance.now()/1000-cutFx.t0;if(p>.35&&p<2.2){const a=Math.sin((p-.35)/1.85*Math.PI)*.3,x0=-OX/P,y0=-OY/P,w=cv.width/P,hh=cv.height/P,
@@ -836,7 +836,7 @@ function draw(){
   if(ptr&&ptr.lpOn&&!ptr.moved){const k=Math.min(1,(performance.now()-ptr.t0)/LP),[x,y]=ptr.pts[ptr.pts.length-1];
     cx.strokeStyle='rgba(255,255,255,.25)';cx.lineWidth=4;cx.beginPath();cx.arc(x,y,30,0,6.283);cx.stroke();
     cx.strokeStyle='#ffe08a';cx.beginPath();cx.arc(x,y,30,-Math.PI/2,-Math.PI/2+k*6.283);cx.stroke();
-    if(k>.25)txt('Abandon',x,y-44,'700 13px Inter,sans-serif','#ffe08a')}
+    if(k>.25)txt('Surrender',x,y-44,'700 13px Inter,sans-serif','#ffe08a')}
 }
 let last=performance.now();
 /* ---------- moteur 3D temps réel (three.js) : sabot, cartes dedans, cartes en vol ---------- */
@@ -877,10 +877,10 @@ function initGL(T){try{
     const gr=g.createRadialGradient(w/2,h*.5,30,w/2,h*.5,Math.max(w,h)*.55);gr.addColorStop(0,'#17804e');gr.addColorStop(.75,'#0b5a31');gr.addColorStop(1,'#063a20');g.fillStyle=gr;g.fillRect(0,0,w,h);
     for(let i=0;i<26000;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.03)':'rgba(0,0,0,.06)';g.fillRect(Math.random()*w,Math.random()*h,2,2)}
     g.setTransform(TS,0,0,TS,MX*TS,MY*TS);
-    arcText(g,'LE BLACKJACK PAIE 3 POUR 2',318,`700 16px ${FONT}`,'#e3c27a');
-    arcText(g,eu?'Sans carte cachée · le croupier reste sur tous les 17':'Le croupier tire à 16 et reste sur tous les 17',339,`italic 400 11px ${FONT}`,'rgba(255,255,255,.78)');
+    arcText(g,'BLACKJACK PAYS 3 TO 2',318,`700 16px ${FONT}`,'#e3c27a');
+    arcText(g,eu?'No hole card · dealer stands on all 17s':'Dealer draws to 16 and stands on all 17s',339,`italic 400 11px ${FONT}`,'rgba(255,255,255,.78)');
     g.strokeStyle='#e3c27a';g.lineWidth=1.1;for(const Rr of[352,377]){g.beginPath();g.arc(W/2,ARC-318,Rr,Math.PI/2-.7,Math.PI/2+.7);g.stroke()}
-    arcText(g,'ASSURANCE PAIE 2 POUR 1',365,`700 11px ${FONT}`,'#e3c27a');
+    arcText(g,'INSURANCE PAYS 2 TO 1',365,`700 11px ${FONT}`,'#e3c27a');
     g.strokeStyle='rgba(227,194,122,.85)';g.lineWidth=2;g.beginPath();g.arc(W/2,BETY,32,0,6.283);g.stroke();g.lineWidth=.8;g.beginPath();g.arc(W/2,BETY,27,0,6.283);g.stroke();
     tableTex.needsUpdate=true;drawDisc();
   }
@@ -1000,7 +1000,7 @@ function initGL(T){try{
   const cutTex=cv2(136,190,g=>{g.fillStyle='#e9b800';g.beginPath();g.roundRect(0,0,136,190,12);g.fill();
     const gr=g.createLinearGradient(0,0,136,190);gr.addColorStop(0,'#ffe35a');gr.addColorStop(.5,'#ffcf1a');gr.addColorStop(1,'#f2b700');g.fillStyle=gr;g.beginPath();g.roundRect(4,4,128,182,9);g.fill();
     g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.moveTo(0,40);g.lineTo(136,-10);g.lineTo(136,20);g.lineTo(0,70);g.fill();
-    g.save();g.translate(68,95);g.rotate(-Math.PI/2);g.fillStyle='rgba(120,80,0,.55)';g.font='700 19px "Libre Baskerville",Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('CARTE DE COUPE',0,0);g.restore()});
+    g.save();g.translate(68,95);g.rotate(-Math.PI/2);g.fillStyle='rgba(120,80,0,.55)';g.font='700 19px "Libre Baskerville",Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('CUT CARD',0,0);g.restore()});
   const cg=new T.PlaneGeometry(CW,CH);cg.rotateX(-Math.PI/2);
   const cutCard=new T.Group(),cutMesh=new T.Mesh(cg,new T.MeshStandardMaterial({map:cutTex,roughness:.28,metalness:.05,envMapIntensity:.7,alphaTest:.5,side:T.DoubleSide}));cutMesh.castShadow=true;cutCard.add(cutMesh);
   const haloTex=cv2(128,128,g=>{const r=g.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'rgba(255,236,150,1)');r.addColorStop(.35,'rgba(255,200,60,.55)');r.addColorStop(1,'rgba(255,180,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
@@ -1101,7 +1101,7 @@ async function startRound(){
   hands=[{cards:[],bet,x:W/2,sc:1}];bet=0;cur=0;ins=0;dealer=[];banner=null;state='deal';ui();save();
   await deal(hands[0].cards);await deal(dealer);await deal(hands[0].cards);if(!eu)await deal(dealer,false);await wait(200);
   if(dealer[0].r==='A'){if(bank>=hands[0].bet/2){state='ins';busy=false;ui();return}
-    banner={t:'Pas d\'assurance possible',s:'Disponible '+fmt(bank)+' pour '+fmt(hands[0].bet/2)+' requis',l:1.8};await wait(900)}
+    banner={t:'Insurance unavailable',s:'Available '+fmt(bank)+', '+fmt(hands[0].bet/2)+' needed',l:1.8};await wait(900)}
   await afterIns();
 }
 async function insurance(yes){
@@ -1112,11 +1112,11 @@ async function insurance(yes){
 async function afterIns(){
   state='deal';busy=true;ui();const h=hands[0],up=dealer[0];
   if(!eu&&(up.r==='A'||v(up)===10)){
-    banner={t:'Le croupier vérifie sa carte…',l:1.2};await wait(250);if(dealer[1]){dealer[1].peekT=performance.now()/1000;if(!GL)dealer[1].peek2d=1}flick();await wait(1100);
+    banner={t:'Dealer checks the hole card…',l:1.2};await wait(250);if(dealer[1]){dealer[1].peekT=performance.now()/1000;if(!GL)dealer[1].peek2d=1}flick();await wait(1100);
     if(hv(dealer).t===21){dealer[1].up=true;flick();await wait(700);
-      let note=null;if(ins){bank+=ins*3;note='Assurance payée '+fmt(ins*2);ins=0}
+      let note=null;if(ins){bank+=ins*3;note='Insurance pays '+fmt(ins*2);ins=0}
       return settle(note)}
-    if(ins){ins=0;banner={t:'Pas de blackjack',s:'Assurance perdue',l:1.8};await wait(600)}
+    if(ins){ins=0;banner={t:'No blackjack',s:'Insurance lost',l:1.8};await wait(600)}
   }
   if(isBJ(h)){if(eu){if(v(up)>=10)return dealerPlay();return settle()}dealer[1].up=true;flick();await wait(700);return settle()}
   state='play';busy=false;ui();
@@ -1144,7 +1144,7 @@ async function dealerPlay(){
   state='dealer';busy=true;ui();
   if(eu){await deal(dealer);await wait(350)}else{dealer[1].up=true;flick();await wait(700)}
   let note=null;
-  if(eu&&ins){if(hv(dealer).t===21){bank+=ins*3;note='Assurance payée '+fmt(ins*2)}else note='Assurance perdue';ins=0}
+  if(eu&&ins){if(hv(dealer).t===21){bank+=ins*3;note='Insurance pays '+fmt(ins*2)}else note='Insurance lost';ins=0}
   const dbj=dealer.length===2&&hv(dealer).t===21;
   if(!dbj&&hands.some(h=>h.res!=='bust'&&h.res!=='sur'&&!isBJ(h)))while(hv(dealer).t<17){await deal(dealer);await wait(260)}
   await wait(300);settle(note);
@@ -1159,7 +1159,7 @@ function settle(note){
     ret+=h.back;staked+=h.bet;if(h.back>h.bet)stats.w++;else if(h.back<h.bet)stats.l++;
   }
   bank+=ret;const net=ret-staked;
-  banner={t:hands.some(h=>h.res==='bj')?'Blackjack ! +'+fmt(net):net>0?'Vous gagnez '+fmt(net):net<0?'Vous perdez '+fmt(-net):'Égalité, mise rendue',s:note||(dbj?'Blackjack du croupier':d>21?'Le croupier dépasse 21':null),c:net>0?'#ffe08a':'#fff',l:99};
+  banner={t:hands.some(h=>h.res==='bj')?'Blackjack! +'+fmt(net):net>0?'You win '+fmt(net):net<0?'You lose '+fmt(-net):'Push, bet returned',s:note||(dbj?'Dealer blackjack':d>21?'Dealer busts':null),c:net>0?'#ffe08a':'#fff',l:99};
   net>0?winSnd(hands.some(h=>h.res==='bj')):net<0?loseSnd():tone(660,.12,'sine',.05);
   if(net>0)setTimeout(()=>chipCascade(6+Math.min(8,hands.length*3)),430);
   state='done';busy=false;save();ui();
@@ -1168,14 +1168,14 @@ function ui(){hudDirty=true;
   $('hbank').textContent=fmt(bank+bet);$('tohome').disabled=state!=='bet'||busy;
   for(const b of document.querySelectorAll('.rules button'))b.setAttribute('aria-checked',String((b.dataset.r==='eu')===eu));
   $('eu').disabled=state!=='bet'||busy;$('reload').disabled=state!=='bet'||busy;
-  $('stats').textContent=stats.p?`${stats.p} mains jouées · ${stats.w} gagnées · ${stats.l} perdues`:'Aucune main jouée pour l\'instant.';
+  $('stats').textContent=stats.p?`${stats.p} hand${stats.p>1?'s':''} played · ${stats.w} won · ${stats.l} lost`:'No hands played yet.';
 }
 async function newRound(mode){
   if(busy||state!=='done')return;busy=true;
   sprites.forEach((s,i)=>{s.gone=true;s.up=false;s.delay=i*.045;s.vr=(Math.random()-.5)*6;s.ox=s.oy=s.er=0});
   if(sprites.length)sweep();
   dealer=[];hands=[];banner=null;state='bet';bet=0;ui();
-  if(needShuffle){await wait(400);if(cutFx&&GL&&!RMo){cutFx.back=performance.now()/1000;cardSlide();await wait(700)}newShoe();riffle();banner={t:'Mélange du sabot',s:'6 jeux, nouvelle carte de coupe',l:1.6};await wait(900)}
+  if(needShuffle){await wait(400);if(cutFx&&GL&&!RMo){cutFx.back=performance.now()/1000;cardSlide();await wait(700)}newShoe();riffle();banner={t:'Shuffling the shoe',s:'6 decks, new cut card',l:1.6};await wait(900)}
   if(lastBet&&bank>=lastBet){bank-=lastBet;bet=lastBet;clack()}
   busy=false;ui();
   if(mode==='deal'&&bet>=MIN){await wait(420);startRound()}
@@ -1187,19 +1187,19 @@ const say=(t,c)=>{pop={t,c,l:.9,L:.9}};
 function toL(e){const r=cv.getBoundingClientRect(),d=cv.width/r.width;return[((e.clientX-r.left)*d-OX)/P,((e.clientY-r.top)*d-OY)/P]}
 function doAct(a){
   if(state!=='play'||busy)return;
-  if(!opts()[a]){banner={t:LBL[a]+' impossible ici',l:1.1};buzz([20,40,20]);tone(180,.12,'sine',.05);return}
+  if(!opts()[a]){banner={t:'Can\'t '+LBL[a].toLowerCase()+' now',l:1.1};buzz([20,40,20]);tone(180,.12,'sine',.05);return}
   say(LBL[a]);buzz(12);act(a);
 }
-function placeChip(val){if(bank>=val&&bet+val<=MAX){bank-=val;bet+=val;pendingBet+=val;buzz(8);const n=chipList(bet-pendingBet).length,[fx2,fy2]=tp(W/2,BETY),fy3=GL?fy2-n*3:BETY-n*3.5;flyChip(val,rackX(RACK.indexOf(val)),BZ()-14,fx2,fy3,.36,()=>{pendingBet=Math.max(0,pendingBet-val);clack()});chipLift()}else{banner={t:bet+val>MAX?'Mise maximale : 500 €':'Solde insuffisant',s:bet+val>MAX?null:'Disponible '+fmt(bank),l:1.3};tone(180,.1,'sine',.04);buzz([20,40,20])}}
+function placeChip(val){if(bank>=val&&bet+val<=MAX){bank-=val;bet+=val;pendingBet+=val;buzz(8);const n=chipList(bet-pendingBet).length,[fx2,fy2]=tp(W/2,BETY),fy3=GL?fy2-n*3:BETY-n*3.5;flyChip(val,rackX(RACK.indexOf(val)),BZ()-14,fx2,fy3,.36,()=>{pendingBet=Math.max(0,pendingBet-val);clack()});chipLift()}else{banner={t:bet+val>MAX?'Maximum bet: €500':'Insufficient balance',s:bet+val>MAX?null:'Disponible '+fmt(bank),l:1.3};tone(180,.1,'sine',.04);buzz([20,40,20])}}
 function inPlay(){if(state==='bet')return bet;if(state==='done')return 0;let t=ins;for(const h of hands)t+=h.res==='bust'?0:h.res==='sur'?h.bet/2:h.bet;return t}
 function deal0(){
   if(state!=='bet'||busy)return;
   if(!bet&&lastBet&&bank>=lastBet){bank-=lastBet;bet=lastBet;clack()}
-  if(bet>=MIN){say('Distribution');startRound()}
+  if(bet>=MIN){say('Dealing');startRound()}
 }
 function onTap(x,y){
   if(state==='bet'){
-    if(bank+bet<MIN){bank=1000;save();say('Solde rechargé');ui();return}
+    if(bank+bet<MIN){bank=1000;save();say('Balance reloaded');ui();return}
     for(let i=0;i<4;i++)if(Math.hypot(x-rackX(i),y-BZ())<28)return placeChip(RACK[i]);
     const[qx,qy]=GL?GL.toTable(x,y):[x,y];
     if(Math.hypot(qx-W/2,qy-BETY)<48){if(bet>=MIN)deal0();else if(lastBet&&bank>=lastBet){bank-=lastBet;bet=lastBet;clack()}}
@@ -1209,7 +1209,7 @@ function onTap(x,y){
   else if(state==='done')newRound('place');
 }
 function onSwipe(dir){
-  if(state==='bet'){if(dir==='up')deal0();else if(dir==='down'&&bet){bank+=bet;bet=0;say('Mise reprise','#fff');tone(900,.05)}}
+  if(state==='bet'){if(dir==='up')deal0();else if(dir==='down'&&bet){bank+=bet;bet=0;say('Bet withdrawn','#fff');tone(900,.05)}}
   else if(state==='ins'){if(dir==='up')insurance(true);else insurance(false)}
   else if(state==='play')doAct(dir==='h'?'stand':dir==='up'?'double':'split');
   else if(state==='done'){if(dir==='up')newRound('deal');else newRound('place')}
@@ -1255,12 +1255,12 @@ $('hint').addEventListener('change',()=>{try{localStorage.setItem('bj-hint',$('h
 try{$('hint').checked=localStorage.getItem('bj-hint')==='1'}catch(e){}
 $('eu').checked=eu;
 $('eu').addEventListener('change',()=>{if((state!=='bet'&&state!=='home')||busy){$('eu').checked=eu;return}eu=$('eu').checked;try{localStorage.setItem('bj-eu',eu?'1':'')}catch(e){}felt=null;
-  banner={t:eu?'Règles européennes':'Règles américaines',s:eu?'Sans carte cachée · doublement sur 9, 10, 11':'Carte cachée, vérification du blackjack',l:2.4}});
+  banner={t:eu?'European rules':'American rules',s:eu?'No hole card · double on 9, 10, 11 only':'Hole card: checking for blackjack',l:2.4}});
 for(const r of document.querySelectorAll('input[name=bk]')){r.checked=r.value===backCol;r.addEventListener('change',()=>{backCol=r.value;try{localStorage.setItem('bj-back',backCol)}catch(e){}cache.clear()})}
 $('snd').checked=!muted;
 $('snd').addEventListener('change',()=>{muted=!$('snd').checked;try{localStorage.setItem('bj-mute',muted?'1':'')}catch(e){}});
-$('reload').onclick=()=>{if(state!=='bet'||busy)return;bank=1000;bet=0;save();say('Solde : 1 000 €');closeSheet()};
-const fsLabel=()=>{$('fsb').textContent=fsEl()?'Quitter le plein écran':'Plein écran'};
+$('reload').onclick=()=>{if(state!=='bet'||busy)return;bank=1000;bet=0;save();say('Balance: €1,000');closeSheet()};
+const fsLabel=()=>{$('fsb').textContent=fsEl()?'Exit full screen':'Full screen'};
 $('fsb').onclick=async()=>{try{if(fsEl())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFs()}catch(e){}setTimeout(fsLabel,300)};
 document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
@@ -1268,7 +1268,7 @@ document.addEventListener('visibilitychange',()=>{last=performance.now()});
 function setEu(v){eu=v;$('eu').checked=v;try{localStorage.setItem('bj-eu',v?'1':'')}catch(e){}felt=null;ui()}
 for(const b of document.querySelectorAll('.rules button'))b.onclick=()=>{au();setEu(b.dataset.r==='eu');tone(1500,.03,'triangle',.03)};
 function startPlay(){au();if(!fsTried){fsTried=true;goFs()}state='bet';document.body.classList.remove('athome');felt=null;ui();riffle();
-  banner={t:eu?'Règles européennes':'Règles américaines',s:'Touchez un jeton pour miser',l:2}}
+  banner={t:eu?'European rules':'American rules',s:'Tap a chip to bet',l:2}}
 $('play').onclick=startPlay;$('how').onclick=openSheet;
 $('tohome').onclick=()=>{if(state!=='bet'||busy)return;bank+=bet;bet=0;pendingBet=0;flying=[];state='home';document.body.classList.add('athome');closeSheet();ui()};
 document.body.classList.add('athome');
