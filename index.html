@@ -469,7 +469,7 @@ function sprite(c,up){if(GL)return sprite3(c,up);const[mx,my]=shoeMouth(),[ax,ay
     vx:dx/dl*sp,vy:dy/dl*sp,vr:(Math.random()-.5)*1.5}}
 function sprite3(c,up){const m=GL.mouth(),sc=m.w/CW,len=CH*sc;let rot=Math.atan2(m.dy,m.dx)-Math.PI/2;while(rot>Math.PI/2)rot-=Math.PI;while(rot<-Math.PI/2)rot+=Math.PI;
   const cxm=m.x-m.dx*(len/2-6),cym=m.y-m.dy*(len/2-6),sp=230+Math.random()*50;
-  return{r:c.r,s:c.s,x:cxm-CW*sc/2,y:cym-CH*sc/2,sc,rot,fp:0,up,tx:0,ty:0,ts:1,tr:0,jit:(Math.random()-.5)*.07,h0:m.h,vx:m.dx*sp,vy:m.dy*sp,vr:(Math.random()-.5)*1.2}}
+  return{in3d:true,z3:99,r:c.r,s:c.s,x:cxm-CW*sc/2,y:cym-CH*sc/2,sc,rot,fp:0,up,tx:0,ty:0,ts:1,tr:0,jit:(Math.random()-.5)*.07,h0:m.h,vx:m.dx*sp,vy:m.dy*sp,vr:(Math.random()-.5)*1.2}}
 async function deal(arr,up=true){const s=sprite(take(),up);arr.push(s);sprites.push(s);cardSlide();await wait(320)}
 function layout(){
   const n=dealer.length;dealer.forEach((s,i)=>{s.tx=DCX-CW/2+(i-(n-1)/2)*26;s.ty=54;s.ts=1;s.tr=0});
@@ -486,7 +486,9 @@ function update(dt){
     s.vr=(s.vr||0)+((s.tr-s.rot)*120-(s.vr||0)*12)*dt;
     s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=s.vr*dt;s.sc+=(s.ts-s.sc)*k;if(s.sq<1)s.sq=Math.min(1,s.sq+(1-s.sq)*(1-Math.exp(-dt*6))+dt*.05);
     s.fp=s.up?Math.min(1,s.fp+dt*2.3):Math.max(0,s.fp-dt*2.3)}
-  for(const s of sprites){if(s.h0>0)s.h0=s.h0>.05?s.h0*Math.exp(-dt*4):0;s.in3d=!!GL}
+  for(const s of sprites){if(s.h0>0)s.h0=s.h0>.05?s.h0*Math.exp(-dt*6):0;s.in3d=!!GL;
+    /* carte arrivée : on la fige exactement sur sa place, sinon le ressort la fait frémir au sous-pixel */
+    if(!s.gone&&settled(s)){s.x=s.tx;s.y=s.ty;s.rot=s.tr;s.sc=s.ts;s.vx=s.vy=s.vr=0}}
   stepFly(dt);
   sprites=sprites.filter(s=>{if(s.gone&&!(s.delay>0)&&Math.abs(s.x-s.tx)<2&&Math.abs(s.y-s.ty)<2&&Math.hypot(s.vx||0,s.vy||0)<30){discCount++;return false}return true});
   if(banner&&banner.l<90){banner.l-=dt;if(banner.l<=0)banner=null}
@@ -519,7 +521,7 @@ function persp(im,th,w,h){
   cx.fillStyle=gr;cx.fill();
 }
 function paint(s){
-  if(s.in3d)return;
+  if(GL||s.in3d)return;
   const w=CW*s.sc,h=CH*s.sc,dist=Math.hypot(s.tx-s.x,s.ty-s.y),th=s.fp*Math.PI;
   const fl=s.fp>0&&s.fp<1?Math.sin(th):0,lift=RMo?0:Math.min(1.2,dist/100)*.9+fl*.9,L=1+lift*.1;
   const ox=s.x+w/2+(s.ox||0),oy=s.y+h/2-lift*10+(s.oy||0),ca=Math.max(.1,Math.abs(Math.cos(th))),ss=1+lift*.16,rot=s.rot+(s.jit||0)+(s.er||0);
@@ -923,7 +925,7 @@ function initGL(T){try{
   const TL=16,tg=new T.PlaneGeometry(TL,2*zi);tg.rotateX(-Math.PI/2);
   {const p=tg.attributes.position,uv=tg.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);uv.setXY(i,(z+zi)/(2*zi),(x+TL/2)/TL*(TL/(2*zi*CH/CW)))}uv.needsUpdate=true}
   const tongue=new T.Mesh(tg,M.tongue);tongue.position.set(TX0+TL/2,9.6,0);tongue.castShadow=true;shoeG.add(tongue);
-  let lastLevel=-1,lastBack=null;
+  let lastLevel=-1,lastBack=null,lastSig='',forceRender=true;
   function setLevel(){const has=shoe.length>0,Tt=3+58*shoeLevel();stack.visible=tongue.visible=has;
     stack.scale.x=Math.max(.5,Tt);pusher.position.x=Tt+.3;knob.position.set(Tt+9.3,YT+3.7,0);stripe.repeat.set(Math.max(.5,Tt)/1.6,1);stackG.updateMatrixWorld(true)}
   function place(){const cxl=W-84,cyl=104,c=Math.cos(TH),s=Math.sin(TH);shoeG.position.set(cxl-W/2-c*L/2*S3,0,cyl-H/2+s*L/2*S3);shoeG.updateMatrixWorld(true)}
@@ -951,10 +953,10 @@ function initGL(T){try{
   const live=new Map();
   function mesh(s){const g=new T.Group(),pk=new T.Group(),flip=new T.Group();g.add(pk);pk.add(flip);
     const fm=new T.MeshBasicMaterial({map:tex(s.r+s.s),alphaTest:.5}),bm=new T.MeshBasicMaterial({map:tex('back'),alphaTest:.5});
-    const f=new T.Mesh(fg,fm),b=new T.Mesh(bg,bm);f.position.y=.3;b.position.y=-.3;f.castShadow=b.castShadow=true;flip.add(f,b);
+    const f=new T.Mesh(fg,fm),b=new T.Mesh(bg,bm);f.position.y=.15;b.position.y=-.15;f.renderOrder=b.renderOrder=1;f.castShadow=b.castShadow=true;flip.add(f,b);
     g.userData={flip,pk,fm,bm,key:s.r+s.s};scene.add(g);live.set(s,g);return g}
   function mouth(){shoeG.updateMatrixWorld(true);const o=new T.Vector3(TX0,9.6,0).applyMatrix4(shoeG.matrixWorld),c=Math.cos(TH),s=Math.sin(TH);return{x:o.x+W/2,y:o.z+H/2,dx:-c,dy:s,w:2*zi*S3,h:o.y}}
-  function resize(){R.setSize(cv.width,cv.height,false);buildTable();fitCam();place()}
+  function resize(){R.setSize(cv.width,cv.height,false);buildTable();fitCam();place();forceRender=true}
   function render(){
     if(state==='home')return;
     drawTable();
@@ -964,14 +966,17 @@ function initGL(T){try{
     for(const s of sprites){
       const g=live.get(s)||mesh(s),u=g.userData,ft=tex(u.key);if(u.fm.map!==ft){u.fm.map=ft;u.fm.needsUpdate=true}if(u.bm.map!==b){u.bm.map=b;u.bm.needsUpdate=true}
       const w=CW*s.sc,h=CH*s.sc,dist=Math.hypot(s.tx-s.x,s.ty-s.y),fl=s.fp>0&&s.fp<1?Math.sin(s.fp*Math.PI):0;
-      const y=.4+(s.z3||0)*.22+(RMo?0:Math.min(1.2,dist/100)*30+fl*26)+(s.h0||0)+Math.max(0,-(s.oy||0))*1.4;
+      const y=.5+(s.z3||0)*.5+(RMo?0:Math.min(1.2,dist/100)*30+fl*26)+(s.h0||0)+Math.max(0,-(s.oy||0))*1.4;
       g.position.set(s.x+w/2-W/2+(s.ox||0),y,s.y+h/2-H/2);g.rotation.y=-(s.rot+(s.jit||0)+(s.er||0));g.scale.setScalar(s.sc);u.flip.rotation.z=(1-s.fp)*Math.PI;g.visible=true;
       /* coup d'œil du croupier : il soulève le bord de la carte cachée côté croupier, regarde dessous, la repose */
       let pa=0;if(s.peekT){const p=(performance.now()/1000-s.peekT)/1.05;if(p>=1)s.peekT=0;else pa=(p<.3?Math.sin(p/.3*Math.PI/2):p<.62?1:Math.cos((p-.62)/.38*Math.PI/2))*.62*(1+.04*Math.sin(p*40))}
       const hh=CH/2;u.pk.rotation.x=pa;u.pk.position.set(0,hh*Math.sin(pa),hh*(1-Math.cos(pa)));
     }
     for(const[s,g]of live)if(!sprites.includes(s)){scene.remove(g);g.userData.fm.dispose();g.userData.bm.dispose();live.delete(s)}
-    R.render(scene,cam);
+    /* on ne redessine la scène que si quelque chose a bougé : image parfaitement stable au repos */
+    const sig=sprites.map(s=>[s.x,s.y,s.rot,s.sc,s.fp,s.ox||0,s.oy||0,s.er||0,s.h0||0,s.peekT?performance.now():0,s.z3||0].map(v=>Math.round(v*50)).join(',')).join(';')
+      +'|'+(GL.sink||[]).map(k=>[k.x,k.y,k.amt,k.scl,k.alpha].map(v=>Math.round(v*50)).join(',')).join(';')+'|'+shoe.length+'|'+tableKey+'|'+cv.width+'x'+cv.height+'|'+backCol;
+    if(sig!==lastSig||forceRender){lastSig=sig;forceRender=false;R.render(scene,cam)}
   }
   GL={render,resize,mouth,toHUD,toTable,sink:null};resize();setLevel();
 }catch(e){console.error(e);GL=null;const c=document.getElementById('gl');if(c)c.style.display='none'}}
