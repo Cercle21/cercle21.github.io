@@ -717,7 +717,8 @@ function celebrate(){
     if(state==='done'&&h.payT&&(h.res==='bj'||h.res==='win')){
       const p=t-h.payT,big=h.res==='bj',e=Math.max(0,1-p/(big?1.6:1.1));
       if(big&&!GL){const a=.18+.12*Math.sin(p*6),cy=PY0+CH*.5,gr=cx.createRadialGradient(h.x,cy,6,h.x,cy,95*h.sc);gr.addColorStop(0,`rgba(255,215,110,${a})`);gr.addColorStop(1,'rgba(255,215,110,0)');cx.fillStyle=gr;cx.fillRect(h.x-110,cy-110,220,220)}
-      h.cards.forEach((s,i)=>{s.oy=-Math.abs(Math.sin(p*(big?9:8)+i*.6))*(big?11:7)*e;s.er=big?Math.sin(p*7+i)*.13*e:0});
+      /* chaque carte reste au-dessus de celle qu'elle recouvre : la vague pousse les cartes suivantes au lieu de les traverser (plus de flickering) */
+      let lo=0;h.cards.forEach((s,i)=>{lo=Math.min(lo,-Math.abs(Math.sin(p*(big?9:8)+i*.6))*(big?11:7)*e);s.oy=lo;s.er=big?Math.sin(p*7+i)*.13*e:0});
     }else if(h.res==='bust'&&h.lostT){
       const p=t-h.lostT,e=Math.max(0,1-p/.6);h.cards.forEach((s,i)=>{s.ox=Math.sin(p*55+i)*4.5*e;s.er=Math.sin(p*38+i)*.06*e});
     }
