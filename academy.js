@@ -108,7 +108,13 @@ const T = {
   takeIns: 'Take insurance', decline: 'Decline', insRule: 'Take insurance at +3 or more.', rule: (hd, p, hit, i) => `${hd}: ${p} ${hit ? 'below' : 'at'} ${i}${hit ? '' : ' or more'}.`,
   coachT: 'Play with the coach', coachP: `<p class="lead">The coach sits next to you at the table.</p><ul><li>Before each decision it shows the best play and explains why, in plain words.</li><li>The recommended gesture is highlighted.</li><li>If you choose differently, it tells you what the right play was. Your score is kept in Options.</li></ul><div class="tip cnt"><b>Counting practice.</b> Turn on the Hi-Lo display to see the running count, the true count and the decks left. The coach then also shows Illustrious 18 and Fab 4 plays (American rules) in blue.</div>`,
   c1: 'Coach only', c2: 'Coach + count', cNote: 'You can switch both off anytime in Options (menu button, top left). The coach speaks the language chosen here.',
-  bustR: u => u <= 6 ? 'Weak — a “bust card”' : u <= 9 ? 'Strong' : 'Very strong', ace: 'Ace', below: 'below ', play: { hit: 'Hit', stand: 'Stand', split: 'Split', double: 'Double', surr: 'Surrender' }, lang: 'Language' },
+  bustR: u => u <= 6 ? 'Weak — a “bust card”' : u <= 9 ? 'Strong' : 'Very strong', ace: 'Ace', below: 'below ', play: { hit: 'Hit', stand: 'Stand', split: 'Split', double: 'Double', surr: 'Surrender' }, lang: 'Language',
+  tabs: ['Course', 'Practice', 'At the table'], nextUp: 'Next lesson', allDone: 'Course completed — well done! Review any lesson below.', lessonsN: (r, n) => `${r}/${n} read`, practiseMod: 'Practise this part',
+  mods: [['The fundamentals', 'Rules, the table, the house edge and the dealer.'], ['Basic strategy', 'The best play for every hand, and why.'], ['Card counting', 'Hi-Lo, true count, bets and index plays.'], ['Going further', 'Advantage play, mindset, etiquette and books.']],
+  grp: [['Basic strategy', 'Learn the right play until it becomes automatic.'], ['Card counting', 'Train speed and accuracy, step by step.']],
+  stat: { strat: (b, p) => `Best streak ${b}${p != null ? ' · ' + p + '% this session' : ''}`, none: 'Not started yet' },
+  tableP: 'Put the course into practice at the real table. The coach explains each decision as you play.', score: (o, n) => n ? `Coach score: <b>${o}/${n}</b> correct decisions (${Math.round(o / n * 100)}%)` : 'No coached decisions yet.', reset: 'Reset score',
+  state: (c, k) => `Coach is <b>${c ? 'on' : 'off'}</b> · Hi-Lo display is <b>${k ? 'on' : 'off'}</b>`, back2: 'Back to the table', off: 'Turn the coach off' },
  fr: { title: 'Académie du Blackjack', heroT: 'Devenez un joueur redoutable', heroP: 'Le cours complet de blackjack, en mots simples : des règles au comptage des cartes et aux index. Apprenez, entraînez-vous, puis jouez avec le coach à vos côtés.',
   read: (n, m) => `${n} leçon${n > 1 ? 's' : ''} lue${n > 1 ? 's' : ''} sur ${m}`, start: 'Commencer le cours', cont: 'Continuer le cours', practice: 'S\'entraîner', bible: 'La Bible du blackjack',
   tiles: { strat: ['Exercice de stratégie', 'De vraies mains, une correction immédiate et l\'explication de chaque coup.'], charts: ['Tableaux de stratégie', 'La stratégie de base complète de cette table, américaine et européenne.'], count: ['Exercice de comptage', 'Tenez le compte Hi-Lo pendant que les cartes défilent.'], tc: ['Exercice de true count', 'Convertissez vite le compte courant en true count.'], idx: ['Fiches d\'index', 'Illustrious 18 et Fab 4 : ce qui change, et quand.'], coach: ['Jouer avec le coach', 'À la table : le coach explique chaque décision et signale les erreurs.'] },
@@ -128,7 +134,13 @@ const T = {
   takeIns: 'Prendre l\'assurance', decline: 'Refuser', insRule: 'Prenez l\'assurance à +3 ou plus.', rule: (hd, p, hit, i) => `${hd} : ${p.toLowerCase()} ${hit ? 'sous' : 'à partir de'} ${i}.`,
   coachT: 'Jouer avec le coach', coachP: `<p class="lead">Le coach s'assoit à côté de vous à la table.</p><ul><li>Avant chaque décision, il affiche le meilleur coup et explique pourquoi, en mots simples.</li><li>Le geste recommandé s'allume.</li><li>Si vous jouez autrement, il vous dit quel était le bon coup. Votre score est gardé dans les Options.</li></ul><div class="tip cnt"><b>Entraînement au comptage.</b> Activez l'affichage Hi-Lo pour voir le compte courant, le true count et les jeux restants. Le coach montre alors aussi en bleu les coups des Illustrious 18 et Fab 4 (règles américaines).</div>`,
   c1: 'Coach seul', c2: 'Coach + comptage', cNote: 'Vous pouvez désactiver les deux à tout moment dans les Options (bouton menu en haut à gauche). Le coach parle la langue choisie ici.',
-  bustR: u => u <= 6 ? 'Faible — une « carte faible »' : u <= 9 ? 'Forte' : 'Très forte', ace: 'As', below: 'sous ', play: { hit: 'Tirer', stand: 'Rester', split: 'Séparer', double: 'Doubler', surr: 'Abandonner' }, lang: 'Langue' }
+  bustR: u => u <= 6 ? 'Faible — une « carte faible »' : u <= 9 ? 'Forte' : 'Très forte', ace: 'As', below: 'sous ', play: { hit: 'Tirer', stand: 'Rester', split: 'Séparer', double: 'Doubler', surr: 'Abandonner' }, lang: 'Langue',
+  tabs: ['Cours', 'Entraînement', 'À la table'], nextUp: 'Prochaine leçon', allDone: 'Cours terminé — bravo ! Revoyez n\'importe quelle leçon ci-dessous.', lessonsN: (r, n) => `${r}/${n} lues`, practiseMod: 'S\'entraîner sur cette partie',
+  mods: [['Les fondamentaux', 'Les règles, la table, l\'avantage du casino et le croupier.'], ['La stratégie de base', 'Le meilleur coup pour chaque main, et pourquoi.'], ['Le comptage des cartes', 'Hi-Lo, true count, mises et index.'], ['Pour aller plus loin', 'Jeu à avantage, état d\'esprit, savoir-vivre et livres.']],
+  grp: [['Stratégie de base', 'Apprenez le bon coup jusqu\'à ce qu\'il devienne automatique.'], ['Comptage des cartes', 'Travaillez la vitesse et la précision, pas à pas.']],
+  stat: { strat: (b, p) => `Meilleure série ${b}${p != null ? ' · ' + p + ' % cette séance' : ''}`, none: 'Pas encore commencé' },
+  tableP: 'Mettez le cours en pratique à la vraie table. Le coach explique chaque décision pendant que vous jouez.', score: (o, n) => n ? `Score du coach : <b>${o}/${n}</b> décisions correctes (${Math.round(o / n * 100)} %)` : 'Aucune décision coachée pour l\'instant.', reset: 'Remettre le score à zéro',
+  state: (c, k) => `Coach <b>${c ? 'activé' : 'désactivé'}</b> · Affichage Hi-Lo <b>${k ? 'activé' : 'désactivé'}</b>`, back2: 'Retour à la table', off: 'Désactiver le coach' }
 };
 let L = BJ.lang === 'fr' ? 'fr' : 'en', S = T[L], CH = null;
 const H = () => ({
@@ -181,6 +193,17 @@ let root, body, title, back, stack = [];
 function build() {
   const st = el('style'); st.textContent = css + `.acx .ex{border-left-color:#e9dcc0;background:rgba(255,255,255,.06)}.acx .rec{border-left-color:#2fa860;background:rgba(47,168,96,.12)}.acx .rec ul{margin:6px 0 0}
 .acx .lg{display:inline-grid;grid-auto-flow:column;gap:2px;padding:3px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid rgba(227,194,122,.35)}.acx .lg button{min-width:36px;height:32px;border:0;border-radius:8px;background:transparent;color:#e9dcc0;font:700 12px Inter,sans-serif;cursor:pointer}.acx .lg button.on{background:#e3c27a;color:#23160a}`;
+  st.textContent += `.acx .tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-bottom:14px}.acx .tabs button{min-height:40px;font-size:13.5px}
+.acx .nextup{background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f);border:0;color:#2a1806}.acx .nextup .tt b{color:#2a1806}.acx .nextup .tt small{color:rgba(42,24,6,.75);font-weight:600}.acx .nextup .no{background:rgba(42,24,6,.15);color:#2a1806}
+.acx .mod{border:1px solid rgba(227,194,122,.3);border-radius:16px;background:rgba(3,20,10,.35);margin:12px 0;overflow:hidden}
+.acx .mh{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.acx .mh .mn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#e3c27a;color:#23160a;font:700 16px "Libre Baskerville",Georgia,serif;flex:none}
+.acx .mh .tt{flex:1}.acx .mh .tt b{display:block;font:700 15.5px "Libre Baskerville",Georgia,serif;color:#f6dc95}.acx .mh .tt small{font-size:12.5px;color:rgba(241,234,214,.7)}
+.acx .mh .mp{font:600 11.5px Inter,sans-serif;color:rgba(241,234,214,.75);text-align:right;white-space:nowrap}.acx .mh .mp i{display:block;margin-top:5px;height:4px;width:54px;border-radius:2px;background:linear-gradient(90deg,#2fa860 var(--p),rgba(255,255,255,.15) var(--p))}
+.acx .mh .ch{color:#e3c27a;font-size:20px;transition:transform .2s}.acx .mod.open .mh .ch{transform:rotate(90deg)}
+.acx .mb2{display:none;padding:0 12px 14px}.acx .mod.open .mb2{display:grid}
+.acx .tile .sx{margin-top:auto;font:600 11.5px Inter,sans-serif;color:#7fe0a0}
+.acx .crumb{font:700 11.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(227,194,122,.85);margin-bottom:4px}`;
   document.head.appendChild(st);
   root = el('div', 'acx'); root.setAttribute('role', 'dialog');
   root.innerHTML = `<div class="acx-h"><button class="acx-ib" id="acxBack" aria-label="Back" hidden>‹</button><h1 id="acxT"></h1><div class="lg" role="radiogroup" aria-label="Language"><button class="lgb" data-l="en">EN</button><button class="lgb" data-l="fr">FR</button></div><button class="acx-ib" id="acxX" aria-label="Close">✕</button></div><div class="acx-b"><div class="acx-w" id="acxB"></div></div>`;
@@ -197,22 +220,50 @@ function view(t, fn, html) {
 function open() { if (!root) build(); L = BJ.lang === 'fr' ? 'fr' : 'en'; S = T[L]; updLang(); root.style.display = 'flex'; stack = []; loadLessons(home); }
 function close() { if (root) root.style.display = 'none'; stopFlash(); }
 
-/* ---------------- home ---------------- */
+/* ---------------- home : three tabs ---------------- */
+const MODS = [['basics', 'table', 'edge', 'dealer'], ['hard', 'soft', 'pairs', 'double', 'surr', 'euro'], ['count', 'tc', 'index', 'systems'], ['beyond', 'mind', 'etiquette', 'books']];
+const MODGO = ['charts', 'strat', 'count', 'coach'];
+let tab = store.get('bj-acad-tab', 0);
 function home() {
-  const read = store.get('bj-acad', []).filter(id => CH.some(c => c.id === id)), n = read.length;
-  view(S.title, home, `
-  <div class="hero"><h2 style="margin:0">${S.heroT}</h2><p>${S.heroP}</p>
-  <div class="prog"><i style="width:${Math.round(n / CH.length * 100)}%"></i></div><div style="font-size:12.5px;color:rgba(241,234,214,.75);margin:-6px 0 12px">${S.read(n, CH.length)}</div>
-  <div class="bar" style="margin-top:0"><button class="btn" id="go1">${n ? S.cont : S.start}</button></div></div>
-  <div class="sec">${S.practice}</div>
-  <div class="grid">${Object.entries(S.tiles).map(([k, [a, d]]) => `<button class="tile" data-k="${k}"><span class="k">${a}</span><span class="d">${d}</span></button>`).join('')}</div>
-  <div class="sec">${S.bible}</div><div class="lst" id="lst"></div>`);
-  const lst = $('#lst', body);
-  CH.forEach((c, i) => { const b = el('button', 'row' + (read.includes(c.id) ? ' done' : ''), `<span class="no">${read.includes(c.id) ? '✓' : i + 1}</span><span class="tt"><b>${c.t}</b><small>${c.s}</small></span><span style="color:#e3c27a">›</span>`); b.onclick = () => lesson(i); lst.appendChild(b); });
-  $('#go1', body).onclick = () => { const i = CH.findIndex(c => !read.includes(c.id)); lesson(i < 0 ? 0 : i); };
-  body.querySelectorAll('.tile').forEach(t => t.onclick = () => ({ strat: stratDrill, charts, count: countDrill, tc: tcDrill, idx: idxDrill, coach: coachStart })[t.dataset.k]());
+  const read = store.get('bj-acad', []).filter(x => CH.some(c => c.id === x)), n = read.length, nx = CH.findIndex(c => !read.includes(c.id));
+  view(S.title, home, `<div class="seg2 tabs">${S.tabs.map((t, i) => `<button data-t="${i}" class="${tab === i ? 'on' : ''}">${t}</button>`).join('')}</div><div id="tb"></div>`);
+  body.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = +b.dataset.t; store.set('bj-acad-tab', tab); stack.pop(); home(); });
+  const tb = $('#tb', body);
+  if (tab === 0) {
+    tb.innerHTML = `<div class="hero"><h2 style="margin:0">${S.heroT}</h2><p>${S.heroP}</p><div class="prog"><i style="width:${Math.round(n / CH.length * 100)}%"></i></div>
+      <div style="font-size:12.5px;color:rgba(241,234,214,.75);margin:-6px 0 12px">${S.read(n, CH.length)}</div>
+      ${nx < 0 ? `<p style="margin:0">${S.allDone}</p>` : `<button class="row nextup" id="go1"><span class="no">${nx + 1}</span><span class="tt"><small>${n ? S.nextUp : S.start}</small><b>${CH[nx].t}</b></span><span style="color:#2a1806;font-weight:700">›</span></button>`}</div>`;
+    MODS.forEach((ids, m) => {
+      const ls = ids.map(x => CH.findIndex(c => c.id === x)).filter(i => i >= 0), r = ls.filter(i => read.includes(CH[i].id)).length;
+      const open = store.get('bj-acad-open', [0, 1, 2, 3].filter(k => k === Math.max(0, MODS.findIndex(a => a.includes(CH[nx < 0 ? 0 : nx].id)))));
+      const sec = el('section', 'mod' + (open.includes(m) ? ' open' : ''));
+      sec.innerHTML = `<button class="mh"><span class="mn">${m + 1}</span><span class="tt"><b>${S.mods[m][0]}</b><small>${S.mods[m][1]}</small></span><span class="mp">${S.lessonsN(r, ls.length)}<i style="--p:${Math.round(r / ls.length * 100)}%"></i></span><span class="ch">›</span></button><div class="mb2 lst"></div>`;
+      const lst = $('.mb2', sec);
+      ls.forEach(i => { const c = CH[i], d = read.includes(c.id), b = el('button', 'row' + (d ? ' done' : ''), `<span class="no">${d ? '✓' : i + 1}</span><span class="tt"><b>${c.t}</b><small>${c.s}</small></span><span style="color:#e3c27a">›</span>`); b.onclick = () => lesson(i); lst.appendChild(b); });
+      const pr = el('button', 'btn ghost', S.practiseMod + ' — ' + (MODGO[m] === 'coach' ? S.tiles.coach[0] : S.tiles[MODGO[m]][0])); pr.style.marginTop = '4px'; pr.onclick = GO[MODGO[m]]; lst.appendChild(pr);
+      $('.mh', sec).onclick = () => { sec.classList.toggle('open'); const o = [...body.querySelectorAll('.mod')].map((s2, k) => s2.classList.contains('open') ? k : -1).filter(k => k >= 0); store.set('bj-acad-open', o); };
+      tb.appendChild(sec);
+    });
+    const g1 = $('#go1', tb); if (g1) g1.onclick = () => lesson(nx);
+  } else if (tab === 1) {
+    const st = { strat: S.stat.strat(sd.best, sd.n ? Math.round(sd.ok / sd.n * 100) : null), charts: '', count: '', tc: td.n ? S.of(Math.round(td.ok / td.n * 100), td.n) : '', idx: id.n ? S.of(Math.round(id.ok / id.n * 100), id.n) : '' };
+    [['strat', 'charts'], ['count', 'tc', 'idx']].forEach((keys, g) => {
+      tb.insertAdjacentHTML('beforeend', `<div class="sec">${S.grp[g][0]}</div><p style="margin:-4px 0 10px;font-size:13.5px;color:rgba(241,234,214,.75)">${S.grp[g][1]}</p><div class="grid">${keys.map(k => `<button class="tile" data-k="${k}"><span class="k">${S.tiles[k][0]}</span><span class="d">${S.tiles[k][1]}</span>${st[k] ? `<span class="sx">${st[k]}</span>` : ''}</button>`).join('')}</div>`);
+    });
+    tb.querySelectorAll('.tile').forEach(t => t.onclick = GO[t.dataset.k]);
+  } else {
+    const [o, mi] = BJ.coachScore();
+    tb.innerHTML = `<div class="hero"><h2 style="margin:0">${S.coachT}</h2><p>${S.tableP}</p></div>${S.coachP}
+      <p style="font-size:14px">${S.state(BJ.coachOn, BJ.countOn)}</p><p style="font-size:14px">${S.score(o, o + mi)}</p>
+      <div class="bar"><button class="btn ghost" id="c1">${S.c1}</button><button class="btn" id="c2">${S.c2}</button></div>
+      <div class="bar">${BJ.coachOn ? `<button class="btn ghost" id="c0">${S.off}</button>` : ''}${o + mi ? `<button class="btn ghost" id="cr">${S.reset}</button>` : ''}</div>
+      <p style="font-size:13px;color:rgba(241,234,214,.7)">${S.cNote}</p>`;
+    $('#c1', tb).onclick = () => { close(); BJ.playCoach(false); };
+    $('#c2', tb).onclick = () => { close(); BJ.playCoach(true); };
+    const c0 = $('#c0', tb); if (c0) c0.onclick = () => { BJ.coachOff(); stack.pop(); home(); };
+    const cr = $('#cr', tb); if (cr) cr.onclick = () => { BJ.resetCoach(); stack.pop(); home(); };
+  }
 }
-
 /* ---------------- lessons ---------------- */
 const LINKS = { hard: 'charts', soft: 'charts', pairs: 'strat', double: 'strat', count: 'count', tc: 'tc', index: 'idx', books: 'coach' };
 const GO = { charts: () => charts(), strat: () => stratDrill(), count: () => countDrill(), tc: () => tcDrill(), idx: () => idxDrill(), coach: () => coachStart() };
@@ -220,7 +271,8 @@ function lesson(i) {
   const c = CH[i], read = store.get('bj-acad', []);
   if (!read.includes(c.id)) { read.push(c.id); store.set('bj-acad', read); }
   const lk = LINKS[c.id];
-  view(S.lesson(i + 1, CH.length), () => lesson(i), `<h2>${c.t}</h2>${c.b}${lk ? `<div class="bar"><button class="btn ghost" id="lk">${S.links[lk]}</button></div>` : ''}
+  const mi = MODS.findIndex(a => a.includes(c.id));
+  view(S.lesson(i + 1, CH.length), () => lesson(i), `<div class="crumb">${mi >= 0 ? (mi + 1) + ' · ' + S.mods[mi][0] : ''}</div><h2>${c.t}</h2>${c.b}${lk ? `<div class="bar"><button class="btn ghost" id="lk">${S.links[lk]}</button></div>` : ''}
    <div class="bar"><button class="btn ghost" id="pv" ${i ? '' : 'disabled'}>${S.prev}</button><button class="btn" id="nx">${i < CH.length - 1 ? S.next : S.backAcad}</button></div>`);
   if (lk) $('#lk', body).onclick = GO[lk];
   $('#pv', body).onclick = () => { stack.pop(); lesson(i - 1); };
@@ -339,11 +391,7 @@ function idxDrill() {
 }
 
 /* ---------------- coach at the table ---------------- */
-function coachStart() {
-  view(S.coachT, coachStart, `${S.coachP}<div class="bar"><button class="btn ghost" id="c1">${S.c1}</button><button class="btn" id="c2">${S.c2}</button></div><p style="font-size:13px;color:rgba(241,234,214,.7)">${S.cNote}</p>`);
-  $('#c1', body).onclick = () => { close(); BJ.playCoach(false); };
-  $('#c2', body).onclick = () => { close(); BJ.playCoach(true); };
-}
+function coachStart() { tab = 2; store.set('bj-acad-tab', 2); stack = []; home(); }
 
 window.Academy = { open, close };
 })();

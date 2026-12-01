@@ -49,7 +49,6 @@ body.athome .home{display:flex}
 .rules button[aria-checked=true]{background:#e3c27a;color:#23160a}
 .play{min-height:58px;border:0;border-radius:16px;background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f);color:#2a1806;font:700 20px "Libre Baskerville",Georgia,serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 0 #6d4a14,0 12px 24px rgba(0,0,0,.5)}
 .play:active{transform:translateY(3px);box-shadow:0 1px 0 #6d4a14,0 6px 14px rgba(0,0,0,.5)}
-.hrow{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;align-items:center}
 .acad{min-height:50px;border:1.5px solid rgba(227,194,122,.85);border-radius:16px;background:rgba(10,4,16,.62);color:#f6dc95;font:700 17px "Libre Baskerville",Georgia,serif;cursor:pointer;display:grid;place-items:center;gap:1px;padding:6px}
 .acad small{font:600 11px Inter,sans-serif;color:rgba(243,227,184,.75);letter-spacing:.03em}
 .howb{min-height:44px;border:0;background:transparent;color:#f3e3b8;font:600 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -74,6 +73,7 @@ h3{margin:16px 0 6px;font:700 16px/1.2 "Libre Baskerville",Georgia,serif;color:v
 .seg{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;min-height:46px}
 .seg>span{color:#9fb5a8;font-size:15px;margin-right:4px}
 .seg label{min-height:44px}
+.acadw{background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f)!important;color:#2a1806!important;border:0!important;font:700 15px "Libre Baskerville",Georgia,serif!important}
 .wide{display:block;width:100%;min-height:46px;margin-top:8px;border-radius:12px;border:1px solid #2c6b48;background:#123d28;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
 .wide:disabled{opacity:.4;cursor:default}
 #stats{margin:10px 0 0;color:#9fb5a8;font-size:14px}
@@ -96,7 +96,7 @@ details li{margin:3px 0}
     <p class="hbank">Balance <b id="hbank">€1,000</b></p>
     <div class="rules" role="radiogroup" aria-label="Table rules"><button role="radio" data-r="us">American</button><button role="radio" data-r="eu">European</button></div>
     <button class="play" id="play">Play</button>
-    <div class="hrow"><button class="acad" id="acad"><span>Academy</span><small>Lessons · drills · coach</small></button><button class="howb" id="how">How to play</button></div>
+    <button class="acad" id="acad"><span>Blackjack Academy</span><small>Course · drills · coach</small></button>
   </div>
 </div>
 <button class="mb" id="menu" aria-label="Menu and options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -110,6 +110,7 @@ details li{margin:3px 0}
     <label><input type="checkbox" id="snd" checked> Sound</label>
     <div class="seg" role="radiogroup" aria-label="Card backs"><span>Card backs</span>
       <label><input type="radio" name="bk" value="red"> Red</label><label><input type="radio" name="bk" value="blue"> Blue</label></div>
+    <button class="wide acadw" id="acadb">Blackjack Academy</button>
     <button class="wide" id="fsb">Full screen</button>
     <button class="wide" id="tohome">Back to home</button>
     <button class="wide" id="reload">Reset balance to €1,000</button>
@@ -1395,9 +1396,11 @@ function startPlay(){au();if(!fsTried){fsTried=true;goFs()}state='bet';document.
 $('play').onclick=startPlay;
 /* académie : chargée à la demande depuis academy.js */
 window.BJ={img,bsMove,whyMove,BUST,I18,FAB4,LBL,LBLFR,hilo,get eu(){return eu},get lang(){return lang},setLang(l){lang=l==='fr'?'fr':'en';try{localStorage.setItem('bj-lang',lang)}catch(e){}hudDirty=true},
-  playCoach(withCount){coach=true;$('coachc').checked=true;try{localStorage.setItem('bj-coach','1')}catch(e){}if(withCount!==undefined){showCount=!!withCount;$('countc').checked=showCount;try{localStorage.setItem('bj-count',showCount?'1':'')}catch(e){}}startPlay()},
+  playCoach(withCount){coach=true;$('coachc').checked=true;try{localStorage.setItem('bj-coach','1')}catch(e){}if(withCount!==undefined){showCount=!!withCount;$('countc').checked=showCount;try{localStorage.setItem('bj-count',showCount?'1':'')}catch(e){}}if(state==='home')startPlay();hudDirty=true},
+  coachScore:()=>[coachOk,coachMiss],coachOff(){coach=false;$('coachc').checked=false;try{localStorage.setItem('bj-coach','')}catch(e){}hudDirty=true},resetCoach(){coachOk=coachMiss=0;saveCoach()},get coachOn(){return coach},get countOn(){return showCount},
   sound:{flick:()=>flick(),clack:()=>clack(),win:()=>winSnd(false),lose:()=>loseSnd()}};
-$('acad').onclick=()=>{au();if(window.Academy)return Academy.open();const s=document.createElement('script');s.src='academy.js';s.onload=()=>Academy.open();document.head.appendChild(s)};$('how').onclick=openSheet;
+const openAcad=()=>{au();if(window.Academy)return Academy.open();const s=document.createElement('script');s.src='academy.js';s.onload=()=>Academy.open();document.head.appendChild(s)};
+$('acad').onclick=openAcad;$('acadb').onclick=()=>{closeSheet();openAcad()};
 $('tohome').onclick=()=>{if(state!=='bet'||busy)return;bank+=bet;bet=0;pendingBet=0;flying=[];state='home';document.body.classList.add('athome');closeSheet();ui()};
 document.body.classList.add('athome');
 newShoe();fit();ui();requestAnimationFrame(loop);
