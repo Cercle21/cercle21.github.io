@@ -142,7 +142,7 @@ details li{margin:3px 0}
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d');
 const W=360,CW=68,CH=95;let H=700,PY0=430,BETY=590,ARC=300,OX=0,OY=0;
-const SHOE={x:W-92,y:12},DISC={x:10,y:66};
+const SHOE={x:W-92,y:12},DISC={x:10,y:66},DCX=W/2-34;
 function geom(){BETY=H-118;PY0=BETY-157;ARC=Math.max(245,Math.min(330,(225+PY0)/2))}
 const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],SUITS=['S','H','D','C'];
 const DEN=[[500,'#5b2a86'],[100,'#1b1b1b'],[25,'#1e7b3a'],[5,'#c8102e'],[1,'#e9e2d0']];
@@ -462,7 +462,7 @@ function sprite(c,up){const[mx,my]=shoeMouth(),sc=.55;
     vx:-140-Math.random()*60,vy:-90-Math.random()*50,vr:(Math.random()<.5?-1:1)*(5+Math.random()*3)}}
 async function deal(arr,up=true){const s=sprite(take(),up);arr.push(s);sprites.push(s);cardSlide();await wait(320)}
 function layout(){
-  const n=dealer.length;dealer.forEach((s,i)=>{s.tx=W/2-CW/2+(i-(n-1)/2)*28;s.ty=54;s.ts=1;s.tr=0});
+  const n=dealer.length;dealer.forEach((s,i)=>{s.tx=DCX-CW/2+(i-(n-1)/2)*26;s.ty=54;s.ts=1;s.tr=0});
   const m=hands.length,sc=m===1?1:m===2?.88:.7;
   hands.forEach((h,j)=>{const hx=W*(j+.5)/m;h.x=hx;h.sc=sc;const k=h.cards.length;
     h.cards.forEach((s,i)=>{const dbl=h.dbl&&i===2;s.ts=sc;s.tx=hx-CW*sc/2+(i-(k-1)/2)*18*sc;s.ty=PY0+(1-sc)*CH*.6-i*15*sc-(dbl?6*sc:0);s.tr=dbl?Math.PI/2:0})});
@@ -591,71 +591,83 @@ function drawHome(){
   for(let i=0;i<14;i++){const x=W*((i*.618)%1),y=H*(.2+((i*.377)%1)*.65),a=RMo?.5:Math.max(0,Math.sin(t*2+i*1.7));
     if(a<.05)continue;cx.save();cx.globalAlpha=a*.85;cx.strokeStyle='#ffe9b0';cx.lineWidth=1;cx.beginPath();cx.moveTo(x-4*a,y);cx.lineTo(x+4*a,y);cx.moveTo(x,y-4*a);cx.lineTo(x,y+4*a);cx.stroke();cx.restore()}
 }
-/* ---------- sabot en 3D : boîte ouverte en acajou, cartes rangées à l'intérieur ---------- */
-const SH={L:96,D:34,t:3,hf:25,hb:38,ya:-.5,pb:.6,S:.8,X0:0,Y0:0,r:10,nd:13};
-function shTop(x){return SH.hf+(SH.hb-SH.hf)*x/SH.L}
+/* ---------- sabot « Las Vegas » en 3D : acrylique noir, chromes, cartes inclinées à l'intérieur ---------- */
+const SH={L:136,D:38,t:3,ya:-.5,pb:.6,S:.98,X0:0,Y0:0};
+const RB0=[4,12],RB1=[38,48],RL=Math.hypot(RB1[0]-RB0[0],RB1[1]-RB0[1]),RN=[(RB1[1]-RB0[1])/RL,-(RB1[0]-RB0[0])/RL];
+function wTop(x){return 52+4*(x-38)/(SH.L-38)}
 function shRaw(x,y,z){const a=SH.ya,b=SH.pb,d=x*Math.sin(a)+z*Math.cos(a);return[(x*Math.cos(a)-z*Math.sin(a))*SH.S,(-y*Math.cos(b)+d*Math.sin(b))*SH.S]}
-(()=>{let mnx=1e9,mxx=-1e9,mny=1e9;for(const x of[-10,SH.L])for(const y of[0,SH.hb])for(const z of[-SH.D,SH.D]){const[a,b]=shRaw(x,y,z);mnx=Math.min(mnx,a);mxx=Math.max(mxx,a);mny=Math.min(mny,b)}SH.X0=W-6-mxx;SH.Y0=10-mny})();
+(()=>{let mnx=1e9,mxx=-1e9,mny=1e9;for(const x of[-14,SH.L])for(const y of[0,56])for(const z of[-SH.D,SH.D]){const[a,b]=shRaw(x,y,z);mnx=Math.min(mnx,a);mxx=Math.max(mxx,a);mny=Math.min(mny,b)}SH.X0=W-4-mxx;SH.Y0=6-mny})();
 function pj(x,y,z){const[a,b]=shRaw(x,y,z);return[SH.X0+a,SH.Y0+b]}
-function poly3(pts){cx.beginPath();pts.forEach((p,i)=>{const[a,b]=pj(...p);i?cx.lineTo(a,b):cx.moveTo(a,b)});cx.closePath()}
+function poly3(pts,cont){if(!cont)cx.beginPath();pts.forEach((p,i)=>{const[a,b]=pj(...p);i?cx.lineTo(a,b):cx.moveTo(a,b)});cx.closePath()}
+function RP(u,z,off=0){return[RB0[0]+(RB1[0]-RB0[0])*u+RN[0]*off,RB0[1]+(RB1[1]-RB0[1])*u+RN[1]*off,z]}
 function shoeLevel(){return shoe.length/(52*DECKS)}
-function shStack(){const{t,L}=SH,Lin=L-2*t;return{len:6+(Lin-20)*shoeLevel(),ys:x=>shTop(x)-4}}
-function shoeMouth(){const{ys}=shStack();return pj(-8,ys(0)+1,0)}
-function woodGrad(p0,p1,c0,c1,c2){const[a,b]=pj(...p0),[c,d]=pj(...p1),g=cx.createLinearGradient(a,b,c,d);g.addColorStop(0,c0);g.addColorStop(.55,c1);g.addColorStop(1,c2);return g}
-function grain(clipFn,from,to,n,col){cx.save();clipFn();cx.clip();cx.strokeStyle=col;cx.lineWidth=.5;
-  for(let i=0;i<n;i++){const k=(i+.5)/n;cx.beginPath();for(let s=0;s<=12;s++){const u=s/12,p=[from[0]+(to[0]-from[0])*u,from[1]+(to[1]-from[1])*k+Math.sin(u*6+i*1.7)*1.2,from[2]+(to[2]-from[2])*u];const[a,b]=pj(...p);s?cx.lineTo(a,b):cx.moveTo(a,b)}cx.stroke()}cx.restore()}
+function shoeMouth(){return pj(-12,9,0)}
+function lg(p0,p1,stops){const[a,b]=pj(...p0),[c,d]=pj(...p1),g=cx.createLinearGradient(a,b,c,d);stops.forEach(([o,c2])=>g.addColorStop(o,c2));return g}
+const CHROME=[[0,'#f6f8fa'],[.45,'#9aa2ad'],[.6,'#d9dde3'],[1,'#7d8590']];
+function chromeLine(p,q,w=1.5){const[a,b]=pj(...p),[c,d]=pj(...q);const g=cx.createLinearGradient(a,b-w,a,b+w);g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#a9b0ba');g.addColorStop(1,'#5d646e');
+  cx.strokeStyle=g;cx.lineWidth=w;cx.lineCap='round';cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()}
 function drawShoe(){
-  const{L,D,t,hf,r,nd}=SH,T=shTop,{len,ys}=shStack(),has=shoe.length>0;
-  /* ombre portée */
-  cx.save();cx.fillStyle='rgba(0,0,0,.38)';cx.filter&&(cx.filter='blur(3px)');poly3([[-4,0,-D-2],[L+6,0,-D-2],[L+10,0,D+6],[0,0,D+8]]);cx.fill();cx.restore();
-  /* faces intérieures visibles : paroi du fond et paroi arrière */
-  cx.fillStyle=woodGrad([t,t,-D+t],[L-t,T(L),-D+t],'#1c0904','#3a160a','#24100a');poly3([[t,t,-D+t],[L-t,t,-D+t],[L-t,T(L-t),-D+t],[t,T(t),-D+t]]);cx.fill();
-  cx.fillStyle='#2c1108';poly3([[L-t,t,-D+t],[L-t,t,D-t],[L-t,T(L-t),D-t],[L-t,T(L-t),-D+t]]);cx.fill();
-  cx.fillStyle='#160703';poly3([[t,t,-D+t],[L-t,t,-D+t],[L-t,t,D-t],[t,t,D-t]]);cx.fill();
+  const{L,D,t}=SH,has=shoe.length>0,T=has?3+44*shoeLevel():0,zi=D-5;
+  /* ombre */
+  cx.save();cx.fillStyle='rgba(0,0,0,.42)';if(cx.filter!==undefined)cx.filter='blur(4px)';poly3([[-6,0,-D-3],[L+8,0,-D-3],[L+12,0,D+8],[-2,0,D+10]]);cx.fill();cx.restore();
+  /* intérieur : paroi du fond, paroi arrière, plancher */
+  const prof=[[6,t],[L-t,t],[L-t,wTop(L)],[38,52],[4,14]];
+  cx.fillStyle='#0c0c0f';poly3(prof.map(([x,y])=>[x,y,-D+t]));cx.fill();
+  cx.fillStyle='#16161b';poly3([[L-t,t,-D+t],[L-t,t,D-t],[L-t,wTop(L),D-t],[L-t,wTop(L),-D+t]]);cx.fill();
+  cx.fillStyle='#08080a';poly3([[6,t,-D+t],[L-t,t,-D+t],[L-t,t,D-t],[6,t,D-t]]);cx.fill();
   if(has){
-    /* poussoir en bois derrière la pile */
-    const wx=t+len,wz=D-t-2;
-    cx.fillStyle='#6b2d14';poly3([[wx,ys(wx)-8,-wz],[wx,ys(wx)-8,wz],[wx,ys(wx)+3,wz],[wx,ys(wx)+3,-wz]]);cx.fill();
-    cx.fillStyle='#8c3f1d';poly3([[wx,ys(wx)+3,-wz],[wx+11,ys(wx+11)+3,-wz],[wx+11,ys(wx+11)+3,wz],[wx,ys(wx)+3,wz]]);cx.fill();
-    const[kx,ky]=pj(wx+5.5,ys(wx+5.5)+3,0),kg=cx.createRadialGradient(kx-1.5,ky-2,.5,kx,ky,5);kg.addColorStop(0,'#fff1b8');kg.addColorStop(1,'#9a6c1c');
-    cx.fillStyle='#5a3c0c';cx.beginPath();cx.ellipse(kx,ky+1.6,4.4,2.4,0,0,6.283);cx.fill();cx.fillStyle=kg;cx.beginPath();cx.ellipse(kx,ky,4.4,2.4,0,0,6.283);cx.fill();
-    /* tranche avant de la pile (bords des cartes) */
-    const z0=-D+t+.5,z1=D-t-.5;
-    cx.fillStyle='#efe3c6';poly3([[t+.5,t,z0],[t+.5,t,z1],[t+.5,ys(t),z1],[t+.5,ys(t),z0]]);cx.fill();
-    cx.strokeStyle='rgba(110,85,50,.5)';cx.lineWidth=.35;for(let y=t+.8;y<ys(t);y+=1.05){const[a,b]=pj(t+.5,y,z0),[c,d]=pj(t+.5,y,z1);cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()}
-    /* dessus de la pile : le dos de la carte du dessus */
-    const A=pj(t+.5,ys(t+.5),z0),B=pj(t+.5,ys(t+.5),z1),C=pj(t+len,ys(t+len),z0);
-    cx.save();cx.transform((B[0]-A[0])/CW,(B[1]-A[1])/CW,(C[0]-A[0])/CH,(C[1]-A[1])/CH,A[0],A[1]);cx.drawImage(img('back'),0,0,CW,CH);cx.restore();
-    cx.fillStyle='rgba(0,0,0,.18)';poly3([[t+len-4,ys(t+len-4),z0],[t+len,ys(t+len),z0],[t+len,ys(t+len),z1],[t+len-4,ys(t+len-4),z1]]);cx.fill();
+    /* poussoir lesté */
+    const q0=RP(.97,-zi+2,1.5+T),q1=RP(.97,zi-2,1.5+T);
+    cx.fillStyle=lg(q0,[q0[0]+18,q0[1],q0[2]],[[0,'#2a2a30'],[1,'#121216']]);poly3([q0,q1,[q1[0]+18,q1[1],q1[2]],[q0[0]+18,q0[1],q0[2]]]);cx.fill();
+    const[kx,ky]=pj(q0[0]+9,q0[1],0),kg=cx.createRadialGradient(kx-2,ky-2.5,.5,kx,ky,6);kg.addColorStop(0,'#ffffff');kg.addColorStop(1,'#7d8590');
+    cx.fillStyle='#3a3f46';cx.beginPath();cx.ellipse(kx,ky+2,5.6,3,0,0,6.283);cx.fill();cx.fillStyle=kg;cx.beginPath();cx.ellipse(kx,ky,5.6,3,0,0,6.283);cx.fill();
+    /* tranche haute des cartes inclinées */
+    cx.fillStyle='#efe3c6';poly3([RP(1,-zi,1.5),RP(1,zi,1.5),RP(1,zi,1.5+T),RP(1,-zi,1.5+T)]);cx.fill();
+    cx.strokeStyle='rgba(110,85,50,.55)';cx.lineWidth=.35;for(let o=1.5;o<1.5+T;o+=.9){const[a,b]=pj(...RP(1,-zi,o)),[c,d]=pj(...RP(1,zi,o));cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()}
+    cx.fillStyle='rgba(0,0,0,.25)';poly3([RP(1,-zi,1.5+T-2),RP(1,zi,1.5+T-2),RP(1,zi,1.5+T),RP(1,-zi,1.5+T)]);cx.fill();
   }
-  /* paroi avant, avec l'encoche pour le pouce */
-  const front=[[0,0,-D],[0,0,D],[0,hf,D],[0,hf,r]];for(let i=0;i<=12;i++){const th=i/12*Math.PI;front.push([0,hf-nd*Math.sin(th),r*Math.cos(th)])}front.push([0,hf,-D]);
-  cx.fillStyle=woodGrad([0,0,D],[0,hf,-D],'#4a1c0d','#6e2c13','#3a160a');poly3(front);cx.fill();
-  grain(()=>poly3(front),[0,2,D],[0,hf-2,-D],5,'rgba(25,6,2,.35)');
-  /* carte engagée qui dépasse par l'encoche */
-  if(has){const y=ys(0)+.4,zz=r-2;cx.fillStyle='#8a2621';poly3([[-9,y,-zz],[t+5,y,-zz],[t+5,y,zz],[-9,y,zz]]);cx.fill();
-    cx.strokeStyle='#efe3c6';cx.lineWidth=.9;poly3([[-9,y,-zz],[-9,y,zz]]);cx.stroke();
-    cx.fillStyle='#e8dcc0';poly3([[-9,y,zz],[t+5,y,zz],[t+5,y-.9,zz],[-9,y-.9,zz]]);cx.fill()}
-  /* paroi de côté (face au joueur) */
-  const side=[[0,0,D],[L,0,D],[L,T(L),D],[0,hf,D]];
-  cx.fillStyle=woodGrad([0,0,D],[L*.6,T(L),D],'#43190c','#8a3d1c','#5a2410');poly3(side);cx.fill();
-  grain(()=>poly3(side),[0,3,D],[L,T(L)-3,D],8,'rgba(25,6,2,.32)');
-  cx.save();poly3(side);cx.clip();const[hx,hy]=pj(0,hf*.7,D),[hx2,hy2]=pj(L,T(L)*.75,D);cx.strokeStyle='rgba(255,210,160,.13)';cx.lineWidth=3;cx.beginPath();cx.moveTo(hx,hy);cx.lineTo(hx2,hy2);cx.stroke();cx.restore();
-  /* rebords supérieurs en laiton */
-  const brassFill=(pts)=>{const[a,b]=pj(...pts[0]),[c,d]=pj(...pts[2]),g=cx.createLinearGradient(a,b,c,d);g.addColorStop(0,'#f8e3a0');g.addColorStop(.5,'#d1a23f');g.addColorStop(1,'#8a6218');cx.fillStyle=g;poly3(pts);cx.fill()};
-  brassFill([[0,T(0),D],[L,T(L),D],[L,T(L),D-t],[0,T(0),D-t]]);
-  brassFill([[L-t,T(L-t),-D],[L,T(L),-D],[L,T(L),D],[L-t,T(L-t),D]]);
-  brassFill([[0,T(0),-D],[L,T(L),-D],[L,T(L),-D+t],[0,T(0),-D+t]]);
-  brassFill([[0,hf,-D],[t,hf,-D],[t,hf,-r],[0,hf,-r]]);brassFill([[0,hf,r],[t,hf,r],[t,hf,D],[0,hf,D]]);
-  /* arêtes et pieds en laiton */
-  cx.strokeStyle='#c99a35';cx.lineWidth=1.3;cx.lineJoin='round';
-  for(const[p,q]of[[[0,0,D],[L,0,D]],[[0,0,-D],[0,0,D]],[[0,0,D],[0,hf,D]],[[L,0,D],[L,T(L),D]],[[0,0,-D],[0,hf,-D]]]){const[a,b]=pj(...p),[c,d]=pj(...q);cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()}
-  cx.fillStyle='#e8c35e';for(const p of[[0,0,D],[L,0,D],[0,0,-D]]){const[a,b]=pj(...p);cx.beginPath();cx.arc(a,b+.5,1.7,0,6.283);cx.fill()}
-  /* plaque gravée */
-  const o=pj(L*.52,T(L*.52)*.45,D),ux=pj(L*.52+1,T(L*.52)*.45,D),vy=pj(L*.52,T(L*.52)*.45+1,D);
+  /* plaque avant inclinée, avec sa fenêtre en arche */
+  const win=[];win.push(RP(.08,-15,-.2));win.push(RP(.08,15,-.2));for(let i=0;i<=14;i++){const th=i/14*Math.PI;win.push(RP(.42+15/RL*Math.sin(th),15*Math.cos(th),-.2))}
+  if(has){cx.save();poly3(win);cx.clip();
+    const o=RP(1.86,-zi,1.5),ax=RP(1.86,zi,1.5),ay=RP(0,-zi,1.5),[ox,oy]=pj(...o),[axx,axy]=pj(...ax),[ayx,ayy]=pj(...ay);
+    cx.transform((axx-ox)/CW,(axy-oy)/CW,(ayx-ox)/CH,(ayy-oy)/CH,ox,oy);cx.drawImage(img('back'),0,0,CW,CH);cx.restore()}
+  else{cx.fillStyle='#050506';poly3(win);cx.fill()}
+  const ramp=[RP(0,-D),RP(0,D),RP(1,D),RP(1,-D)];
+  cx.save();poly3(ramp);poly3(win.slice().reverse(),true);
+  cx.fillStyle=lg(RP(0,D),RP(1,-D),[[0,'#2c2c33'],[.5,'#141418'],[1,'#26262c']]);cx.fill('evenodd');cx.restore();
+  cx.save();poly3(ramp);cx.clip();const[g0x,g0y]=pj(...RP(.15,D)),[g1x,g1y]=pj(...RP(.9,-D));const gl=cx.createLinearGradient(g0x,g0y,g1x,g1y);
+  gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.45,'rgba(255,255,255,0)');gl.addColorStop(.52,'rgba(255,255,255,.16)');gl.addColorStop(.6,'rgba(255,255,255,0)');cx.fillStyle=gl;cx.fillRect(SH.X0-80,SH.Y0-20,300,200);cx.restore();
+  cx.lineWidth=1.3;cx.strokeStyle=lg(win[0],win[8],CHROME);poly3(win);cx.stroke();
+  /* carte qui sort par la fente du bas */
+  if(has){const y=9.2,zz=24;cx.fillStyle='#8a2621';poly3([[-12,y,-zz],[6,y+2,-zz],[6,y+2,zz],[-12,y,zz]]);cx.fill();
+    cx.strokeStyle='#efe3c6';cx.lineWidth=1;cx.beginPath();const[a,b]=pj(-12,y,-zz),[c,d]=pj(-12,y,zz);cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke();
+    cx.fillStyle='#e8dcc0';poly3([[-12,y,zz],[6,y+2,zz],[6,y+1,zz],[-12,y-1,zz]]);cx.fill()}
+  /* flanc de la pile, vu à travers la paroi en acrylique fumé */
+  if(has){const u0=o=>{const y=RP(0,0,o)[1];return y<t?(t-y)/(RB1[1]-RB0[1]):0},z=zi+.5;
+    const pk=[RP(u0(1.5),z,1.5),RP(1,z,1.5),RP(1,z,1.5+T),RP(u0(1.5+T),z,1.5+T)];
+    cx.fillStyle='#efe3c6';poly3(pk);cx.fill();cx.strokeStyle='rgba(110,80,45,.6)';cx.lineWidth=.4;
+    for(let o=1.9;o<1.5+T;o+=1.1){const[a,b]=pj(...RP(u0(o),z,o)),[c,d]=pj(...RP(1,z,o));cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke()}
+    cx.fillStyle='#8a2621';poly3([RP(u0(1.5),z,1.2),RP(1,z,1.2),RP(1,z,1.6),RP(u0(1.5),z,1.6)]);cx.fill();
+    const q=RP(.97,z,1.5+T);cx.fillStyle='#2a2a30';poly3([RP(u0(1.5+T),z,1.5+T),q,[q[0]+18,q[1],z],[q[0]+18,t,z]]);cx.fill()}
+  /* lèvre avant (sous la fente) */
+  cx.fillStyle=lg([0,0,D],[0,8,-D],[[0,'#1d1d22'],[1,'#0c0c0f']]);poly3([[0,0,-D],[0,0,D],[0,8,D],[0,8,-D]]);cx.fill();
+  cx.fillStyle='#2b2b31';poly3([[0,8,-D],[0,8,D],[4,9,D],[4,9,-D]]);cx.fill();
+  /* paroi de côté, acrylique noir brillant */
+  const side=[[0,0],[L,0],[L,wTop(L)],[38,52],[2,14],[0,8]].map(([x,y])=>[x,y,D]);
+  cx.fillStyle=lg([0,0,D],[L,wTop(L),D],[[0,'rgba(22,22,28,.62)'],[.5,'rgba(40,40,50,.42)'],[1,'rgba(14,14,18,.66)']]);poly3(side);cx.fill();
+  cx.save();poly3(side);cx.clip();const[s0x,s0y]=pj(20,52,D),[s1x,s1y]=pj(L*.75,0,D),sg=cx.createLinearGradient(s0x,s0y,s1x,s1y);
+  sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.38,'rgba(255,255,255,.04)');sg.addColorStop(.44,'rgba(255,255,255,.2)');sg.addColorStop(.5,'rgba(255,255,255,.04)');sg.addColorStop(1,'rgba(255,255,255,0)');
+  cx.fillStyle=sg;cx.fillRect(SH.X0-80,SH.Y0-20,300,220);cx.restore();
+  /* chromes : arêtes, rebords et pieds */
+  const sp=side.map(p=>p);for(let i=0;i<sp.length;i++)chromeLine(sp[i],sp[(i+1)%sp.length],1.3);
+  chromeLine([38,52,-D],[L,wTop(L),-D],1.3);chromeLine([L,wTop(L),-D],[L,wTop(L),D],1.4);chromeLine(RP(1,-D),RP(1,D),1.6);chromeLine(RP(0,-D),RP(0,D),1.4);
+  chromeLine([0,0,-D],[0,0,D],1.4);chromeLine([0,8,-D],[0,8,D],1.2);chromeLine([0,0,-D],[0,8,-D],1.2);chromeLine([2,14,-D],[38,52,-D],1.2);
+  for(const p of[[0,0,D],[L,0,D],[0,0,-D]]){const[a,b]=pj(...p),g=cx.createRadialGradient(a-1,b-1,.3,a,b,3);g.addColorStop(0,'#fff');g.addColorStop(1,'#6d747e');cx.fillStyle=g;cx.beginPath();cx.ellipse(a,b+1,3,1.8,0,0,6.283);cx.fill()}
+  /* plaque dorée */
+  const o=pj(L*.66,22,D),ux=pj(L*.66+1,22,D),vy=pj(L*.66,23,D);
   cx.save();cx.transform(ux[0]-o[0],ux[1]-o[1],-(vy[0]-o[0]),-(vy[1]-o[1]),o[0],o[1]);
-  const pg=cx.createLinearGradient(0,-6,0,6);pg.addColorStop(0,'#f6dc8a');pg.addColorStop(1,'#a8781f');cx.fillStyle=pg;cx.beginPath();cx.roundRect(-17,-6,34,12,2);cx.fill();
-  cx.strokeStyle='#5a3c0c';cx.lineWidth=.6;cx.stroke();cx.fillStyle='#4a2f08';cx.font=`700 7px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('SABOT',0,.5);cx.restore();
+  const pg=cx.createLinearGradient(0,-7,0,7);pg.addColorStop(0,'#fbe7a4');pg.addColorStop(.5,'#d6a743');pg.addColorStop(1,'#8f6418');cx.fillStyle=pg;cx.beginPath();cx.roundRect(-30,-7,60,14,3);cx.fill();
+  cx.strokeStyle='#5a3c0c';cx.lineWidth=.6;cx.stroke();cx.fillStyle='#3b2606';cx.font=`700 8px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('BLACKJACK',0,.6);cx.restore();
 }
 function drawDiscard(){
   const x=DISC.x-4,y=DISC.y-10,w=CW*.8+8,h=CH*.8+16,n=Math.min(40,Math.ceil(discCount/5));
@@ -717,7 +729,7 @@ function draw(){
   for(const h of hands)for(const s of h.cards)paint(s);
 
   const dv=dealer.filter(seen);
-  if(dv.length&&state!=='bet'){const d=hv(dv).t;pill(W/2,162,dv.length===2&&dealer.length===2&&d===21?'BLACKJACK':d>21?d+' · DÉPASSÉ':handText(dv),'rgba(8,30,18,.85)','#fff',11)}
+  if(dv.length&&state!=='bet'){const d=hv(dv).t;pill(DCX,162,dv.length===2&&dealer.length===2&&d===21?'BLACKJACK':d>21?d+' · DÉPASSÉ':handText(dv),'rgba(8,30,18,.85)','#fff',11)}
   hands.forEach((h,j)=>{
     const hs=h.cards.filter(seen);if(!hs.length)return;const act=state==='play'&&j===cur,bottom=PY0+(1-h.sc)*CH*.6+CH*h.sc+12;
     pill(h.x,bottom,isBJ(h)&&hs.length===2&&state!=='done'?'BLACKJACK':handText(hs),act?'#d9b15a':'rgba(8,30,18,.85)',act?'#231805':'#fff',11,act?'#fff5d6':null);
