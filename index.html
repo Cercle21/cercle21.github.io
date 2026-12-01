@@ -499,7 +499,7 @@ function update(dt){
     if(!s.gone&&settled(s)){s.x=s.tx;s.y=s.ty;s.rot=s.tr;s.sc=s.ts;s.vx=s.vy=s.vr=0}}
   moving=sprites.some(s=>!settled(s));
   stepFly(dt);
-  sprites=sprites.filter(s=>{if(s.gone&&!(s.delay>0)&&Math.abs(s.x-s.tx)<2&&Math.abs(s.y-s.ty)<2&&Math.hypot(s.vx||0,s.vy||0)<30){discCount++;return false}return true});
+  sprites=sprites.filter(s=>{if(s.gone&&!(s.delay>0)&&Math.abs(s.x-s.tx)<1.2&&Math.abs(s.y-s.ty)<1.2&&Math.hypot(s.vx||0,s.vy||0)<20&&Math.abs(s.rot-s.tr)<.03&&Math.abs(s.sc-s.ts)<.01&&s.fp<.02){discCount++;return false}return true});
   if(banner&&banner.l<90){banner.l-=dt;if(banner.l<=0)banner=null}
 }
 
@@ -717,7 +717,7 @@ function drawShoe(){
   cx.strokeStyle='#5a3c0c';cx.lineWidth=.6;cx.stroke();cx.fillStyle='#3b2606';cx.font=`700 8px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('BLACKJACK',0,.6);cx.restore();
 }
 function drawDiscard(){
-  const x=DISC.x-4,y=DISC.y-10,w=CW*.8+8,h=CH*.8+16,n=Math.min(40,Math.ceil(discCount/5));
+  const x=DISC.x-4,y=DISC.y-10,w=CW*.8+8,h=CH*.8+16,n=GL?0:Math.min(40,Math.ceil(discCount/5));
   cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.roundRect(x+3,y+5,w,h,5);cx.fill();
   cx.fillStyle='rgba(220,235,240,.08)';cx.strokeStyle='rgba(230,245,255,.35)';cx.lineWidth=1;cx.beginPath();cx.roundRect(x,y,w,h,5);cx.fill();cx.stroke();
   for(let i=0;i<n;i++)cx.drawImage(img('back'),DISC.x,DISC.y+4-i*.55,CW*.8,CH*.8);
@@ -889,9 +889,14 @@ function initGL(T){try{
   const discTex=new T.CanvasTexture(dcv);discTex.colorSpace=T.SRGBColorSpace;discTex.anisotropy=8;
   const disc=new T.Mesh(new T.PlaneGeometry(DW,DH),new T.MeshBasicMaterial({map:discTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
   disc.rotation.x=-Math.PI/2;disc.position.set(DX0+DW/2-W/2,.03,DY0+DH/2-H/2);disc.renderOrder=-1;scene.add(disc);let discKey='';
+  /* la défausse en vrai volume : un bloc de cartes qui s'épaissit, dos visible dessus ; les cartes ramassées s'y posent pile dessus */
+  const dpG=new T.BoxGeometry(CW*.8,1,CH*.8);dpG.translate(0,.5,0);const dpTop=new T.MeshBasicMaterial({map:tex('back')});const dpSide=new T.MeshStandardMaterial({color:0xe4d8bb,roughness:.9,envMapIntensity:.3});
+  const dPile=new T.Mesh(dpG,[dpSide,dpSide,dpTop,dpSide,dpSide,dpSide]);dPile.castShadow=true;dPile.visible=false;scene.add(dPile);
+  const pileH=()=>Math.min(24,discCount*.08);
+  function setPile(){const hh=pileH();dPile.visible=hh>0;dPile.scale.y=Math.max(.01,hh);dPile.position.set(DISC.x+CW*.4-W/2,0,DISC.y+CH*.4-H/2);if(dpTop.map!==tex('back')){dpTop.map=tex('back');dpTop.needsUpdate=true}}
   function drawDisc(){const b=img('back'),k=discCount+'|'+backCol+'|'+b.width+'|'+H;if(k===discKey&&disc.userData.b===b)return;discKey=k;disc.userData.b=b;disc.position.z=DY0+DH/2-H/2;
     const g=dcv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,dcv.width,dcv.height);g.setTransform(DS,0,0,DS,-DX0*DS,-DY0*DS);
-    const old=cx;cx=g;try{drawDiscard()}finally{cx=old}discTex.needsUpdate=true;forceRender=true}
+    const old=cx;cx=g;try{drawDiscard()}finally{cx=old}discTex.needsUpdate=true;setPile();forceRender=true}
   /* ---- caméra : les yeux d'un joueur assis, cadrée sur le tapis ---- */
   const ELEV=63*Math.PI/180;
   /* cadrage : le plus grand possible, bord joueur en bas d'écran, rebord du croupier sous le solde, mains entières en largeur */
@@ -1045,7 +1050,7 @@ function initGL(T){try{
     for(const s of sprites){
       const g=live.get(s)||mesh(s),u=g.userData,ft=tex(u.key);if(u.fm.map!==ft){u.fm.map=ft;u.fm.needsUpdate=true}if(u.bm.map!==b){u.bm.map=b;u.bm.needsUpdate=true}
       const w=CW*s.sc,h=CH*s.sc,dist=Math.hypot(s.tx-s.x,s.ty-s.y),fl=s.fp>0&&s.fp<1?Math.sin(s.fp*Math.PI):0;
-      const y=.5+(s.z3||0)*.5+(RMo?0:Math.min(1.2,dist/100)*30+fl*26)+(s.h0||0)+Math.max(0,-(s.oy||0))*1.4;
+      const y=(s.gone?pileH()+.3:.5)+(s.z3||0)*.5+(RMo?0:Math.min(1.2,dist/100)*30+fl*26)+(s.h0||0)+Math.max(0,-(s.oy||0))*1.4;
       g.position.set(s.x+w/2-W/2+(s.ox||0),y,s.y+h/2-H/2);g.rotation.y=-(s.rot+(s.jit||0)+(s.er||0));g.scale.setScalar(s.sc);u.flip.rotation.z=(1-s.fp)*Math.PI;g.visible=true;
       /* coup d'œil du croupier : il soulève le bord de la carte cachée côté croupier, regarde dessous, la repose */
       let pa=0;if(s.peekT){const p=(performance.now()/1000-s.peekT)/1.05;if(p>=1)s.peekT=0;else pa=(p<.3?Math.sin(p/.3*Math.PI/2):p<.62?1:Math.cos((p-.62)/.38*Math.PI/2))*.62*(1+.04*Math.sin(p*40))}
