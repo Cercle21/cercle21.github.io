@@ -1,5 +1,5 @@
 /* Service worker : met le jeu en cache pour qu'il fonctionne hors ligne. */
-const CACHE = 'blackjack-v13';
+const CACHE = 'blackjack-v14';
 const FILES = [
   './', 'index.html', 'fond.jpg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
