@@ -842,7 +842,7 @@ function draw(){
     g=cx.createRadialGradient(W/2,y0+hh*.42,Math.min(w,hh)*.3,W/2,y0+hh*.42,Math.max(w,hh)*.75);g.addColorStop(0,'rgba(255,214,70,0)');g.addColorStop(1,`rgba(255,200,40,${a})`);cx.fillStyle=g;cx.fillRect(x0,y0,w,hh)}}
   /* coach : panneau d'explication pendant la décision */
   if(coach&&!banner&&!busy&&(state==='play'||state==='ins')&&hands.length){const r=state==='ins'?{m:'ins',why:insWhy()}:coachRec();
-    if(r){const tt=state==='ins'?(showCount&&tcNow()>=3?'COACH · TAKE INSURANCE':'COACH · NO INSURANCE'):'COACH · '+LBL[r.m].toUpperCase()+(r.idx?' (COUNT)':'');
+    if(r){const tt=state==='ins'?(showCount&&tcNow()>=3?(FRL()?'COACH · PRENEZ L\'ASSURANCE':'COACH · TAKE INSURANCE'):(FRL()?'COACH · PAS D\'ASSURANCE':'COACH · NO INSURANCE')):'COACH · '+AL(r.m).toUpperCase()+(r.idx?(FRL()?' (COMPTAGE)':' (COUNT)'):'');
       cx.font='500 12px Inter,sans-serif';const L=wrapTxt(r.why,286),hh=30+L.length*15,y=(GL?tp(W/2,ARC-58)[1]:176)-hh/2+4;
       cx.fillStyle='rgba(6,22,13,.92)';cx.beginPath();cx.roundRect(W/2-158,y,316,hh,10);cx.fill();cx.strokeStyle=r.idx?'#7fd1ff':'#e3c27a';cx.lineWidth=1.2;cx.stroke();
       txt(tt,W/2,y+14,'700 11px Inter,sans-serif',r.idx?'#9fdcff':'#ffe08a');L.forEach((l,i)=>txt(l,W/2,y+31+i*15,'500 12px Inter,sans-serif','rgba(255,255,255,.92)'))}}
@@ -1111,7 +1111,7 @@ import('./vendor/three-bj.min.js').then(initGL).catch(()=>{});
 /* le HUD n'est redessiné que s'il change : au repos, plus aucun travail graphique (batterie, chaleur, fluidité) */
 let lastHud='',lastHudT=0,emaDt=1/60,nAct=0,prevR=false;const hintEl=$('hint');
 const hudSig=()=>state+'|'+bank+'|'+bet+'|'+ins+'|'+lastBet+'|'+busy+'|'+cur+'|'+eu+'|'+pendingBet+'|'+(hintEl&&hintEl.checked)+'|'+hands.map(h=>h.bet+','+h.res+','+h.cards.length+','+h.cards.filter(seen).length+','+(h.sa?1:0)+','+(h.back||0)).join(';')
-  +'|'+dealer.length+','+dealer.filter(seen).length+'|'+(banner?banner.t+(banner.s||'')+(banner.l<90?banner.l:''):'')+'|'+cv.width+'x'+cv.height+'|'+coach+showCount+rc;
+  +'|'+dealer.length+','+dealer.filter(seen).length+'|'+(banner?banner.t+(banner.s||'')+(banner.l<90?banner.l:''):'')+'|'+cv.width+'x'+cv.height+'|'+coach+showCount+rc+lang;
 function hudAnim(n){if(flying.length||ptr||pop||moving||(GL&&GL.introOn()))return true;if(cutFx&&(n-cutFx.t0<2.5||(cutFx.back&&n-cutFx.back<.8)))return true;
   for(const h of hands)if((h.payT&&n-h.payT<1.8)||(h.lostT&&n-h.lostT<.9))return true;return!!(dealer.bustT&&n-dealer.bustT<.8)}
 function loop(t){const dt=Math.min((t-last)/1000,.05);last=t;update(dt);if(pop){pop.l-=dt;if(pop.l<=0)pop=null}
@@ -1139,7 +1139,7 @@ function bsMove(t,soft,pv,up,o,E){
 const BUST={2:35,3:37,4:40,5:42,6:42,7:26,8:24,9:23,10:23,11:17};
 const upName=up=>up===11?'an Ace':up===10?'a 10':up===8?'an 8':'a '+up;
 /* explication pédagogique d'un coup */
-function whyMove(m,t,soft,pv,up,E,o){const U=upName(up),b=BUST[up],weak=up<=6;let s='';
+function whyMove(m,t,soft,pv,up,E,o,lg){if((lg||lang)==='fr')return whyMoveFR(m,t,soft,pv,up,E,o);const U=upName(up),b=BUST[up],weak=up<=6;let s='';
   if(m==='surr')s=`Hard ${t} against ${U} is one of the worst spots in the game. Surrendering gives back half your bet, which loses less than playing it out.`;
   else if(m==='split'){s=pv===11?'Always split Aces: two hands starting from 11 are far stronger than one soft 12.'
     :pv===8?'16 is the worst total in blackjack. Two hands starting from 8 lose much less than one 16.'
@@ -1163,26 +1163,53 @@ function whyMove(m,t,soft,pv,up,E,o){const U=upName(up),b=BUST[up],weak=up<=6;le
     :`${U[0].toUpperCase()+U.slice(1)} is a strong upcard: the dealer busts only about ${b}% of the time and usually makes 17 or more. Standing on ${t} loses more often than hitting.`}
   if(E&&up>=10&&o){const us=bsMove(t,soft,pv,up,{double:true,split:o.split,surr:false},false);if((us==='double'||us==='split')&&m!==us)s+=' European rule: with no hole card the dealer may still have blackjack and would win your extra bet too.'}
   return s}
+/* les mêmes explications, en français */
+const upFR=up=>up===11?'un As':up===10?'un 10':'un '+up,capF=s=>s[0].toUpperCase()+s.slice(1);
+function whyMoveFR(m,t,soft,pv,up,E,o){const U=upFR(up),b=BUST[up];let s='';
+  if(m==='surr')s=`${t} dur contre ${U}, c'est l'une des pires situations du jeu. Abandonner vous rend la moitié de la mise : on perd moins qu'en jouant la main.`;
+  else if(m==='split'){s=pv===11?'Séparez toujours les As : deux mains qui partent de 11 valent bien plus qu\'un seul 12 souple.'
+    :pv===8?'16 est le pire total du blackjack. Deux mains qui partent de 8 perdent beaucoup moins qu\'un seul 16.'
+    :pv===9?`Votre 18 ne suffit pas contre ${U} : deux mains qui partent de 9 font mieux.`
+    :pv===4?'Contre un 5 ou un 6, le croupier saute plus de 40 % du temps : avec le double après séparation, deux 4 deviennent deux bons départs.'
+    :`Le croupier est faible avec ${U} (il saute environ ${b} % du temps). Séparer met plus d'argent en jeu pendant qu'il est vulnérable, et chaque main part mieux que votre ${t}.`}
+  else if(m==='double'){s=soft?`Un ${t} souple ne peut pas sauter avec une carte, et ${U} saute environ ${b} % du temps : doublez pour miser plus quand le croupier est au plus faible.`
+    :t===11?'Le meilleur double du jeu : chaque carte de valeur 10 — presque un tiers du sabot — vous donne 21.'
+    :t===10?`10 est un très bon départ : une carte de valeur 10 fait 20, et ${U} part moins bien que vous. Doublez.`
+    :`9 contre ${U} (qui saute environ ${b} % du temps) : une seule carte suffit souvent pour gagner. Doublez.`}
+  else if(m==='stand'){s=pv===10?'Ne séparez jamais les 10 : 20 est l\'une des meilleures mains possibles.'
+    :pv===9?(up===7?'Restez sur 18 : avec un 7, le croupier finit le plus souvent à 17, que votre 18 bat.':`Séparer des 9 contre ${U} ne crée que deux mains plus faibles. Gardez votre 18.`)
+    :soft&&t>=19?`Un ${t} souple est déjà un total gagnant. Restez.`
+    :soft?`18 souple contre ${U} : 18 bat ou égalise le résultat le plus probable du croupier. Restez.`
+    :t>=17?`Avec ${t}, trop de cartes vous feraient sauter. Restez et laissez le croupier vous battre s'il le peut.`
+    :`${capF(U)} est une carte faible : le croupier saute environ ${b} % du temps. Ne risquez pas de sauter avec votre ${t} — laissez-lui le risque.`}
+  else{s=soft&&t===18?`18 souple est en retard contre ${U}, et vous ne pouvez pas sauter avec une carte : tentez d'améliorer.`
+    :soft?`Un ${t} souple ne peut pas sauter avec une carte : tirez, c'est une chance gratuite de vous améliorer.`
+    :t<=11?`Vous ne pouvez pas sauter avec ${t}. Tirez.`
+    :t===12&&up<=3?`12 contre ${U} : seules les cartes de valeur 10 vous font sauter, et ce croupier saute moins souvent qu'avec un 4, 5 ou 6. Tirez.`
+    :`${capF(U)} est une carte forte : le croupier ne saute qu'environ ${b} % du temps et fait le plus souvent 17 ou plus. Rester sur ${t} perd plus souvent que tirer.`}
+  if(E&&up>=10&&o){const us=bsMove(t,soft,pv,up,{double:true,split:o.split,surr:false},false);if((us==='double'||us==='split')&&m!==us)s+=' Règle européenne : sans carte cachée, le croupier peut encore faire blackjack et gagnerait aussi votre mise supplémentaire.'}
+  return s}
 /* Hi-Lo : comptage, true count, et écarts des « Illustrious 18 » et « Fab 4 » (6 jeux, S17) */
 const hilo=r=>'23456'.includes(r)&&r.length===1?1:r==='10'||'JQKA'.includes(r)?-1:0;
-let rc=0,coach=false,showCount=false,coachOk=0,coachMiss=0;
+let rc=0,coach=false,showCount=false,coachOk=0,coachMiss=0,lang='en';try{lang=localStorage.getItem('bj-lang')==='fr'?'fr':'en'}catch(e){}
+const FRL=()=>lang==='fr',LBLFR={hit:'Tirer',stand:'Rester',double:'Doubler',split:'Séparer',surr:'Abandonner'},AL=m=>(FRL()?LBLFR:LBL)[m];
 try{coach=localStorage.getItem('bj-coach')==='1';showCount=localStorage.getItem('bj-count')==='1'}catch(e){}
 const decksLeft=()=>Math.max(.5,shoe.length/52),tcNow=()=>rc/decksLeft();
 const I18=[[16,10,0,'stand'],[15,10,4,'stand'],['P10',5,5,'split'],['P10',6,4,'split'],[10,10,4,'double'],[12,3,2,'stand'],[12,2,3,'stand'],[11,11,1,'double'],[9,2,1,'double'],[10,11,4,'double'],[9,7,3,'double'],[16,9,5,'stand'],[13,2,-1,'hit'],[12,4,0,'hit'],[12,5,-2,'hit'],[12,6,-1,'hit'],[13,3,-2,'hit']];
 const FAB4=[[14,10,3],[15,10,0],[15,9,2],[15,11,2]];
 function indexMove(t,soft,pv,up,o,E,tc){if(E||soft)return null;
-  if(o.surr)for(const[a,u,i]of FAB4)if(t===a&&up===u&&tc>=i&&pv!==8)return{m:'surr',n:`Fab 4: surrender ${a} vs ${u===11?'A':u} at true count ${i>=0?'+':''}${i} or more.`};
-  for(const[a,u,i,m]of I18){const hit=m==='hit';if(a==='P10'){if(pv===10&&up===u&&o.split&&tc>=i)return{m,n:`Illustrious 18: split 10s vs ${u} at true count +${i} or more.`};continue}
+  if(o.surr)for(const[a,u,i]of FAB4)if(t===a&&up===u&&tc>=i&&pv!==8)return{m:'surr',n:FRL()?`Fab 4 : abandonnez ${a} contre ${u===11?'As':u} dès un true count de ${i>0?'+':''}${i}.`:`Fab 4: surrender ${a} vs ${u===11?'A':u} at true count ${i>=0?'+':''}${i} or more.`};
+  for(const[a,u,i,m]of I18){const hit=m==='hit';if(a==='P10'){if(pv===10&&up===u&&o.split&&tc>=i)return{m,n:FRL()?`Illustrious 18 : séparez les 10 contre ${u} dès un true count de +${i}.`:`Illustrious 18: split 10s vs ${u} at true count +${i} or more.`};continue}
     if(pv&&pv!==10&&o.split&&bsMove(t,soft,pv,up,o,E)==='split')continue;
     if(t!==a||up!==u)continue;if(m==='double'&&!o.double)continue;
-    if(hit?tc<i:tc>=i)return{m,n:`Illustrious 18: ${m} ${a} vs ${u===11?'A':u} when the true count is ${hit?'below':'at least'} ${i>=0?(i?'+'+i:'0'):i}.`}}
+    if(hit?tc<i:tc>=i){const iv=i>=0?(i?'+'+i:'0'):i;return{m,n:FRL()?`Illustrious 18 : ${LBLFR[m].toLowerCase()} avec ${a} contre ${u===11?'As':u} quand le true count est ${hit?'inférieur à':'d\'au moins'} ${iv}.`:`Illustrious 18: ${m} ${a} vs ${u===11?'A':u} when the true count is ${hit?'below':'at least'} ${iv}.`}}}
   return null}
 function coachRec(){const h=hands[cur];if(!h||!dealer[0])return null;const c=h.cards,{t,soft}=hv(c),pv=c.length===2&&v(c[0])===v(c[1])?v(c[0]):0,up=v(dealer[0]),o=opts();
   const m=bsMove(t,soft,pv,up,o,eu),why=whyMove(m,t,soft,pv,up,eu,o);
-  if(showCount){const ix=indexMove(t,soft,pv,up,o,eu,tcNow());if(ix&&ix.m!==m)return{m:ix.m,why:ix.n+' Basic strategy alone would '+LBL[m].toLowerCase()+'.',idx:true,basic:m}}
+  if(showCount){const ix=indexMove(t,soft,pv,up,o,eu,tcNow());if(ix&&ix.m!==m)return{m:ix.m,why:ix.n+(FRL()?' La stratégie de base seule dirait : '+LBLFR[m].toLowerCase()+'.':' Basic strategy alone would '+LBL[m].toLowerCase()+'.'),idx:true,basic:m}}
   return{m,why}}
 function advise(){const r=coachRec();return r&&r.m}
-const insWhy=()=>showCount&&tcNow()>=3?'Counter\'s play: at true count +3 or more, more than a third of the remaining cards are tens — insurance becomes a good bet. Take it.':'Insurance pays 2 to 1, so it needs a ten more than one time in three. In a full shoe only about 31% of cards are tens: decline it.';async function startRound(){
+const insWhy=()=>FRL()?(showCount&&tcNow()>=3?'Coup de compteur : à +3 ou plus, plus d\'un tiers des cartes restantes sont des 10 — l\'assurance devient rentable. Prenez-la.':'L\'assurance paie 2 contre 1 : il faudrait un 10 plus d\'une fois sur trois. Dans un sabot normal, il n\'y a qu\'environ 31 % de 10 : refusez.'):showCount&&tcNow()>=3?'Counter\'s play: at true count +3 or more, more than a third of the remaining cards are tens — insurance becomes a good bet. Take it.':'Insurance pays 2 to 1, so it needs a ten more than one time in three. In a full shoe only about 31% of cards are tens: decline it.';async function startRound(){
   if(busy||state!=='bet'||bet<MIN)return;busy=true;lastBet=bet;stats.p++;
   hands=[{cards:[],bet,x:W/2,sc:1}];bet=0;cur=0;ins=0;dealer=[];banner=null;state='deal';ui();save();
   await deal(hands[0].cards);await deal(dealer);await deal(hands[0].cards);if(!eu)await deal(dealer,false);await wait(200);
@@ -1192,7 +1219,7 @@ const insWhy=()=>showCount&&tcNow()>=3?'Counter\'s play: at true count +3 or mor
 }
 async function insurance(yes){
   if(state!=='ins')return;
-  if(coach){const good=showCount&&tcNow()>=3;if(yes!==good){coachMiss++;banner={t:good?'Coach: insurance was right here':'Coach: skip insurance',s:good?'True count +3 or more':'It costs about 7% of the side bet in a normal shoe',l:2.4,c:'#ffc2b0'}}else coachOk++;saveCoach()}
+  if(coach){const good=showCount&&tcNow()>=3;if(yes!==good){coachMiss++;banner=FRL()?{t:good?'Coach : il fallait prendre l\'assurance':'Coach : refusez l\'assurance',s:good?'True count de +3 ou plus':'Elle coûte environ 7 % de la mise d\'assurance',l:2.4,c:'#ffc2b0'}:{t:good?'Coach: insurance was right here':'Coach: skip insurance',s:good?'True count +3 or more':'It costs about 7% of the side bet in a normal shoe',l:2.4,c:'#ffc2b0'}}else coachOk++;saveCoach()}
   busy=true;
   if(yes&&bank>=hands[0].bet/2){ins=hands[0].bet/2;bank-=ins;clack()}
   await afterIns();
@@ -1276,7 +1303,7 @@ function toL(e){const r=cv.getBoundingClientRect(),d=cv.width/r.width;return[((e
 function doAct(a){
   if(state!=='play'||busy)return;
   if(!opts()[a]){banner={t:'Can\'t '+LBL[a].toLowerCase()+' now',l:1.1};buzz([20,40,20]);tone(180,.12,'sine',.05);return}
-  if(coach){const r=coachRec();if(r&&r.m!==a&&opts()[r.m]){coachMiss++;banner={t:'Coach: '+LBL[r.m]+' was the play',s:r.idx?'Count-based play (index)':'Basic strategy',l:2.4,c:'#ffc2b0'};buzz([15,30,15])}else coachOk++;saveCoach()}
+  if(coach){const r=coachRec();if(r&&r.m!==a&&opts()[r.m]){coachMiss++;banner=FRL()?{t:'Coach : il fallait '+LBLFR[r.m].toLowerCase(),s:r.idx?'Coup de comptage (index)':'Stratégie de base',l:2.4,c:'#ffc2b0'}:{t:'Coach: '+LBL[r.m]+' was the play',s:r.idx?'Count-based play (index)':'Basic strategy',l:2.4,c:'#ffc2b0'};buzz([15,30,15])}else coachOk++;saveCoach()}
   say(LBL[a]);buzz(12);act(a);
 }
 const saveCoach=()=>{try{localStorage.setItem('bj-cst',JSON.stringify([coachOk,coachMiss]))}catch(e){}};
@@ -1367,7 +1394,7 @@ function startPlay(){au();if(!fsTried){fsTried=true;goFs()}state='bet';document.
   banner={t:eu?'European rules':'American rules',s:'Tap a chip to bet',l:intro?2+3.9:2}}
 $('play').onclick=startPlay;
 /* académie : chargée à la demande depuis academy.js */
-window.BJ={img,bsMove,whyMove,BUST,I18,FAB4,LBL,hilo,get eu(){return eu},
+window.BJ={img,bsMove,whyMove,BUST,I18,FAB4,LBL,LBLFR,hilo,get eu(){return eu},get lang(){return lang},setLang(l){lang=l==='fr'?'fr':'en';try{localStorage.setItem('bj-lang',lang)}catch(e){}hudDirty=true},
   playCoach(withCount){coach=true;$('coachc').checked=true;try{localStorage.setItem('bj-coach','1')}catch(e){}if(withCount!==undefined){showCount=!!withCount;$('countc').checked=showCount;try{localStorage.setItem('bj-count',showCount?'1':'')}catch(e){}}startPlay()},
   sound:{flick:()=>flick(),clack:()=>clack(),win:()=>winSnd(false),lose:()=>loseSnd()}};
 $('acad').onclick=()=>{au();if(window.Academy)return Academy.open();const s=document.createElement('script');s.src='academy.js';s.onload=()=>Academy.open();document.head.appendChild(s)};$('how').onclick=openSheet;

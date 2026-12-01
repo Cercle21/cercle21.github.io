@@ -87,218 +87,62 @@ const css = `
 .acx .tags .p{background:#2fa860;color:#fff}.acx .tags .m{background:#8e1630;color:#fff}
 `;
 
-/* ---------------- the Blackjack Bible ---------------- */
-const BUST = BJ.BUST;
-const bustRows = [2,3,4,5,6,7,8,9,10,11].map(u => `<tr><td>${u === 11 ? 'Ace' : u}</td><td class="n">${BUST[u]}%</td><td>${u <= 6 ? 'Weak — a “bust card”' : u <= 9 ? 'Strong' : 'Very strong'}</td></tr>`).join('');
-const i18Rows = BJ.I18.map(([a, u, i, m], k) => `<tr><td class="n">${k + 2}</td><td>${a === 'P10' ? '10,10' : a} vs ${u === 11 ? 'A' : u}</td><td>${m === 'hit' ? 'Hit' : m === 'split' ? 'Split' : m === 'double' ? 'Double' : 'Stand'}</td><td class="n">${m === 'hit' ? 'below ' : ''}${i > 0 ? '+' + i : i}</td></tr>`).join('');
-const fabRows = BJ.FAB4.map(([a, u, i]) => `<tr><td>${a} vs ${u === 11 ? 'A' : u}</td><td>Surrender</td><td class="n">${i > 0 ? '+' + i : i}</td></tr>`).join('');
-
-const CH = [
-{ id: 'basics', t: 'The game in one minute', s: 'Goal, card values, hard and soft hands', b: `
-<p class="lead">You play only against the dealer. The goal is simple: finish closer to 21 than the dealer without going over.</p>
-<h3>Card values</h3>
-<ul><li><b>2 to 10</b> count their face value.</li><li><b>J, Q, K</b> count 10 — together with the 10s they are the “ten-value” cards, almost a third of the shoe.</li><li><b>Ace</b> counts 1 or 11, whichever helps you.</li></ul>
-<h3>Hard and soft hands</h3>
-<p>A hand with an Ace counted as 11 is <b>soft</b>: A-6 is “soft 17”. A soft hand cannot bust with one more card, because the Ace simply drops back to 1. Any other hand is <b>hard</b>.</p>
-<h3>Blackjack</h3>
-<p>An Ace and a ten-value card as your first two cards is a <b>blackjack</b> (a “natural”). It beats any other 21 and pays <b>3 to 2</b>: a €10 bet wins €15.</p>
-<h3>Your choices</h3>
-<ul><li><b>Hit</b> — take a card.</li><li><b>Stand</b> — keep your total.</li><li><b>Double down</b> — double your bet and take exactly one more card.</li><li><b>Split</b> — turn a pair into two hands, with a second bet.</li><li><b>Surrender</b> — give up half your bet and leave the hand (American rules, first two cards only).</li><li><b>Insurance</b> — a side bet offered when the dealer shows an Ace.</li></ul>
-<h3>Where the casino's edge comes from</h3>
-<p>The dealer has no choices: he draws to 16 and stands on 17. You have all the choices — but you must act first. <b>If you bust, you lose immediately, even if the dealer busts afterwards.</b> That single rule is the house edge. Everything in this Academy is about winning back as much of it as possible.</p>
-<div class="tip"><b>Coach tip.</b> The gestures in this game copy real casino hand signals: tapping the felt means “hit”, a sideways wave means “stand”.</div>` },
-
-{ id: 'table', t: 'Reading this table', s: 'Rules of the game you play here', b: `
-<p class="lead">Before you play anywhere, read the rules on the felt. They change the right strategy and the house edge.</p>
-<table class="t"><tr><th>Rule</th><th>This table</th></tr>
-<tr><td>Decks</td><td>6, reshuffled when the yellow cut card comes out (about 75% through the shoe)</td></tr>
-<tr><td>Dealer soft 17</td><td>Stands on all 17s (“S17”) — good for you</td></tr>
-<tr><td>Blackjack pays</td><td>3 to 2</td></tr><tr><td>Insurance pays</td><td>2 to 1</td></tr>
-<tr><td>Double down</td><td>Any two cards, also after a split (“DAS”)</td></tr>
-<tr><td>Splits</td><td>Up to 4 hands; split Aces get one card each</td></tr>
-<tr><td>Surrender</td><td>Late surrender, after the dealer checks for blackjack</td></tr></table>
-<h3>American vs European</h3>
-<p>With <b>American rules</b> the dealer takes a hidden second card (the “hole card”) and peeks when he shows an Ace or a 10. If he has blackjack, the hand ends before you can put more money out.</p>
-<p>With <b>European rules</b> there is no hole card: the dealer draws his second card after you have played. If he then makes blackjack, he wins <b>everything you have bet</b> — doubles and split hands included. Doubling is allowed on 9, 10 or 11 only, and there is no surrender. Lesson 10 shows how to adjust.</p>` },
-
-{ id: 'edge', t: 'The house edge', s: 'What it is and which rules move it', b: `
-<p class="lead">The house edge is the share of every bet the casino keeps on average, over many hands.</p>
-<p>With perfect basic strategy, a 6-deck game where the dealer stands on soft 17, doubling after splits is allowed, blackjack pays 3 to 2 and late surrender is offered has a house edge of roughly <b>0.4%</b>. A typical player who plays by feel gives away several times more.</p>
-<h3>How rules change the edge</h3>
-<table class="t"><tr><th>Rule change</th><th class="n">House edge</th></tr>
-<tr><td>Blackjack pays 6 to 5 instead of 3 to 2</td><td class="n">+1.39%</td></tr>
-<tr><td>Dealer hits soft 17 (H17)</td><td class="n">+0.22%</td></tr>
-<tr><td>No doubling after a split</td><td class="n">+0.14%</td></tr>
-<tr><td>Doubling on 9–11 only</td><td class="n">+0.09%</td></tr>
-<tr><td>No late surrender</td><td class="n">+0.08%</td></tr>
-<tr><td>Re-splitting Aces allowed</td><td class="n">−0.08%</td></tr>
-<tr><td>No hole card (European)</td><td class="n">+0.1 to 0.3%</td></tr>
-<tr><td>8 decks instead of 1</td><td class="n">about +0.6%</td></tr></table>
-<div class="tip warn"><b>The one rule to remember.</b> Never sit at a 6-to-5 table. That single change costs more than all the others together.</div>
-<p>Effects are approximate and add up roughly. Fewer decks help a little; payout and dealer rules matter much more.</p>` },
-
-{ id: 'dealer', t: "The dealer's weak spot", s: 'Bust chances by upcard', b: `
-<p class="lead">The dealer's upcard tells you how likely he is to bust. Basic strategy is built on this table.</p>
-<table class="t"><tr><th>Dealer shows</th><th class="n">Busts</th><th></th></tr>${bustRows}</table>
-<p>Figures for 6 decks, dealer standing on soft 17; for a 10 or an Ace they assume he does not have blackjack.</p>
-<h3>Stiff hands</h3>
-<p>Hard 12 to 16 are “stiffs”: one ten-value card busts them. Against a <b>bust card (2–6)</b> you stand on most stiffs and let the dealer take the risk. Against <b>7 to Ace</b> the dealer usually makes 17 or more, so standing on a stiff loses more often than hitting.</p>
-<div class="tip"><b>History.</b> In <i>Beat the Dealer</i> (1962) Edward Thorp offered a simple version: if the dealer shows 2 to 6, never risk busting; if he shows 7 to Ace, play like the dealer. Basic strategy is the refined, computer-proven version of that idea.</div>` },
-
-{ id: 'hard', t: 'Basic strategy: hard hands', s: 'The core rules, and why', b: `
-<p class="lead">Basic strategy is the mathematically best play for every hand, given only your cards and the dealer's upcard.</p>
-<table class="t"><tr><th>Your hand</th><th>Play</th></tr>
-<tr><td>8 or less</td><td>Always hit</td></tr>
-<tr><td>9</td><td>Double against 3–6, otherwise hit</td></tr>
-<tr><td>10</td><td>Double against 2–9, otherwise hit</td></tr>
-<tr><td>11</td><td>Double against 2–10, hit against an Ace</td></tr>
-<tr><td>12</td><td>Stand against 4–6, otherwise hit</td></tr>
-<tr><td>13–16</td><td>Stand against 2–6, hit against 7–Ace</td></tr>
-<tr><td>17 or more</td><td>Always stand</td></tr></table>
-<p>Exceptions with surrender: give up 16 against 9, 10 or Ace, and 15 against a 10 (lesson 9).</p>
-<h3>Why hit 12 against a 2 or 3?</h3>
-<p>Only the ten-value cards — about 31% of the shoe — can bust a 12, and a dealer 2 or 3 busts less often than a 4, 5 or 6. Against 2 and 3 the small gain from improving outweighs that risk.</p>
-<div class="tip"><b>Memory hook.</b> “Stiffs stand against bust cards — except 12 against 2 and 3.”</div>
-<div class="tip"><b>Common mistake.</b> Standing on 16 against a 10 because “I'll probably bust”. You will lose more often by standing — or, better, surrender it when you can.</div>` },
-
-{ id: 'soft', t: 'Soft hands', s: 'Use the flexible Ace', b: `
-<p class="lead">A soft hand can't bust with one card. That makes it the perfect hand to double when the dealer is weak.</p>
-<table class="t"><tr><th>Your hand</th><th>Play</th></tr>
-<tr><td>A-2, A-3 (soft 13–14)</td><td>Double against 5–6, otherwise hit</td></tr>
-<tr><td>A-4, A-5 (soft 15–16)</td><td>Double against 4–6, otherwise hit</td></tr>
-<tr><td>A-6 (soft 17)</td><td>Double against 3–6, otherwise hit</td></tr>
-<tr><td>A-7 (soft 18)</td><td>Double against 3–6, stand against 2, 7, 8, hit against 9, 10, Ace</td></tr>
-<tr><td>A-8, A-9</td><td>Always stand</td></tr></table>
-<p>If you can no longer double (after a hit), play the double cells as “hit” — except soft 18, which stands.</p>
-<div class="tip warn"><b>The soft 17 trap.</b> Never stand on soft 17. The dealer must reach 17 anyway, so 17 can at best tie; you cannot bust by taking a card.</div>
-<div class="tip"><b>Soft 18 is tricky.</b> It is a winning hand against weak cards — so double for more money — but an underdog against 9, 10 and Ace, where you hit.</div>` },
-
-{ id: 'pairs', t: 'Splitting pairs', s: 'Always, never and sometimes', b: `
-<table class="t"><tr><th>Pair</th><th>Play</th></tr>
-<tr><td><b>A-A</b></td><td>Always split</td></tr><tr><td><b>8-8</b></td><td>Always split</td></tr>
-<tr><td>10-10</td><td>Never split — stand on 20</td></tr><tr><td>5-5</td><td>Never split — play it as a 10 (double against 2–9)</td></tr>
-<tr><td>9-9</td><td>Split against 2–6, 8, 9; stand against 7, 10, Ace</td></tr>
-<tr><td>7-7</td><td>Split against 2–7, otherwise hit</td></tr><tr><td>6-6</td><td>Split against 2–6, otherwise hit</td></tr>
-<tr><td>4-4</td><td>Split against 5–6 (with double after split), otherwise hit</td></tr>
-<tr><td>2-2, 3-3</td><td>Split against 2–7, otherwise hit</td></tr></table>
-<h3>The logic</h3>
-<ul><li><b>Aces:</b> two hands starting from 11 are worth far more than one soft 12.</li>
-<li><b>Eights:</b> 16 is the worst hand in the game. Splitting 8s against a 10 still often loses — but it loses less than playing 16.</li>
-<li><b>9s against a 7:</b> the dealer will most often end on 17, which your 18 already beats.</li>
-<li><b>Small pairs against weak cards:</b> splitting puts more money on the table exactly when the dealer is likely to bust.</li></ul>
-<div class="tip"><b>Coach tip.</b> “Doubling after split” is what makes splitting 2s, 3s, 4s and 6s profitable. Without it, split those less often.</div>` },
-
-{ id: 'double', t: 'Doubling down', s: 'Put more money out at the right time', b: `
-<p class="lead">You double when you are the favourite and one card is enough — usually when the dealer is weak.</p>
-<ul><li><b>11</b> is the best double in the game: every ten-value card gives you 21.</li>
-<li><b>10</b> is almost as good; skip it only against 10 and Ace.</li>
-<li><b>9</b> doubles only against the weakest cards, 3 to 6.</li>
-<li><b>Soft 13 to 18</b> double against weak cards: you can't bust, and the dealer busts often.</li></ul>
-<p>A double gets exactly one card. That is why you never double 12 or more (too likely to bust or stay low) and rarely double against strong upcards.</p>
-<div class="tip"><b>Don't be shy.</b> Players lose a lot of value by not doubling when the chart says so. A correct double is a bet where you have the advantage — make it big.</div>` },
-
-{ id: 'surr', t: 'Surrender and insurance', s: 'The two most misunderstood options', b: `
-<h3>Late surrender</h3>
-<p>After the dealer checks for blackjack, you may give up half your bet on your first two cards. Use it only for the worst hands:</p>
-<ul><li>Hard <b>16</b> against 9, 10 or Ace (but split 8-8).</li><li>Hard <b>15</b> against a 10.</li></ul>
-<p>These hands win so rarely that losing half every time costs less than playing them out.</p>
-<h3>Insurance</h3>
-<p>When the dealer shows an Ace you can bet half your stake that he has blackjack; it pays 2 to 1. To break even you need a ten underneath more than one time in three.</p>
-<p>In a fresh 6-deck shoe with an Ace showing, 96 of the 311 unseen cards are tens: <b>30.9%</b>. Insurance therefore loses about <b>7.4%</b> of what you put on it.</p>
-<div class="tip warn"><b>Even money</b> (taking 1 to 1 for your blackjack when the dealer shows an Ace) is exactly the same bet as insurance. Decline it too.</div>
-<div class="tip cnt"><b>Counter's exception.</b> When the true count is +3 or higher, enough low cards are gone that insurance becomes profitable. It is the single most valuable count play (lesson 13).</div>` },
-
-{ id: 'euro', t: 'European rules (no hole card)', s: 'Adjust against a 10 or an Ace', b: `
-<p class="lead">Without a hole card the dealer can still make blackjack after you have doubled or split — and take all of it.</p>
-<p>So against a <b>10 or an Ace</b>, avoid putting extra money out:</p>
-<ul><li>Don't double 10 or 11 — just hit.</li><li>Don't split 8-8 — play it as a hard 16 (there is no surrender, so hit).</li><li>Split Aces against a 10, but not against an Ace.</li></ul>
-<p>Against 2 to 9 play normal basic strategy, remembering you may only double on 9, 10 or 11.</p>
-<p>No-hole-card rules cost the player roughly 0.1 to 0.3% compared with American rules.</p>
-<div class="tip"><b>In this game.</b> Switch to European rules on the title screen; the coach and the charts adjust automatically.</div>` },
-
-{ id: 'count', t: 'Card counting: why it works', s: 'The Hi-Lo count', b: `
-<p class="lead">Blackjack has memory: cards that have been played are gone until the shuffle. Tracking them tells you when the remaining shoe favours you.</p>
-<h3>Tens and Aces are your friends</h3>
-<ul><li>More blackjacks — and yours pay 3 to 2, the dealer's only take your bet.</li><li>The dealer busts his stiff hands more often, because he must hit them.</li><li>Your doubles on 10 and 11 succeed more.</li><li>Insurance becomes a good bet.</li></ul>
-<p>Small cards (2 to 6) help the dealer complete his stiffs. Their removal helps you.</p>
-<h3>The Hi-Lo count</h3>
-<div class="tags"><span class="p">2 +1</span><span class="p">3 +1</span><span class="p">4 +1</span><span class="p">5 +1</span><span class="p">6 +1</span><span>7 0</span><span>8 0</span><span>9 0</span><span class="m">10 −1</span><span class="m">A −1</span></div>
-<p style="margin-top:10px">Start at 0 after the shuffle and add each card's value as it appears: that is the <b>running count</b>. The system is balanced: a full deck counts back to 0.</p>
-<div class="tip"><b>Practice routine.</b> Count down a deck and aim for under 25 seconds without errors. Count pairs of cards that cancel (a King and a 5) as zero at a glance. Use the Count drill, then turn on the Hi-Lo display at the table and check yourself.</div>
-<div class="tip warn"><b>Legal, but not welcome.</b> Counting in your head is legal. Using any device is illegal. Casinos may still refuse your bets or ask you to leave.</div>` },
-
-{ id: 'tc', t: 'True count and bet sizing', s: 'From count to money', b: `
-<h3>True count</h3>
-<p>A running count of +6 means much more with one deck left than with five. Divide by the decks remaining (estimate them from the discard tray):</p>
-<p style="text-align:center"><b>True count = running count ÷ decks remaining</b><br>Example: +9 with 3 decks left → true count +3.</p>
-<h3>What it's worth</h3>
-<p>A common rule of thumb: each point of true count moves the edge by about half a percent. Starting from about −0.4% off the top, you break even around +1 and have roughly +1% at +3.</p>
-<h3>A simple bet ramp (6 decks)</h3>
-<table class="t"><tr><th>True count</th><th class="n">Bet</th></tr><tr><td>+1 or less</td><td class="n">1 unit</td></tr><tr><td>+2</td><td class="n">2 units</td></tr><tr><td>+3</td><td class="n">4 units</td></tr><tr><td>+4</td><td class="n">6 units</td></tr><tr><td>+5 and up</td><td class="n">8 units</td></tr></table>
-<h3>Bankroll and risk</h3>
-<p>Even with an edge the swings are large. A common guideline is a bankroll of at least 300–500 times your minimum bet. The <b>Kelly criterion</b> sizes each bet in proportion to your current edge; many professionals bet half of it to cut the risk of ruin.</p>
-<div class="tip"><b>Penetration matters.</b> The deeper the cut card, the more often high counts appear. A shoe cut at 75% is playable; at 50% it barely is.</div>
-<div class="tip cnt"><b>Wonging.</b> Watching a table from behind and joining only when the count rises (Stanford Wong's idea) avoids most negative hands. Many casinos forbid mid-shoe entry for that reason.</div>` },
-
-{ id: 'index', t: 'Index plays: Illustrious 18 & Fab 4', s: 'When the count changes the play', b: `
-<p class="lead">At some counts, basic strategy is no longer best. The “index” is the true count at which you change your play.</p>
-<p>Don Schlesinger's <b>Illustrious 18</b> (1986) are the most valuable changes for Hi-Lo. Insurance alone is worth over a third of the total gain, and the top three — insurance, 16 vs 10 and 15 vs 10 — nearly 60%.</p>
-<table class="t"><tr><th>#</th><th>Hand</th><th>Play</th><th class="n">True count</th></tr><tr><td class="n">1</td><td>Insurance</td><td>Take it</td><td class="n">+3</td></tr>${i18Rows}</table>
-<p>Read: “16 vs 10 — stand at 0 or more”, and “13 vs 2 — hit below −1”. Values for 6 decks, dealer standing on soft 17.</p>
-<h3>The Fab 4 (with surrender)</h3>
-<table class="t"><tr><th>Hand</th><th>Play</th><th class="n">True count</th></tr>${fabRows}</table>
-<div class="tip cnt"><b>Live practice.</b> Turn on Coach mode and the Hi-Lo count in Options: when the true count reaches an index, the coach shows the counter's play in blue.</div>` },
-
-{ id: 'systems', t: 'Other counting systems', s: 'Hi-Lo, KO, Zen, Omega II…', b: `
-<table class="t"><tr><th>System</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>A</th></tr>
-<tr><td>Hi-Lo</td><td>+1</td><td>+1</td><td>+1</td><td>+1</td><td>+1</td><td>0</td><td>0</td><td>0</td><td>−1</td><td>−1</td></tr>
-<tr><td>KO</td><td>+1</td><td>+1</td><td>+1</td><td>+1</td><td>+1</td><td>+1</td><td>0</td><td>0</td><td>−1</td><td>−1</td></tr>
-<tr><td>Hi-Opt II</td><td>+1</td><td>+1</td><td>+2</td><td>+2</td><td>+1</td><td>+1</td><td>0</td><td>0</td><td>−2</td><td>0</td></tr>
-<tr><td>Omega II</td><td>+1</td><td>+1</td><td>+2</td><td>+2</td><td>+2</td><td>+1</td><td>0</td><td>−1</td><td>−2</td><td>0</td></tr>
-<tr><td>Zen</td><td>+1</td><td>+1</td><td>+2</td><td>+2</td><td>+2</td><td>+1</td><td>0</td><td>0</td><td>−2</td><td>−1</td></tr>
-<tr><td>Halves</td><td>+½</td><td>+1</td><td>+1</td><td>+1½</td><td>+1</td><td>+½</td><td>0</td><td>−½</td><td>−1</td><td>−1</td></tr></table>
-<ul><li><b>Balanced</b> counts (Hi-Lo, Zen, Omega II, Halves) end at 0 and need a true count conversion.</li>
-<li><b>Unbalanced</b> counts like <b>KO</b> (the 7 counts +1, so a deck ends at +4) skip the division — easier, slightly less precise.</li>
-<li><b>Level 2 and 3</b> counts (+2, ±½ values) are more accurate but slower and more error-prone.</li></ul>
-<div class="tip"><b>Our advice.</b> Speed and accuracy matter more than sophistication. Most players earn more with a fast, error-free Hi-Lo than with a complex count played slowly.</div>` },
-
-{ id: 'beyond', t: 'Beyond counting', s: 'Advanced advantage play', b: `
-<p class="lead">Counting is the best-known form of “advantage play”: legal methods that use information available at the table.</p>
-<ul><li><b>Team play:</b> spotters count small-stake tables and call in a big player when the count is high, so no one shows a suspicious bet spread.</li>
-<li><b>Shuffle tracking:</b> following clumps of high cards through a weak hand shuffle and cutting them into play. Modern multi-pass shuffles have largely ended it.</li>
-<li><b>Ace sequencing:</b> memorising the cards next to an Ace to predict when it comes out again. Knowing your first card will be an Ace is worth an edge of about 50%.</li>
-<li><b>Hole carding:</b> seeing a dealer's hole card when it is exposed by accident. Legal only without touching, devices or collusion.</li>
-<li><b>Edge sorting:</b> exploiting tiny asymmetries in card backs. Courts have treated it as cheating — stay away.</li></ul>
-<h3>How casinos fight back</h3>
-<ul><li><b>Continuous shuffling machines</b> put cards back after every hand: counting becomes useless.</li><li>Shallow penetration, no mid-shoe entry, limits on bet spreads.</li><li>Backing off or barring winning players.</li></ul>
-<div class="tip warn"><b>Never cheat.</b> Marking cards, devices, collusion with a dealer or past-posting are crimes. Advantage play stops where information is stolen or the game is changed.</div>` },
-
-{ id: 'mind', t: 'Money, myths and mindset', s: 'What really changes your results', b: `
-<h3>Myths</h3>
-<ul><li><b>Betting systems</b> (Martingale, doubling after losses, Paroli…) don't change the edge. They only change how you lose: often small wins, sometimes one huge loss at the table limit.</li>
-<li><b>“The dealer is due to bust.”</b> Past hands don't matter in a shuffled shoe — only the cards that remain (that's counting).</li>
-<li><b>“Bad players at the table cost me.”</b> Their plays are random for you: on average they help you as often as they hurt you.</li>
-<li><b>“Third base must protect the table.”</b> Same answer: play your own hand by the chart.</li></ul>
-<h3>Healthy habits</h3>
-<ul><li>Decide your session budget before you sit down, and leave when it's gone. Never chase losses.</li><li>Without a proven edge, blackjack is entertainment with a price — a small one if you play basic strategy.</li><li>Take breaks; tired players make mistakes.</li></ul>
-<div class="tip warn"><b>If it stops being fun,</b> talk to someone. National helplines exist — for example Joueurs Info Service in France, GamCare/BeGambleAware in the UK or 1-800-GAMBLER in the US.</div>` },
-
-{ id: 'etiquette', t: 'Table etiquette', s: 'Look like a regular', b: `
-<ul><li><b>Hand signals</b> are required in real casinos (cameras record them). Shoe game, cards face up: tap or scratch the felt to hit, wave a flat hand to stand.</li>
-<li><b>Double or split:</b> place the extra chips next to your bet, never on top. For a double, point one finger; for a split, make a V.</li>
-<li><b>Don't touch</b> your cards in a shoe game, or your bet once the cards are out.</li>
-<li><b>Buying in:</b> place cash on the felt between hands; the dealer cannot take it from your hand.</li>
-<li><b>Tipping:</b> the usual way is a small bet for the dealer placed in front of yours.</li></ul>
-<div class="tip"><b>This game's gestures</b> follow the same logic: tap = hit, swipe sideways = stand, swipe up = double, swipe down = split.</div>` },
-
-{ id: 'books', t: 'Further reading', s: 'The classics', b: `
-<ul><li><b>Edward O. Thorp — Beat the Dealer</b> (1962). The book that proved blackjack can be beaten.</li>
-<li><b>Stanford Wong — Professional Blackjack.</b> The classic Hi-Lo reference; origin of “wonging”.</li>
-<li><b>Don Schlesinger — Blackjack Attack.</b> Home of the Illustrious 18 and the deep maths of betting and risk.</li>
-<li><b>Arnold Snyder — Blackbelt in Blackjack.</b> Practical counting, team play and shuffle tracking.</li>
-<li><b>Peter Griffin — The Theory of Blackjack.</b> The mathematics behind it all.</li></ul>
-<p>Next step: the drills, then Coach mode at the table.</p>` }
-];
+/* ---------------- language ---------------- */
+const T = {
+ en: { title: 'Blackjack Academy', heroT: 'Become a sharp player', heroP: 'The complete blackjack course, in plain words: from the rules to card counting and index plays. Learn, drill, then play with the coach at your side.',
+  read: (n, m) => `${n} of ${m} lessons read`, start: 'Start the course', cont: 'Continue the course', practice: 'Practice', bible: 'The Blackjack Bible',
+  tiles: { strat: ['Strategy drill', 'Real hands, instant feedback and the reason behind every play.'], charts: ['Strategy charts', 'The full basic strategy for this table, American and European.'], count: ['Count drill', 'Keep the Hi-Lo running count as cards flash by.'], tc: ['True count drill', 'Convert running counts into true counts, fast.'], idx: ['Index flashcards', 'Illustrious 18 and Fab 4: what changes, and when.'], coach: ['Play with the coach', 'Go to the table: the coach explains each decision and flags mistakes.'] },
+  lesson: (i, n) => `Lesson ${i} of ${n}`, prev: '‹ Previous', next: 'Next ›', backAcad: 'Back to the Academy',
+  links: { charts: 'Open the charts', strat: 'Try the strategy drill', count: 'Try the count drill', tc: 'Try the true count drill', idx: 'Index flashcards', coach: 'Play with the coach' },
+  am: 'American', eu: 'European', hard: 'Hard totals', soft: 'Soft totals', pairs: 'Pairs',
+  leg: { H: 'H Hit', S: 'S Stand', D: 'D Double, else hit', Ds: 'Ds Double, else stand', P: 'P Split', R: 'R Surrender, else hit' }, cellL: { H: 'H', S: 'S', D: 'D', Ds: 'Ds', P: 'P', R: 'R' },
+  chartNote: E => `6 decks, dealer stands on all 17s, ${E ? 'no hole card, double on 9–11 only, no surrender' : 'dealer peeks for blackjack, double on any two cards and after splits, late surrender'}. Columns: the dealer's upcard.`,
+  streak: 'Streak', best: 'Best', of: (p, n) => `${p}% of ${n}`, dShows: 'Dealer shows', yHand: 'Your hand',
+  pair: v => `Pair of ${v === 11 ? 'Aces' : v === 10 ? 'tens' : v + 's'}`, softT: t => 'Soft ' + t, hardT: t => 'Hard ' + t,
+  act: { hit: 'Hit', stand: 'Stand', double: 'Double', split: 'Split', surr: 'Surrender' }, correct: a => 'Correct — ' + a, theplay: a => 'The play is ' + a, nextHand: 'Next hand',
+  cdLead: 'Cards appear one by one. Keep the Hi-Lo running count in your head, then enter it.', nCards: 'Number of cards', fullDeck: 'Full deck', speed: 'Speed', speeds: ['Slow', 'Normal', 'Fast', 'Pro'], go: 'Start',
+  askRC: 'What is the running count?', check: 'Check', perfect: 'Perfect count!', was: c => 'The count was ' + c, breakdown: (l, h) => `${l} low cards (+1) and ${h} high cards (−1)`, slow: ' — slow down a notch and try cancelling pairs.', settings: 'Settings', again: 'Again',
+  rcL: 'Running count', dkL: 'Decks left in the shoe', tcQ: 'True count (rounded)?', right: 'Right', tcIs: v => 'True count ' + v,
+  tcAdv: a => a >= 3 ? 'Big bet — and take insurance.' : a >= 2 ? 'Raise your bet.' : a <= 0 ? 'Minimum bet (or leave the table).' : 'Still about break-even: small bet.', nextQ: 'Next',
+  ins: 'Insurance offered (dealer shows an Ace)', pair10: u => `Pair of 10s vs ${u}`, hardVs: (a, u) => `Hard ${a} vs ${u === 11 ? 'Ace' : u}`, tcBig: v => 'True count ' + v, basic: 'Basic strategy: ',
+  takeIns: 'Take insurance', decline: 'Decline', insRule: 'Take insurance at +3 or more.', rule: (hd, p, hit, i) => `${hd}: ${p} ${hit ? 'below' : 'at'} ${i}${hit ? '' : ' or more'}.`,
+  coachT: 'Play with the coach', coachP: `<p class="lead">The coach sits next to you at the table.</p><ul><li>Before each decision it shows the best play and explains why, in plain words.</li><li>The recommended gesture is highlighted.</li><li>If you choose differently, it tells you what the right play was. Your score is kept in Options.</li></ul><div class="tip cnt"><b>Counting practice.</b> Turn on the Hi-Lo display to see the running count, the true count and the decks left. The coach then also shows Illustrious 18 and Fab 4 plays (American rules) in blue.</div>`,
+  c1: 'Coach only', c2: 'Coach + count', cNote: 'You can switch both off anytime in Options (menu button, top left). The coach speaks the language chosen here.',
+  bustR: u => u <= 6 ? 'Weak — a “bust card”' : u <= 9 ? 'Strong' : 'Very strong', ace: 'Ace', below: 'below ', play: { hit: 'Hit', stand: 'Stand', split: 'Split', double: 'Double', surr: 'Surrender' }, lang: 'Language' },
+ fr: { title: 'Académie du Blackjack', heroT: 'Devenez un joueur redoutable', heroP: 'Le cours complet de blackjack, en mots simples : des règles au comptage des cartes et aux index. Apprenez, entraînez-vous, puis jouez avec le coach à vos côtés.',
+  read: (n, m) => `${n} leçon${n > 1 ? 's' : ''} lue${n > 1 ? 's' : ''} sur ${m}`, start: 'Commencer le cours', cont: 'Continuer le cours', practice: 'S\'entraîner', bible: 'La Bible du blackjack',
+  tiles: { strat: ['Exercice de stratégie', 'De vraies mains, une correction immédiate et l\'explication de chaque coup.'], charts: ['Tableaux de stratégie', 'La stratégie de base complète de cette table, américaine et européenne.'], count: ['Exercice de comptage', 'Tenez le compte Hi-Lo pendant que les cartes défilent.'], tc: ['Exercice de true count', 'Convertissez vite le compte courant en true count.'], idx: ['Fiches d\'index', 'Illustrious 18 et Fab 4 : ce qui change, et quand.'], coach: ['Jouer avec le coach', 'À la table : le coach explique chaque décision et signale les erreurs.'] },
+  lesson: (i, n) => `Leçon ${i} sur ${n}`, prev: '‹ Précédente', next: 'Suivante ›', backAcad: 'Retour à l\'Académie',
+  links: { charts: 'Ouvrir les tableaux', strat: 'Essayer l\'exercice de stratégie', count: 'Essayer l\'exercice de comptage', tc: 'Essayer l\'exercice de true count', idx: 'Fiches d\'index', coach: 'Jouer avec le coach' },
+  am: 'Américain', eu: 'Européen', hard: 'Mains dures', soft: 'Mains souples', pairs: 'Paires',
+  leg: { H: 'T Tirer', S: 'R Rester', D: 'D Doubler, sinon tirer', Ds: 'Dr Doubler, sinon rester', P: 'S Séparer', R: 'A Abandonner, sinon tirer' }, cellL: { H: 'T', S: 'R', D: 'D', Ds: 'Dr', P: 'S', R: 'A' },
+  chartNote: E => `6 jeux, le croupier reste sur tous les 17, ${E ? 'pas de carte cachée, double sur 9–11 seulement, pas d\'abandon' : 'le croupier vérifie le blackjack, double sur deux cartes quelconques et après séparation, abandon tardif'}. Colonnes : la carte visible du croupier.`,
+  streak: 'Série', best: 'Record', of: (p, n) => `${p} % sur ${n}`, dShows: 'Le croupier montre', yHand: 'Votre main',
+  pair: v => `Paire ${v === 11 ? 'd\'As' : v === 10 ? 'de 10' : 'de ' + v}`, softT: t => t + ' souple', hardT: t => t + ' dur',
+  act: { hit: 'Tirer', stand: 'Rester', double: 'Doubler', split: 'Séparer', surr: 'Abandon' }, correct: a => 'Bravo — ' + a, theplay: a => 'Le bon coup : ' + a, nextHand: 'Main suivante',
+  cdLead: 'Les cartes apparaissent une par une. Tenez le compte Hi-Lo de tête, puis entrez-le.', nCards: 'Nombre de cartes', fullDeck: 'Jeu complet', speed: 'Vitesse', speeds: ['Lent', 'Normal', 'Rapide', 'Pro'], go: 'Commencer',
+  askRC: 'Quel est le compte courant ?', check: 'Vérifier', perfect: 'Compte parfait !', was: c => 'Le compte était ' + c, breakdown: (l, h) => `${l} petites cartes (+1) et ${h} grosses cartes (−1)`, slow: ' — ralentissez un peu et essayez d\'annuler les paires.', settings: 'Réglages', again: 'Recommencer',
+  rcL: 'Compte courant', dkL: 'Jeux restants dans le sabot', tcQ: 'True count (arrondi) ?', right: 'Exact', tcIs: v => 'True count ' + v,
+  tcAdv: a => a >= 3 ? 'Grosse mise — et prenez l\'assurance.' : a >= 2 ? 'Augmentez votre mise.' : a <= 0 ? 'Mise minimale (ou quittez la table).' : 'Encore à peu près l\'équilibre : petite mise.', nextQ: 'Suivant',
+  ins: 'Assurance proposée (le croupier montre un As)', pair10: u => `Paire de 10 contre ${u}`, hardVs: (a, u) => `${a} dur contre ${u === 11 ? 'As' : u}`, tcBig: v => 'True count ' + v, basic: 'Stratégie de base : ',
+  takeIns: 'Prendre l\'assurance', decline: 'Refuser', insRule: 'Prenez l\'assurance à +3 ou plus.', rule: (hd, p, hit, i) => `${hd} : ${p.toLowerCase()} ${hit ? 'sous' : 'à partir de'} ${i}.`,
+  coachT: 'Jouer avec le coach', coachP: `<p class="lead">Le coach s'assoit à côté de vous à la table.</p><ul><li>Avant chaque décision, il affiche le meilleur coup et explique pourquoi, en mots simples.</li><li>Le geste recommandé s'allume.</li><li>Si vous jouez autrement, il vous dit quel était le bon coup. Votre score est gardé dans les Options.</li></ul><div class="tip cnt"><b>Entraînement au comptage.</b> Activez l'affichage Hi-Lo pour voir le compte courant, le true count et les jeux restants. Le coach montre alors aussi en bleu les coups des Illustrious 18 et Fab 4 (règles américaines).</div>`,
+  c1: 'Coach seul', c2: 'Coach + comptage', cNote: 'Vous pouvez désactiver les deux à tout moment dans les Options (bouton menu en haut à gauche). Le coach parle la langue choisie ici.',
+  bustR: u => u <= 6 ? 'Faible — une « carte faible »' : u <= 9 ? 'Forte' : 'Très forte', ace: 'As', below: 'sous ', play: { hit: 'Tirer', stand: 'Rester', split: 'Séparer', double: 'Doubler', surr: 'Abandonner' }, lang: 'Langue' }
+};
+let L = BJ.lang === 'fr' ? 'fr' : 'en', S = T[L], CH = null;
+const H = () => ({
+  bust: [2,3,4,5,6,7,8,9,10,11].map(u => `<tr><td>${u === 11 ? S.ace : u}</td><td class="n">${BJ.BUST[u]}${L === 'fr' ? ' %' : '%'}</td><td>${S.bustR(u)}</td></tr>`).join(''),
+  i18: BJ.I18.map(([a, u, i, m], k) => `<tr><td class="n">${k + 2}</td><td>${a === 'P10' ? '10,10' : a} ${L === 'fr' ? 'contre' : 'vs'} ${u === 11 ? (L === 'fr' ? 'As' : 'A') : u}</td><td>${S.play[m]}</td><td class="n">${m === 'hit' ? S.below : ''}${i > 0 ? '+' + i : i}</td></tr>`).join(''),
+  fab: BJ.FAB4.map(([a, u, i]) => `<tr><td>${a} ${L === 'fr' ? 'contre' : 'vs'} ${u === 11 ? (L === 'fr' ? 'As' : 'A') : u}</td><td>${S.play.surr}</td><td class="n">${i > 0 ? '+' + i : i}</td></tr>`).join('')
+});
+function loadLessons(cb) {
+  const ready = () => { CH = window.ACAD_LESSONS[L](H()); cb(); };
+  if (window.ACAD_LESSONS && window.ACAD_LESSONS[L]) return ready();
+  const s = document.createElement('script'); s.src = `lessons-${L}.js`; s.onload = ready; s.onerror = () => { body.innerHTML = '<p>Offline — lessons unavailable.</p>'; }; document.head.appendChild(s);
+}
+function setLang(l) { L = l; S = T[L]; BJ.setLang(L); CH = null; const f = stack[stack.length - 1]; stack.pop(); loadLessons(() => (f || home)()); updLang(); }
+function updLang() { root.querySelectorAll('.lgb').forEach(b => b.classList.toggle('on', b.dataset.l === L)); }
 
 /* ---------------- charts ---------------- */
 const UPS = [2,3,4,5,6,7,8,9,10,11];
@@ -311,17 +155,18 @@ function cell(t, soft, pv, up, E) {
   return m === 'stand' ? 'S' : 'H';
 }
 function chartTable(title, rows) {
-  let h = `<div class="sec">${title}</div><table class="chart"><tr><th class="rh"></th>${UPS.map(u => `<th>${upLabel(u)}</th>`).join('')}</tr>`;
-  for (const [lab, f] of rows) h += `<tr><th class="rh">${lab}</th>${UPS.map(u => { const c = f(u); return `<td class="c-${c}">${c}</td>`; }).join('')}</tr>`;
+  let h = `<div class="sec">${title}</div><table class="chart"><tr><th class="rh"></th>${UPS.map(u => `<th>${u === 11 ? (L === 'fr' ? 'As' : 'A') : u}</th>`).join('')}</tr>`;
+  for (const [lab, f] of rows) h += `<tr><th class="rh">${lab}</th>${UPS.map(u => { const c = f(u); return `<td class="c-${c}">${S.cellL[c]}</td>`; }).join('')}</tr>`;
   return h + '</table>';
 }
 function chartsHTML(E) {
+  const A = L === 'fr' ? 'As' : 'A';
   const hard = [['5–8', u => cell(8, false, 0, u, E)], ...[9,10,11,12,13,14,15,16].map(t => [String(t), u => cell(t, false, 0, u, E)]), ['17+', u => cell(17, false, 0, u, E)]];
-  const soft = [2,3,4,5,6,7,8,9].map(k => ['A,' + k, u => cell(11 + k, true, 0, u, E)]);
-  const pairs = [2,3,4,5,6,7,8,9,10,11].map(k => [k === 11 ? 'A,A' : k === 10 ? '10,10' : k + ',' + k, u => cell(k === 11 ? 12 : k * 2, k === 11, k, u, E)]);
-  return chartTable('Hard totals', hard) + chartTable('Soft totals', soft) + chartTable('Pairs', pairs) +
-    `<div class="legend"><span><i class="c-H"></i>H Hit</span><span><i class="c-S"></i>S Stand</span><span><i class="c-D"></i>D Double, else hit</span><span><i class="c-Ds"></i>Ds Double, else stand</span><span><i class="c-P"></i>P Split</span>${E ? '' : '<span><i class="c-R"></i>R Surrender, else hit</span>'}</div>
-    <p style="font-size:13px;color:rgba(241,234,214,.75)">6 decks, dealer stands on all 17s, ${E ? 'no hole card, double on 9–11 only, no surrender' : 'dealer peeks for blackjack, double on any two cards and after splits, late surrender'}. Dealer columns: his upcard.</p>`;
+  const soft = [2,3,4,5,6,7,8,9].map(k => [A + ',' + k, u => cell(11 + k, true, 0, u, E)]);
+  const pairs = [2,3,4,5,6,7,8,9,10,11].map(k => [k === 11 ? A + ',' + A : k === 10 ? '10,10' : k + ',' + k, u => cell(k === 11 ? 12 : k * 2, k === 11, k, u, E)]);
+  return chartTable(S.hard, hard) + chartTable(S.soft, soft) + chartTable(S.pairs, pairs) +
+    `<div class="legend">${['H', 'S', 'D', 'Ds', 'P'].concat(E ? [] : ['R']).map(k => `<span><i class="c-${k}"></i>${S.leg[k]}</span>`).join('')}</div>
+    <p style="font-size:13px;color:rgba(241,234,214,.75)">${S.chartNote(E)}</p>`;
 }
 
 /* ---------------- card drawing ---------------- */
@@ -334,38 +179,34 @@ function card(key, w = 64) {
 /* ---------------- shell ---------------- */
 let root, body, title, back, stack = [];
 function build() {
-  const st = el('style'); st.textContent = css; document.head.appendChild(st);
-  root = el('div', 'acx'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Blackjack Academy');
-  root.innerHTML = `<div class="acx-h"><button class="acx-ib" id="acxBack" aria-label="Back" hidden>‹</button><h1 id="acxT">Blackjack Academy</h1><button class="acx-ib" id="acxX" aria-label="Close">✕</button></div><div class="acx-b"><div class="acx-w" id="acxB"></div></div>`;
+  const st = el('style'); st.textContent = css + `.acx .ex{border-left-color:#e9dcc0;background:rgba(255,255,255,.06)}.acx .rec{border-left-color:#2fa860;background:rgba(47,168,96,.12)}.acx .rec ul{margin:6px 0 0}
+.acx .lg{display:inline-grid;grid-auto-flow:column;gap:2px;padding:3px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid rgba(227,194,122,.35)}.acx .lg button{min-width:36px;height:32px;border:0;border-radius:8px;background:transparent;color:#e9dcc0;font:700 12px Inter,sans-serif;cursor:pointer}.acx .lg button.on{background:#e3c27a;color:#23160a}`;
+  document.head.appendChild(st);
+  root = el('div', 'acx'); root.setAttribute('role', 'dialog');
+  root.innerHTML = `<div class="acx-h"><button class="acx-ib" id="acxBack" aria-label="Back" hidden>‹</button><h1 id="acxT"></h1><div class="lg" role="radiogroup" aria-label="Language"><button class="lgb" data-l="en">EN</button><button class="lgb" data-l="fr">FR</button></div><button class="acx-ib" id="acxX" aria-label="Close">✕</button></div><div class="acx-b"><div class="acx-w" id="acxB"></div></div>`;
   document.body.appendChild(root);
   body = $('#acxB', root); title = $('#acxT', root); back = $('#acxBack', root);
   back.onclick = () => { stack.pop(); const f = stack.pop(); (f || home)(); };
   $('#acxX', root).onclick = close;
+  root.querySelectorAll('.lgb').forEach(b => b.onclick = () => { if (b.dataset.l !== L) setLang(b.dataset.l); });
   addEventListener('keydown', e => { if (root.style.display !== 'none' && e.key === 'Escape') close(); });
 }
 function view(t, fn, html) {
-  stack.push(fn); title.textContent = t; back.hidden = stack.length < 2; body.innerHTML = html || ''; $('.acx-b', root).scrollTop = 0;
+  stack.push(fn); title.textContent = t; back.hidden = stack.length < 2; body.innerHTML = html || ''; $('.acx-b', root).scrollTop = 0; root.setAttribute('aria-label', S.title);
 }
-function open() { if (!root) build(); root.style.display = 'flex'; stack = []; home(); }
+function open() { if (!root) build(); L = BJ.lang === 'fr' ? 'fr' : 'en'; S = T[L]; updLang(); root.style.display = 'flex'; stack = []; loadLessons(home); }
 function close() { if (root) root.style.display = 'none'; stopFlash(); }
 
 /* ---------------- home ---------------- */
 function home() {
-  const read = store.get('bj-acad', []), n = read.length;
-  view('Blackjack Academy', home, `
-  <div class="hero"><h2 style="margin:0">Become a sharp player</h2><p>The complete blackjack course: from the rules to card counting and index plays. Learn, drill, then play with the coach at your side.</p>
-  <div class="prog"><i style="width:${Math.round(n / CH.length * 100)}%"></i></div><div style="font-size:12.5px;color:rgba(241,234,214,.75);margin:-6px 0 12px">${n} of ${CH.length} lessons read</div>
-  <div class="bar" style="margin-top:0"><button class="btn" id="go1">${n ? 'Continue the course' : 'Start the course'}</button></div></div>
-  <div class="sec">Practice</div>
-  <div class="grid">
-   <button class="tile" data-k="strat"><span class="k">Strategy drill</span><span class="d">Real hands, instant feedback and the reason behind every play.</span></button>
-   <button class="tile" data-k="charts"><span class="k">Strategy charts</span><span class="d">The full basic strategy for this table, American and European.</span></button>
-   <button class="tile" data-k="count"><span class="k">Count drill</span><span class="d">Keep the Hi-Lo running count as cards flash by.</span></button>
-   <button class="tile" data-k="tc"><span class="k">True count drill</span><span class="d">Convert running counts into true counts, fast.</span></button>
-   <button class="tile" data-k="idx"><span class="k">Index flashcards</span><span class="d">Illustrious 18 and Fab 4: what changes, and when.</span></button>
-   <button class="tile" data-k="coach"><span class="k">Play with the coach</span><span class="d">Go to the table: the coach explains each decision and flags mistakes.</span></button>
-  </div>
-  <div class="sec">The Blackjack Bible</div><div class="lst" id="lst"></div>`);
+  const read = store.get('bj-acad', []).filter(id => CH.some(c => c.id === id)), n = read.length;
+  view(S.title, home, `
+  <div class="hero"><h2 style="margin:0">${S.heroT}</h2><p>${S.heroP}</p>
+  <div class="prog"><i style="width:${Math.round(n / CH.length * 100)}%"></i></div><div style="font-size:12.5px;color:rgba(241,234,214,.75);margin:-6px 0 12px">${S.read(n, CH.length)}</div>
+  <div class="bar" style="margin-top:0"><button class="btn" id="go1">${n ? S.cont : S.start}</button></div></div>
+  <div class="sec">${S.practice}</div>
+  <div class="grid">${Object.entries(S.tiles).map(([k, [a, d]]) => `<button class="tile" data-k="${k}"><span class="k">${a}</span><span class="d">${d}</span></button>`).join('')}</div>
+  <div class="sec">${S.bible}</div><div class="lst" id="lst"></div>`);
   const lst = $('#lst', body);
   CH.forEach((c, i) => { const b = el('button', 'row' + (read.includes(c.id) ? ' done' : ''), `<span class="no">${read.includes(c.id) ? '✓' : i + 1}</span><span class="tt"><b>${c.t}</b><small>${c.s}</small></span><span style="color:#e3c27a">›</span>`); b.onclick = () => lesson(i); lst.appendChild(b); });
   $('#go1', body).onclick = () => { const i = CH.findIndex(c => !read.includes(c.id)); lesson(i < 0 ? 0 : i); };
@@ -373,27 +214,28 @@ function home() {
 }
 
 /* ---------------- lessons ---------------- */
-const LINKS = { hard: ['Open the charts', charts], soft: ['Open the charts', charts], pairs: ['Try the strategy drill', () => stratDrill()], double: ['Try the strategy drill', () => stratDrill()], count: ['Try the count drill', () => countDrill()], tc: ['Try the true count drill', () => tcDrill()], index: ['Index flashcards', () => idxDrill()], books: ['Play with the coach', () => coachStart()] };
+const LINKS = { hard: 'charts', soft: 'charts', pairs: 'strat', double: 'strat', count: 'count', tc: 'tc', index: 'idx', books: 'coach' };
+const GO = { charts: () => charts(), strat: () => stratDrill(), count: () => countDrill(), tc: () => tcDrill(), idx: () => idxDrill(), coach: () => coachStart() };
 function lesson(i) {
   const c = CH[i], read = store.get('bj-acad', []);
   if (!read.includes(c.id)) { read.push(c.id); store.set('bj-acad', read); }
   const lk = LINKS[c.id];
-  view(`Lesson ${i + 1} of ${CH.length}`, () => lesson(i), `<h2>${c.t}</h2>${c.b}${lk ? `<div class="bar"><button class="btn ghost" id="lk">${lk[0]}</button></div>` : ''}
-   <div class="bar"><button class="btn ghost" id="pv" ${i ? '' : 'disabled'}>‹ Previous</button><button class="btn" id="nx">${i < CH.length - 1 ? 'Next ›' : 'Back to the Academy'}</button></div>`);
-  if (lk) $('#lk', body).onclick = lk[1];
+  view(S.lesson(i + 1, CH.length), () => lesson(i), `<h2>${c.t}</h2>${c.b}${lk ? `<div class="bar"><button class="btn ghost" id="lk">${S.links[lk]}</button></div>` : ''}
+   <div class="bar"><button class="btn ghost" id="pv" ${i ? '' : 'disabled'}>${S.prev}</button><button class="btn" id="nx">${i < CH.length - 1 ? S.next : S.backAcad}</button></div>`);
+  if (lk) $('#lk', body).onclick = GO[lk];
   $('#pv', body).onclick = () => { stack.pop(); lesson(i - 1); };
   $('#nx', body).onclick = () => { stack.pop(); i < CH.length - 1 ? lesson(i + 1) : (stack = [], home()); };
 }
 
 /* ---------------- charts ---------------- */
 function charts(E = BJ.eu) {
-  view('Strategy charts', () => charts(E), `<div class="seg2"><button data-e="0" class="${E ? '' : 'on'}">American</button><button data-e="1" class="${E ? 'on' : ''}">European</button></div>${chartsHTML(E)}`);
+  view(S.tiles.charts[0], () => charts(E), `<div class="seg2"><button data-e="0" class="${E ? '' : 'on'}">${S.am}</button><button data-e="1" class="${E ? 'on' : ''}">${S.eu}</button></div>${chartsHTML(E)}`);
   body.querySelectorAll('.seg2 button').forEach(b => b.onclick = () => { stack.pop(); charts(b.dataset.e === '1'); });
 }
 
 /* ---------------- strategy drill ---------------- */
-const sd = { n: 0, ok: 0, streak: 0, best: store.get('bj-sd-best', 0), E: null, miss: [] };
-function genHand(E) {
+const sd = { n: 0, ok: 0, streak: 0, best: store.get('bj-sd-best', 0), E: null };
+function genHand() {
   const r = Math.random(), up = pick(UPS);
   if (r < .3) { const pv = pick([2,3,4,5,6,7,8,9,10,11,11,8,9]); return { cards: [rankOf(pv), rankOf(pv)], up, pv, soft: pv === 11, t: pv === 11 ? 12 : pv * 2 }; }
   if (r < .58) { const k = pick([2,3,4,5,6,7,7,7,8]); return { cards: ['A', rankOf(k)].sort(() => Math.random() - .5), up, pv: 0, soft: true, t: 11 + k }; }
@@ -403,20 +245,20 @@ function genHand(E) {
 }
 function stratDrill() {
   if (sd.E === null) sd.E = BJ.eu;
-  const E = sd.E, h = genHand(E), o = { double: E ? (!h.soft && h.t >= 9 && h.t <= 11 && !(h.pv && h.pv !== 5)) || h.pv === 5 : true, split: !!h.pv, surr: !E };
-  const best = BJ.bsMove(h.t, h.soft, h.pv, h.up, o, E), why = BJ.whyMove(best, h.t, h.soft, h.pv, h.up, E, o);
-  const lab = h.pv ? `Pair of ${h.pv === 11 ? 'Aces' : h.pv === 10 ? 'tens' : h.pv + 's'}` : (h.soft ? 'Soft ' : 'Hard ') + h.t;
-  view('Strategy drill', stratDrill, `<div class="seg2"><button data-e="0" class="${E ? '' : 'on'}">American</button><button data-e="1" class="${E ? 'on' : ''}">European</button></div>
-   <div class="stats"><span>Streak ${sd.streak}</span><span>Best ${sd.best}</span><span>${sd.n ? Math.round(sd.ok / sd.n * 100) : 0}% of ${sd.n}</span></div>
-   <div class="felt"><div class="lb">Dealer shows</div><div class="tbl" id="dl"></div><div class="lb" style="margin-top:8px">Your hand</div><div class="tbl" id="pl"></div><span class="tot">${lab}</span></div>
-   <div class="acts">${Object.keys(ACT).map(a => `<button data-a="${a}" ${o[a] === false || (a === 'surr' && !o.surr) ? 'disabled' : ''}>${ACT[a]}</button>`).join('')}</div><div id="fb"></div>`);
+  const E = sd.E, h = genHand(), o = { double: E ? (!h.soft && h.t >= 9 && h.t <= 11 && !(h.pv && h.pv !== 5)) || h.pv === 5 : true, split: !!h.pv, surr: !E };
+  const best = BJ.bsMove(h.t, h.soft, h.pv, h.up, o, E), why = BJ.whyMove(best, h.t, h.soft, h.pv, h.up, E, o, L);
+  const lab = h.pv ? S.pair(h.pv) : h.soft ? S.softT(h.t) : S.hardT(h.t);
+  view(S.tiles.strat[0], stratDrill, `<div class="seg2"><button data-e="0" class="${E ? '' : 'on'}">${S.am}</button><button data-e="1" class="${E ? 'on' : ''}">${S.eu}</button></div>
+   <div class="stats"><span>${S.streak} ${sd.streak}</span><span>${S.best} ${sd.best}</span><span>${S.of(sd.n ? Math.round(sd.ok / sd.n * 100) : 0, sd.n)}</span></div>
+   <div class="felt"><div class="lb">${S.dShows}</div><div class="tbl" id="dl"></div><div class="lb" style="margin-top:8px">${S.yHand}</div><div class="tbl" id="pl"></div><span class="tot">${lab}</span></div>
+   <div class="acts">${Object.keys(S.act).map(a => `<button data-a="${a}" ${o[a] === false || (a === 'surr' && !o.surr) ? 'disabled' : ''}>${S.act[a]}</button>`).join('')}</div><div id="fb"></div>`);
   $('#dl', body).append(card(rankOf(h.up) + pick(SUITS), 60), card('back', 60));
   h.cards.forEach(r => $('#pl', body).append(card(r + pick(SUITS), 64)));
   body.querySelectorAll('.seg2 button').forEach(b => b.onclick = () => { sd.E = b.dataset.e === '1'; stack.pop(); stratDrill(); });
   body.querySelectorAll('.acts button').forEach(b => b.onclick = () => {
     const a = b.dataset.a, good = a === best; sd.n++; if (good) { sd.ok++; sd.streak++; if (sd.streak > sd.best) { sd.best = sd.streak; store.set('bj-sd-best', sd.best); } BJ.sound.clack(); } else { sd.streak = 0; BJ.sound.lose(); }
     body.querySelectorAll('.acts button').forEach(x => { x.disabled = true; if (x.dataset.a === best) x.classList.add('ok'); else if (x === b) x.classList.add('bad'); });
-    $('#fb', body).innerHTML = `<div class="fb"><div class="v" style="color:${good ? '#7fe0a0' : '#ffb4a8'}">${good ? 'Correct — ' + ACT[best] : 'The play is ' + ACT[best]}</div>${why}</div><div class="bar"><button class="btn" id="nx">Next hand</button></div>`;
+    $('#fb', body).innerHTML = `<div class="fb"><div class="v" style="color:${good ? '#7fe0a0' : '#ffb4a8'}">${good ? S.correct(S.play[best]) : S.theplay(S.play[best])}</div>${why}</div><div class="bar"><button class="btn" id="nx">${S.nextHand}</button></div>`;
     $('#nx', body).onclick = () => { stack.pop(); stratDrill(); };
   });
 }
@@ -426,11 +268,11 @@ let flashT = null; const stopFlash = () => { clearTimeout(flashT); flashT = null
 const cd = { n: 20, sp: 1.0 };
 function countDrill() {
   stopFlash();
-  view('Count drill', countDrill, `<p class="lead">Cards appear one by one. Keep the Hi-Lo running count, then enter it.</p>
-   <div class="tags" style="margin-bottom:14px"><span class="p">2–6 +1</span><span>7–9 0</span><span class="m">10–A −1</span></div>
-   <div class="sec">Number of cards</div><div class="seg2" id="cn">${[10, 20, 30, 52].map(n => `<button data-n="${n}" class="${cd.n === n ? 'on' : ''}">${n === 52 ? 'Full deck' : n}</button>`).join('')}</div>
-   <div class="sec">Speed</div><div class="seg2" id="cs">${[[1.4, 'Slow'], [1.0, 'Normal'], [.6, 'Fast'], [.35, 'Pro']].map(([s, l]) => `<button data-s="${s}" class="${cd.sp === s ? 'on' : ''}">${l}</button>`).join('')}</div>
-   <div class="bar"><button class="btn" id="go">Start</button></div>`);
+  view(S.tiles.count[0], countDrill, `<p class="lead">${S.cdLead}</p>
+   <div class="tags" style="margin-bottom:14px"><span class="p">2–6 +1</span><span>7–9 0</span><span class="m">10–${L === 'fr' ? 'As' : 'A'} −1</span></div>
+   <div class="sec">${S.nCards}</div><div class="seg2" id="cn">${[10, 20, 30, 52].map(n => `<button data-n="${n}" class="${cd.n === n ? 'on' : ''}">${n === 52 ? S.fullDeck : n}</button>`).join('')}</div>
+   <div class="sec">${S.speed}</div><div class="seg2" id="cs">${[1.4, 1.0, .6, .35].map((s, k) => `<button data-s="${s}" class="${cd.sp === s ? 'on' : ''}">${S.speeds[k]}</button>`).join('')}</div>
+   <div class="bar"><button class="btn" id="go">${S.go}</button></div>`);
   $('#cn', body).onclick = e => { const b = e.target.closest('button'); if (b) { cd.n = +b.dataset.n; stack.pop(); countDrill(); } };
   $('#cs', body).onclick = e => { const b = e.target.closest('button'); if (b) { cd.sp = +b.dataset.s; stack.pop(); countDrill(); } };
   $('#go', body).onclick = runCount;
@@ -438,19 +280,19 @@ function countDrill() {
 function runCount() {
   const deck = []; for (const r of ['2','3','4','5','6','7','8','9','10','J','Q','K','A']) for (const s of SUITS) deck.push(r + s);
   deck.sort(() => Math.random() - .5); const seq = deck.slice(0, cd.n); let i = 0;
-  view('Count drill', runCount, `<div class="stats"><span id="ci">0 / ${seq.length}</span></div><div class="felt" style="min-height:230px;display:grid;place-items:center"><div id="cc"></div></div>`);
+  view(S.tiles.count[0], runCount, `<div class="stats"><span id="ci">0 / ${seq.length}</span></div><div class="felt" style="min-height:230px;display:grid;place-items:center"><div id="cc"></div></div>`);
   const step = () => { if (!$('#cc', body)) return; if (i >= seq.length) return askCount(seq); const c = $('#cc', body); c.innerHTML = ''; c.append(card(seq[i], 120)); $('#ci', body).textContent = `${i + 1} / ${seq.length}`; BJ.sound.flick(); i++; flashT = setTimeout(step, cd.sp * 1000); };
   flashT = setTimeout(step, 500);
 }
 function askCount(seq) {
   const rc = seq.reduce((s, k) => s + BJ.hilo(k.slice(0, -1)), 0); let g = 0;
-  view('Count drill', () => askCount(seq), `<p class="lead" style="text-align:center">What is the running count?</p><div class="step"><button id="m">−</button><div class="big" id="g">0</div><button id="p">+</button></div><div class="bar"><button class="btn" id="ok">Check</button></div><div id="fb"></div>`);
+  view(S.tiles.count[0], () => askCount(seq), `<p class="lead" style="text-align:center">${S.askRC}</p><div class="step"><button id="m">−</button><div class="big" id="g">0</div><button id="p">+</button></div><div class="bar"><button class="btn" id="ok">${S.check}</button></div><div id="fb"></div>`);
   const upd = () => $('#g', body).textContent = (g > 0 ? '+' : '') + g;
   $('#m', body).onclick = () => { g--; upd(); }; $('#p', body).onclick = () => { g++; upd(); };
   $('#ok', body).onclick = () => {
     const good = g === rc; good ? BJ.sound.win() : BJ.sound.lose();
     const lows = seq.filter(k => BJ.hilo(k.slice(0, -1)) > 0).length, highs = seq.filter(k => BJ.hilo(k.slice(0, -1)) < 0).length;
-    $('#fb', body).innerHTML = `<div class="fb"><div class="v" style="color:${good ? '#7fe0a0' : '#ffb4a8'}">${good ? 'Perfect count!' : 'The count was ' + (rc > 0 ? '+' : '') + rc}</div>${lows} low cards (+1) and ${highs} high cards (−1)${good ? '' : ' — slow down a notch and try cancelling pairs.'}</div><div class="bar"><button class="btn ghost" id="st">Settings</button><button class="btn" id="ag">Again</button></div>`;
+    $('#fb', body).innerHTML = `<div class="fb"><div class="v" style="color:${good ? '#7fe0a0' : '#ffb4a8'}">${good ? S.perfect : S.was((rc > 0 ? '+' : '') + rc)}</div>${S.breakdown(lows, highs)}${good ? '' : S.slow}</div><div class="bar"><button class="btn ghost" id="st">${S.settings}</button><button class="btn" id="ag">${S.again}</button></div>`;
     $('#ok', body).disabled = true; $('#ag', body).onclick = () => { stack.pop(); runCount(); }; $('#st', body).onclick = () => { stack = []; home(); countDrill(); };
   };
 }
@@ -460,13 +302,14 @@ const td = { n: 0, ok: 0 };
 function tcDrill() {
   const dk = pick([1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]), tc = pick([-3, -2, -1, 0, 1, 1, 2, 2, 3, 3, 4, 5, 6]), rc = Math.round(tc * dk + (Math.random() - .5) * dk * .6);
   const ans = Math.round(rc / dk), opts = [...new Set([ans, ans + 1, ans - 1, ans + 2, ans - 2])].slice(0, 4).sort(() => Math.random() - .5);
-  view('True count drill', tcDrill, `<div class="stats"><span>${td.n ? Math.round(td.ok / td.n * 100) : 0}% of ${td.n}</span></div>
-   <div class="felt"><div class="lb">Running count</div><div class="big">${rc > 0 ? '+' : ''}${rc}</div><div class="lb">Decks left in the shoe</div><div class="big" style="font-size:34px">${dk}</div></div>
-   <p style="text-align:center;margin-top:12px">True count (rounded)?</p><div class="opts4">${opts.map(v => `<button data-v="${v}">${v > 0 ? '+' : ''}${v}</button>`).join('')}</div><div id="fb"></div>`);
+  const num = x => L === 'fr' ? String(x).replace('.', ',') : String(x), sg = v => (v > 0 ? '+' : '') + v;
+  view(S.tiles.tc[0], tcDrill, `<div class="stats"><span>${S.of(td.n ? Math.round(td.ok / td.n * 100) : 0, td.n)}</span></div>
+   <div class="felt"><div class="lb">${S.rcL}</div><div class="big">${sg(rc)}</div><div class="lb">${S.dkL}</div><div class="big" style="font-size:34px">${num(dk)}</div></div>
+   <p style="text-align:center;margin-top:12px">${S.tcQ}</p><div class="opts4">${opts.map(v => `<button data-v="${v}">${sg(v)}</button>`).join('')}</div><div id="fb"></div>`);
   body.querySelectorAll('.opts4 button').forEach(b => b.onclick = () => {
     const v = +b.dataset.v, good = v === ans; td.n++; if (good) { td.ok++; BJ.sound.clack(); } else BJ.sound.lose();
     body.querySelectorAll('.opts4 button').forEach(x => { x.disabled = true; if (+x.dataset.v === ans) x.classList.add('ok'); else if (x === b) x.classList.add('bad'); });
-    $('#fb', body).innerHTML = `<div class="fb"><div class="v" style="color:${good ? '#7fe0a0' : '#ffb4a8'}">${good ? 'Right' : 'True count ' + (ans > 0 ? '+' : '') + ans}</div>${rc} ÷ ${dk} = ${(rc / dk).toFixed(2)}. ${ans >= 3 ? 'Big bet — and take insurance.' : ans >= 2 ? 'Raise your bet.' : ans <= 0 ? 'Minimum bet (or leave the table).' : 'Still about break-even: small bet.'}</div><div class="bar"><button class="btn" id="nx">Next</button></div>`;
+    $('#fb', body).innerHTML = `<div class="fb"><div class="v" style="color:${good ? '#7fe0a0' : '#ffb4a8'}">${good ? S.right : S.tcIs(sg(ans))}</div>${sg(rc)} ÷ ${num(dk)} = ${num((rc / dk).toFixed(2))}. ${S.tcAdv(ans)}</div><div class="bar"><button class="btn" id="nx">${S.nextQ}</button></div>`;
     $('#nx', body).onclick = () => { stack.pop(); tcDrill(); };
   });
 }
@@ -476,35 +319,31 @@ const id = { n: 0, ok: 0 };
 function idxDrill() {
   const all = [['INS', 11, 3, 'insurance'], ...BJ.I18, ...BJ.FAB4.map(([a, u, i]) => [a, u, i, 'surr'])], q = pick(all);
   const [a, u, i, m] = q, hit = m === 'hit', tc = hit ? i - 1 - rnd(2) : i + rnd(3), fire = Math.random() < .7, shown = fire ? tc : (hit ? i + 1 + rnd(2) : i - 1 - rnd(2));
-  const hand = a === 'INS' ? 'Insurance offered (dealer shows an Ace)' : a === 'P10' ? `Pair of 10s vs ${u}` : `Hard ${a} vs ${u === 11 ? 'Ace' : u}`;
+  const hand = a === 'INS' ? S.ins : a === 'P10' ? S.pair10(u) : S.hardVs(a, u);
   let base;
   if (a === 'INS') base = 'decline';
-  else { const pv = a === 'P10' ? 10 : 0, t = a === 'P10' ? 20 : a; base = BJ.bsMove(t, false, pv, u, { double: true, split: !!pv, surr: true }, false); if (m !== 'surr' && base === 'surr') base = 'hit'; if (m === 'surr' && base === 'surr') base = 'hit'; }
-  const right = fire ? (a === 'INS' ? 'insurance' : m) : base;
+  else { const pv = a === 'P10' ? 10 : 0, t = a === 'P10' ? 20 : a; base = BJ.bsMove(t, false, pv, u, { double: true, split: !!pv, surr: true }, false); if (base === 'surr') base = 'hit'; }
+  const right = fire ? m : base;
   const choices = a === 'INS' ? ['insurance', 'decline'] : [...new Set([m, base, 'hit', 'stand'])].slice(0, 4);
-  const NM = { ...ACT, insurance: 'Take insurance', decline: 'Decline' };
-  view('Index flashcards', idxDrill, `<div class="stats"><span>${id.n ? Math.round(id.ok / id.n * 100) : 0}% of ${id.n}</span></div>
-   <div class="felt"><div class="lb">${hand}</div><div class="big" style="font-size:30px;margin-top:10px">True count ${shown > 0 ? '+' : ''}${shown}</div><div class="lb" style="text-transform:none;letter-spacing:0">Basic strategy: ${NM[base] || ACT[base]}</div></div>
+  const NM = { ...S.play, insurance: S.takeIns, decline: S.decline }, sg = v => (v > 0 ? '+' : '') + v;
+  view(S.tiles.idx[0], idxDrill, `<div class="stats"><span>${S.of(id.n ? Math.round(id.ok / id.n * 100) : 0, id.n)}</span></div>
+   <div class="felt"><div class="lb">${hand}</div><div class="big" style="font-size:30px;margin-top:10px">${S.tcBig(sg(shown))}</div><div class="lb" style="text-transform:none;letter-spacing:0">${S.basic}${NM[base]}</div></div>
    <div class="opts4">${choices.map(c => `<button data-c="${c}">${NM[c]}</button>`).join('')}</div><div id="fb"></div>`);
   body.querySelectorAll('.opts4 button').forEach(b => b.onclick = () => {
     const good = b.dataset.c === right; id.n++; if (good) { id.ok++; BJ.sound.clack(); } else BJ.sound.lose();
     body.querySelectorAll('.opts4 button').forEach(x => { x.disabled = true; if (x.dataset.c === right) x.classList.add('ok'); else if (x === b) x.classList.add('bad'); });
-    const rule = a === 'INS' ? 'Take insurance at +3 or more.' : `${hand}: ${NM[m]} ${hit ? 'below' : 'at'} ${i > 0 ? '+' + i : i}${hit ? '' : ' or more'}.`;
-    $('#fb', body).innerHTML = `<div class="fb"><div class="v" style="color:${good ? '#7fe0a0' : '#ffb4a8'}">${good ? 'Correct' : NM[right]}</div>${rule}</div><div class="bar"><button class="btn" id="nx">Next</button></div>`;
+    const rule = a === 'INS' ? S.insRule : S.rule(hand, NM[m], hit, sg(i));
+    $('#fb', body).innerHTML = `<div class="fb"><div class="v" style="color:${good ? '#7fe0a0' : '#ffb4a8'}">${good ? S.right : NM[right]}</div>${rule}</div><div class="bar"><button class="btn" id="nx">${S.nextQ}</button></div>`;
     $('#nx', body).onclick = () => { stack.pop(); idxDrill(); };
   });
 }
 
 /* ---------------- coach at the table ---------------- */
 function coachStart() {
-  view('Play with the coach', coachStart, `<p class="lead">The coach sits next to you at the table.</p>
-   <ul><li>Before each decision it shows the best play and explains why.</li><li>The recommended gesture is highlighted.</li><li>If you choose differently, it tells you what the right play was. Your score is kept in Options.</li></ul>
-   <div class="tip cnt"><b>Counting practice.</b> Turn on the Hi-Lo display to see the running count, the true count and the decks left. The coach then also shows Illustrious 18 and Fab 4 plays (American rules) in blue.</div>
-   <div class="bar"><button class="btn ghost" id="c1">Coach only</button><button class="btn" id="c2">Coach + count</button></div>
-   <p style="font-size:13px;color:rgba(241,234,214,.7)">You can switch both off anytime in Options (menu button at the top left).</p>`);
+  view(S.coachT, coachStart, `${S.coachP}<div class="bar"><button class="btn ghost" id="c1">${S.c1}</button><button class="btn" id="c2">${S.c2}</button></div><p style="font-size:13px;color:rgba(241,234,214,.7)">${S.cNote}</p>`);
   $('#c1', body).onclick = () => { close(); BJ.playCoach(false); };
   $('#c2', body).onclick = () => { close(); BJ.playCoach(true); };
 }
 
-window.Academy = { open, close, chapters: CH };
+window.Academy = { open, close };
 })();
