@@ -39,3 +39,7 @@ Sur Android, ouvre cette adresse dans Chrome puis menu **⋮ → Installer l'app
 
 Remplace `index.html`, puis change le nom du cache dans `sw.js` (`blackjack-v1` → `blackjack-v2`)
 pour que les appareils déjà installés récupèrent la nouvelle version.
+
+## Blackjack Academy
+
+`academy.js` (chargé à la demande depuis l'écran titre) contient le cours complet (18 leçons), les tableaux de stratégie, les exercices (stratégie, comptage, true count, index) et le mode coach. Le moteur de stratégie `bsMove` est dans `index.html` et sert à la fois au conseil, au coach, aux tableaux et aux exercices.

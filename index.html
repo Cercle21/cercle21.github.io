@@ -49,6 +49,9 @@ body.athome .home{display:flex}
 .rules button[aria-checked=true]{background:#e3c27a;color:#23160a}
 .play{min-height:58px;border:0;border-radius:16px;background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f);color:#2a1806;font:700 20px "Libre Baskerville",Georgia,serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 0 #6d4a14,0 12px 24px rgba(0,0,0,.5)}
 .play:active{transform:translateY(3px);box-shadow:0 1px 0 #6d4a14,0 6px 14px rgba(0,0,0,.5)}
+.hrow{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;align-items:center}
+.acad{min-height:50px;border:1.5px solid rgba(227,194,122,.85);border-radius:16px;background:rgba(10,4,16,.62);color:#f6dc95;font:700 17px "Libre Baskerville",Georgia,serif;cursor:pointer;display:grid;place-items:center;gap:1px;padding:6px}
+.acad small{font:600 11px Inter,sans-serif;color:rgba(243,227,184,.75);letter-spacing:.03em}
 .howb{min-height:44px;border:0;background:transparent;color:#f3e3b8;font:600 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .credit{margin:0;font-size:12px;color:rgba(243,227,184,.6)}
 canvas{z-index:1}
@@ -93,7 +96,7 @@ details li{margin:3px 0}
     <p class="hbank">Balance <b id="hbank">€1,000</b></p>
     <div class="rules" role="radiogroup" aria-label="Table rules"><button role="radio" data-r="us">American</button><button role="radio" data-r="eu">European</button></div>
     <button class="play" id="play">Play</button>
-    <button class="howb" id="how">How to play</button>
+    <div class="hrow"><button class="acad" id="acad"><span>Academy</span><small>Lessons · drills · coach</small></button><button class="howb" id="how">How to play</button></div>
   </div>
 </div>
 <button class="mb" id="menu" aria-label="Menu and options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -101,6 +104,8 @@ details li{margin:3px 0}
   <div class="panel" role="dialog" aria-modal="true" aria-label="Options">
     <div class="ph"><h2>Options</h2><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <label><input type="checkbox" id="hint"> Basic strategy hints</label>
+    <label><input type="checkbox" id="coachc"> <span>Coach mode <small>· explains every decision</small></span></label>
+    <label><input type="checkbox" id="countc"> <span>Hi-Lo count <small>· for counting practice</small></span></label>
     <label><input type="checkbox" id="eu"> <span>European rules <small>· between hands</small></span></label>
     <label><input type="checkbox" id="snd" checked> Sound</label>
     <div class="seg" role="radiogroup" aria-label="Card backs"><span>Card backs</span>
@@ -390,7 +395,7 @@ function renderFelt(){
 function rint(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
 function newShoe(){shoe=[];for(let d=0;d<DECKS;d++)for(const s of SUITS)for(const r of RANKS)shoe.push({r,s});
   for(let i=shoe.length-1;i>0;i--){const j=rint(i+1);[shoe[i],shoe[j]]=[shoe[j],shoe[i]]}
-  cutAt=Math.floor(shoe.length*(.22+Math.random()*.06));needShuffle=false;discCount=0;cutFx=null}
+  cutAt=Math.floor(shoe.length*(.22+Math.random()*.06));needShuffle=false;discCount=0;cutFx=null;rc=0}
 function take(){if(!shoe.length)newShoe();return shoe.pop()}
 /* la carte de coupe jaune arrive en tête du sabot : le croupier la sort, on finit la donne, puis on mélange */
 async function cutOut(){cutFx={t0:performance.now()/1000,back:0};banner={t:'Cut card!',s:'Last hand before the shuffle',l:2.4,c:'#ffd84a'};cutSnd();buzz([25,60,25,60,40]);hudDirty=true;await wait(GL&&!RMo?2050:900)}
@@ -500,6 +505,7 @@ function update(dt){
   for(const s of sprites){if(s.h0>0)s.h0=s.h0>.05?s.h0*Math.exp(-dt*6):0;s.in3d=!!GL;
     /* carte arrivée : on la fige exactement sur sa place, sinon le ressort la fait frémir au sous-pixel */
     if(!s.gone&&settled(s)){s.x=s.tx;s.y=s.ty;s.rot=s.tr;s.sc=s.ts;s.vx=s.vy=s.vr=0}}
+  for(const s of sprites)if(!s.cnt&&s.up&&s.fp>.5){s.cnt=1;rc+=hilo(s.r)}
   moving=sprites.some(s=>!settled(s));
   stepFly(dt);
   sprites=sprites.filter(s=>{if(s.gone&&!(s.delay>0)&&Math.abs(s.x-s.tx)<1.2&&Math.abs(s.y-s.ty)<1.2&&Math.hypot(s.vx||0,s.vy||0)<20&&Math.abs(s.rot-s.tr)<.03&&Math.abs(s.sc-s.ts)<.01&&s.fp<.02){discCount++;return false}return true});
@@ -756,6 +762,7 @@ function drawIntro(u){const w=cv.width,hh=cv.height,b=hh*.09*Math.min(1,u*6,(1-u
     cx.font=`italic 400 16px ${FONT}`;cx.fillStyle='rgba(255,244,214,.92)';cx.fillText('Welcome to the table',0,40);
     cx.strokeStyle='rgba(227,194,122,.8)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-110*k,22);cx.lineTo(110*k,22);cx.stroke();cx.restore()}
   if(u>.3&&b>0){cx.save();cx.globalAlpha=.6*Math.min(1,(u-.3)*4);cx.fillStyle='#fff';cx.font=`600 ${Math.round(b*.28)}px Inter,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Tap to skip',w/2,hh-b/2);cx.restore()}}
+function wrapTxt(s,mw){const ws=s.split(' '),L=[];let l='';for(const w of ws){const t=l?l+' '+w:w;if(cx.measureText(t).width>mw&&l){L.push(l);l=w}else l=t}if(l)L.push(l);return L}
 function draw(){
   if(state==='home'){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(P,0,0,P,OX,OY);drawHome();return}
   if(GL&&GL.introOn()){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);drawIntro(GL.introP());return}
@@ -820,7 +827,7 @@ function draw(){
     txt('Tap for the next hand',W/2,by-8,'600 15px Inter,sans-serif','#fff');
     txt(lastBet&&bank>=lastBet?'Swipe ↑: same bet ('+fmt(lastBet)+') and deal':'Choose your next bet',W/2,by+16,'400 13px Inter,sans-serif','rgba(255,255,255,.68)');
   }else if(hands.length){
-    const can=state==='play'&&!busy,o=opts(),rec=can&&$('hint').checked?advise():null;
+    const can=state==='play'&&!busy,o=opts(),rec=can&&($('hint').checked||coach)?advise():null;
     GEST.forEach(([a,g,how,lab],i)=>{const x=W*(i+.5)/5,ok=can&&o[a],r=rec===a;
       cx.globalAlpha=ok?1:.28;
       if(r){cx.fillStyle='rgba(255,224,138,.16)';cx.beginPath();cx.roundRect(x-34,by-30,68,64,12);cx.fill();cx.strokeStyle='#ffe08a';cx.lineWidth=1.4;cx.stroke()}
@@ -833,6 +840,16 @@ function draw(){
 
   if(cutFx&&!cutFx.back&&!RMo){const p=performance.now()/1000-cutFx.t0;if(p>.35&&p<2.2){const a=Math.sin((p-.35)/1.85*Math.PI)*.3,x0=-OX/P,y0=-OY/P,w=cv.width/P,hh=cv.height/P,
     g=cx.createRadialGradient(W/2,y0+hh*.42,Math.min(w,hh)*.3,W/2,y0+hh*.42,Math.max(w,hh)*.75);g.addColorStop(0,'rgba(255,214,70,0)');g.addColorStop(1,`rgba(255,200,40,${a})`);cx.fillStyle=g;cx.fillRect(x0,y0,w,hh)}}
+  /* coach : panneau d'explication pendant la décision */
+  if(coach&&!banner&&!busy&&(state==='play'||state==='ins')&&hands.length){const r=state==='ins'?{m:'ins',why:insWhy()}:coachRec();
+    if(r){const tt=state==='ins'?(showCount&&tcNow()>=3?'COACH · TAKE INSURANCE':'COACH · NO INSURANCE'):'COACH · '+LBL[r.m].toUpperCase()+(r.idx?' (COUNT)':'');
+      cx.font='500 12px Inter,sans-serif';const L=wrapTxt(r.why,286),hh=30+L.length*15,y=(GL?tp(W/2,ARC-58)[1]:176)-hh/2+4;
+      cx.fillStyle='rgba(6,22,13,.92)';cx.beginPath();cx.roundRect(W/2-158,y,316,hh,10);cx.fill();cx.strokeStyle=r.idx?'#7fd1ff':'#e3c27a';cx.lineWidth=1.2;cx.stroke();
+      txt(tt,W/2,y+14,'700 11px Inter,sans-serif',r.idx?'#9fdcff':'#ffe08a');L.forEach((l,i)=>txt(l,W/2,y+31+i*15,'500 12px Inter,sans-serif','rgba(255,255,255,.92)'))}}
+  /* compteur Hi-Lo : en haut à droite */
+  if(showCount&&state!=='home'){const tc=tcNow(),a=`Hi-Lo RC ${rc>0?'+':''}${rc}`,b2=`TC ${tc>0?'+':''}${tc.toFixed(1)} · ${decksLeft().toFixed(1)} decks`;
+    cx.font='600 10.5px Inter,sans-serif';const w=Math.max(cx.measureText(a).width,cx.measureText(b2).width)+18,x=W-8-w;cx.fillStyle='rgba(4,18,30,.8)';cx.beginPath();cx.roundRect(x,10,w,36,12);cx.fill();
+    cx.strokeStyle='rgba(127,209,255,.6)';cx.lineWidth=1;cx.stroke();txt(a,x+w/2,21.5,'700 11px Inter,sans-serif','#cfeeff');txt(b2,x+w/2,36,'600 10px Inter,sans-serif','#9fdcff')}
   if(banner){
     const a=Math.min(1,banner.l*2.5);cx.globalAlpha=a;cx.font=`700 15px ${FONT}`;let w=cx.measureText(banner.t).width;
     if(banner.s){cx.font='600 12px Inter,sans-serif';w=Math.max(w,cx.measureText(banner.s).width)}w+=36;
@@ -1094,7 +1111,7 @@ import('./vendor/three-bj.min.js').then(initGL).catch(()=>{});
 /* le HUD n'est redessiné que s'il change : au repos, plus aucun travail graphique (batterie, chaleur, fluidité) */
 let lastHud='',lastHudT=0,emaDt=1/60,nAct=0,prevR=false;const hintEl=$('hint');
 const hudSig=()=>state+'|'+bank+'|'+bet+'|'+ins+'|'+lastBet+'|'+busy+'|'+cur+'|'+eu+'|'+pendingBet+'|'+(hintEl&&hintEl.checked)+'|'+hands.map(h=>h.bet+','+h.res+','+h.cards.length+','+h.cards.filter(seen).length+','+(h.sa?1:0)+','+(h.back||0)).join(';')
-  +'|'+dealer.length+','+dealer.filter(seen).length+'|'+(banner?banner.t+(banner.s||'')+(banner.l<90?banner.l:''):'')+'|'+cv.width+'x'+cv.height;
+  +'|'+dealer.length+','+dealer.filter(seen).length+'|'+(banner?banner.t+(banner.s||'')+(banner.l<90?banner.l:''):'')+'|'+cv.width+'x'+cv.height+'|'+coach+showCount+rc;
 function hudAnim(n){if(flying.length||ptr||pop||moving||(GL&&GL.introOn()))return true;if(cutFx&&(n-cutFx.t0<2.5||(cutFx.back&&n-cutFx.back<.8)))return true;
   for(const h of hands)if((h.payT&&n-h.payT<1.8)||(h.lostT&&n-h.lostT<.9))return true;return!!(dealer.bustT&&n-dealer.bustT<.8)}
 function loop(t){const dt=Math.min((t-last)/1000,.05);last=t;update(dt);if(pop){pop.l-=dt;if(pop.l<=0)pop=null}
@@ -1105,20 +1122,67 @@ function loop(t){const dt=Math.min((t-last)/1000,.05);last=t;update(dt);if(pop){
   requestAnimationFrame(loop)}
 function opts(){const h=hands[cur];if(!h||state!=='play')return{};const two=h.cards.length===2;
   return{hit:!h.sa,stand:true,double:two&&bank>=h.bet&&!h.sa&&(!eu||(t=>t>=9&&t<=11)(hv(h.cards).t)),split:two&&hands.length<4&&bank>=h.bet&&!h.sa&&v(h.cards[0])===v(h.cards[1]),surr:!eu&&two&&hands.length===1&&!h.split}}
-function advise(){
-  const h=hands[cur],o=opts(),up=v(dealer[0]),{t,soft}=hv(h.cards),big=eu&&up>=10,dbl=a=>o.double&&!big?'double':a;
-  if(o.surr&&!soft&&!(h.cards[0].r==='8'&&h.cards[1].r==='8')){if(t===16&&up>=9)return'surr';if(t===15&&up===10)return'surr'}
-  if(o.split&&big&&v(h.cards[0])===11&&up===10)return'split';
-  if(o.split&&!big){const p=v(h.cards[0]);
-    if(p===11||p===8)return'split';if(p===9&&[2,3,4,5,6,8,9].includes(up))return'split';if(p===7&&up<=7)return'split';
-    if(p===6&&up<=6)return'split';if(p===4&&(up===5||up===6))return'split';if((p===2||p===3)&&up<=7)return'split'}
-  if(soft&&h.cards.length>=2){
-    if(t>=20)return'stand';if(t===19)return up===6?dbl('stand'):'stand';if(t===18)return up<=6?dbl('stand'):up<=8?'stand':'hit';
+/* stratégie de base : 6 jeux, croupier reste sur tous les 17, double après séparation, abandon tardif (américain)
+   ou sans carte cachée (européen). Une seule source pour le conseil, le coach, l'académie et ses tableaux. */
+function bsMove(t,soft,pv,up,o,E){
+  const big=E&&up>=10,dbl=a=>o.double&&!big?'double':a;
+  if(o.surr&&!soft&&pv!==8){if(t===16&&up>=9)return'surr';if(t===15&&up===10)return'surr'}
+  if(pv&&o.split){
+    if(big){if(pv===11&&up===10)return'split'}
+    else{if(pv===11||pv===8)return'split';if(pv===9&&[2,3,4,5,6,8,9].includes(up))return'split';if(pv===7&&up<=7)return'split';
+      if(pv===6&&up<=6)return'split';if(pv===4&&(up===5||up===6))return'split';if((pv===2||pv===3)&&up<=7)return'split'}}
+  if(soft){if(t>=19)return'stand';if(t===18)return up>=3&&up<=6?dbl('stand'):up<=8?'stand':'hit';
     if(t===17)return up>=3&&up<=6?dbl('hit'):'hit';if(t>=15)return up>=4&&up<=6?dbl('hit'):'hit';return up>=5&&up<=6?dbl('hit'):'hit'}
   if(t>=17)return'stand';if(t>=13)return up<=6?'stand':'hit';if(t===12)return up>=4&&up<=6?'stand':'hit';
-  if(t===11)return up<=10?dbl('hit'):'hit';if(t===10)return up<=9?dbl('hit'):'hit';if(t===9)return up>=3&&up<=6?dbl('hit'):'hit';return'hit';
-}
-async function startRound(){
+  if(t===11)return up<=10?dbl('hit'):'hit';if(t===10)return up<=9?dbl('hit'):'hit';if(t===9)return up>=3&&up<=6?dbl('hit'):'hit';return'hit'}
+/* pourcentage de bust du croupier selon sa carte visible (6 jeux, S17, sans blackjack) */
+const BUST={2:35,3:37,4:40,5:42,6:42,7:26,8:24,9:23,10:23,11:17};
+const upName=up=>up===11?'an Ace':up===10?'a 10':up===8?'an 8':'a '+up;
+/* explication pédagogique d'un coup */
+function whyMove(m,t,soft,pv,up,E,o){const U=upName(up),b=BUST[up],weak=up<=6;let s='';
+  if(m==='surr')s=`Hard ${t} against ${U} is one of the worst spots in the game. Surrendering gives back half your bet, which loses less than playing it out.`;
+  else if(m==='split'){s=pv===11?'Always split Aces: two hands starting from 11 are far stronger than one soft 12.'
+    :pv===8?'16 is the worst total in blackjack. Two hands starting from 8 lose much less than one 16.'
+    :pv===9?`Your 18 is not good enough against ${U}: two hands starting from 9 do better.`
+    :pv===4?'Against a 5 or 6 the dealer busts more than 40% of the time: with double after split, 4s become two good starts.'
+    :`The dealer is weak with ${U} (busts about ${b}%). Splitting puts more money out while he is vulnerable, and each hand starts better than ${t}.`}
+  else if(m==='double'){s=soft?`Soft ${t} cannot bust with one card, and ${U} busts about ${b}% of the time: double to get more money out when the dealer is weakest.`
+    :t===11?'The best double in the game: every 10-value card — almost a third of the shoe — gives you 21.'
+    :t===10?`10 is a strong start: a 10-value card makes 20, and ${U} is a weaker start than yours. Double.`
+    :`9 against ${U} (busts about ${b}%): one card is enough to win often. Double.`}
+  else if(m==='stand'){s=pv===10?'Never split 10s: 20 is one of the best hands you can hold.'
+    :pv===9?(up===7?'Stand on 18: with a 7 showing, the dealer most often ends on 17, which your 18 beats.':`Splitting 9s against ${U} only creates two weaker hands. Keep your 18.`)
+    :soft&&t>=19?`Soft ${t} is already a winning total. Stand.`
+    :soft?`Soft 18 against ${U}: 18 beats or ties the dealer's most likely result. Stand.`
+    :t>=17?`With ${t}, too many cards bust you. Stand and make the dealer beat you.`
+    :`${U[0].toUpperCase()+U.slice(1)} is a bust card: the dealer busts about ${b}% of the time. Don't risk busting your ${t} — let him take the risk.`}
+  else{s=soft&&t===18?`Soft 18 is an underdog against ${U}, and you can't bust with one card: try to improve.`
+    :soft?`Soft ${t} can't bust with one card: take a free shot at improving.`
+    :t<=11?`You can't bust with ${t}. Take a card.`
+    :t===12&&up<=3?`12 against ${U}: only a 10-value card busts you, and this dealer busts less often than with 4–6. Hit.`
+    :`${U[0].toUpperCase()+U.slice(1)} is a strong upcard: the dealer busts only about ${b}% of the time and usually makes 17 or more. Standing on ${t} loses more often than hitting.`}
+  if(E&&up>=10&&o){const us=bsMove(t,soft,pv,up,{double:true,split:o.split,surr:false},false);if((us==='double'||us==='split')&&m!==us)s+=' European rule: with no hole card the dealer may still have blackjack and would win your extra bet too.'}
+  return s}
+/* Hi-Lo : comptage, true count, et écarts des « Illustrious 18 » et « Fab 4 » (6 jeux, S17) */
+const hilo=r=>'23456'.includes(r)&&r.length===1?1:r==='10'||'JQKA'.includes(r)?-1:0;
+let rc=0,coach=false,showCount=false,coachOk=0,coachMiss=0;
+try{coach=localStorage.getItem('bj-coach')==='1';showCount=localStorage.getItem('bj-count')==='1'}catch(e){}
+const decksLeft=()=>Math.max(.5,shoe.length/52),tcNow=()=>rc/decksLeft();
+const I18=[[16,10,0,'stand'],[15,10,4,'stand'],['P10',5,5,'split'],['P10',6,4,'split'],[10,10,4,'double'],[12,3,2,'stand'],[12,2,3,'stand'],[11,11,1,'double'],[9,2,1,'double'],[10,11,4,'double'],[9,7,3,'double'],[16,9,5,'stand'],[13,2,-1,'hit'],[12,4,0,'hit'],[12,5,-2,'hit'],[12,6,-1,'hit'],[13,3,-2,'hit']];
+const FAB4=[[14,10,3],[15,10,0],[15,9,2],[15,11,2]];
+function indexMove(t,soft,pv,up,o,E,tc){if(E||soft)return null;
+  if(o.surr)for(const[a,u,i]of FAB4)if(t===a&&up===u&&tc>=i&&pv!==8)return{m:'surr',n:`Fab 4: surrender ${a} vs ${u===11?'A':u} at true count ${i>=0?'+':''}${i} or more.`};
+  for(const[a,u,i,m]of I18){const hit=m==='hit';if(a==='P10'){if(pv===10&&up===u&&o.split&&tc>=i)return{m,n:`Illustrious 18: split 10s vs ${u} at true count +${i} or more.`};continue}
+    if(pv&&pv!==10&&o.split&&bsMove(t,soft,pv,up,o,E)==='split')continue;
+    if(t!==a||up!==u)continue;if(m==='double'&&!o.double)continue;
+    if(hit?tc<i:tc>=i)return{m,n:`Illustrious 18: ${m} ${a} vs ${u===11?'A':u} when the true count is ${hit?'below':'at least'} ${i>=0?(i?'+'+i:'0'):i}.`}}
+  return null}
+function coachRec(){const h=hands[cur];if(!h||!dealer[0])return null;const c=h.cards,{t,soft}=hv(c),pv=c.length===2&&v(c[0])===v(c[1])?v(c[0]):0,up=v(dealer[0]),o=opts();
+  const m=bsMove(t,soft,pv,up,o,eu),why=whyMove(m,t,soft,pv,up,eu,o);
+  if(showCount){const ix=indexMove(t,soft,pv,up,o,eu,tcNow());if(ix&&ix.m!==m)return{m:ix.m,why:ix.n+' Basic strategy alone would '+LBL[m].toLowerCase()+'.',idx:true,basic:m}}
+  return{m,why}}
+function advise(){const r=coachRec();return r&&r.m}
+const insWhy=()=>showCount&&tcNow()>=3?'Counter\'s play: at true count +3 or more, more than a third of the remaining cards are tens — insurance becomes a good bet. Take it.':'Insurance pays 2 to 1, so it needs a ten more than one time in three. In a full shoe only about 31% of cards are tens: decline it.';async function startRound(){
   if(busy||state!=='bet'||bet<MIN)return;busy=true;lastBet=bet;stats.p++;
   hands=[{cards:[],bet,x:W/2,sc:1}];bet=0;cur=0;ins=0;dealer=[];banner=null;state='deal';ui();save();
   await deal(hands[0].cards);await deal(dealer);await deal(hands[0].cards);if(!eu)await deal(dealer,false);await wait(200);
@@ -1127,7 +1191,9 @@ async function startRound(){
   await afterIns();
 }
 async function insurance(yes){
-  if(state!=='ins')return;busy=true;
+  if(state!=='ins')return;
+  if(coach){const good=showCount&&tcNow()>=3;if(yes!==good){coachMiss++;banner={t:good?'Coach: insurance was right here':'Coach: skip insurance',s:good?'True count +3 or more':'It costs about 7% of the side bet in a normal shoe',l:2.4,c:'#ffc2b0'}}else coachOk++;saveCoach()}
+  busy=true;
   if(yes&&bank>=hands[0].bet/2){ins=hands[0].bet/2;bank-=ins;clack()}
   await afterIns();
 }
@@ -1190,7 +1256,7 @@ function ui(){hudDirty=true;
   $('hbank').textContent=fmt(bank+bet);$('tohome').disabled=state!=='bet'||busy;
   for(const b of document.querySelectorAll('.rules button'))b.setAttribute('aria-checked',String((b.dataset.r==='eu')===eu));
   $('eu').disabled=state!=='bet'||busy;$('reload').disabled=state!=='bet'||busy;
-  $('stats').textContent=stats.p?`${stats.p} hand${stats.p>1?'s':''} played · ${stats.w} won · ${stats.l} lost`:'No hands played yet.';
+  $('stats').textContent=(coachOk+coachMiss?`Coach score: ${coachOk}/${coachOk+coachMiss} correct decisions. `:'')+(stats.p?`${stats.p} hand${stats.p>1?'s':''} played · ${stats.w} won · ${stats.l} lost`:'No hands played yet.');
 }
 async function newRound(mode){
   if(busy||state!=='done')return;busy=true;
@@ -1210,8 +1276,11 @@ function toL(e){const r=cv.getBoundingClientRect(),d=cv.width/r.width;return[((e
 function doAct(a){
   if(state!=='play'||busy)return;
   if(!opts()[a]){banner={t:'Can\'t '+LBL[a].toLowerCase()+' now',l:1.1};buzz([20,40,20]);tone(180,.12,'sine',.05);return}
+  if(coach){const r=coachRec();if(r&&r.m!==a&&opts()[r.m]){coachMiss++;banner={t:'Coach: '+LBL[r.m]+' was the play',s:r.idx?'Count-based play (index)':'Basic strategy',l:2.4,c:'#ffc2b0'};buzz([15,30,15])}else coachOk++;saveCoach()}
   say(LBL[a]);buzz(12);act(a);
 }
+const saveCoach=()=>{try{localStorage.setItem('bj-cst',JSON.stringify([coachOk,coachMiss]))}catch(e){}};
+try{const c=JSON.parse(localStorage.getItem('bj-cst')||'null');if(c){coachOk=c[0]|0;coachMiss=c[1]|0}}catch(e){}
 function placeChip(val){if(bank>=val&&bet+val<=MAX){bank-=val;bet+=val;pendingBet+=val;buzz(8);const n=chipList(bet-pendingBet).length,[fx2,fy2]=tp(W/2,BETY),fy3=GL?fy2-n*3:BETY-n*3.5;flyChip(val,rackX(RACK.indexOf(val)),BZ()-14,fx2,fy3,.36,()=>{pendingBet=Math.max(0,pendingBet-val);clack()});chipLift()}else{banner={t:bet+val>MAX?'Maximum bet: €500':'Insufficient balance',s:bet+val>MAX?null:'Disponible '+fmt(bank),l:1.3};tone(180,.1,'sine',.04);buzz([20,40,20])}}
 function inPlay(){if(state==='bet')return bet;if(state==='done')return 0;let t=ins;for(const h of hands)t+=h.res==='bust'?0:h.res==='sur'?h.bet/2:h.bet;return t}
 function deal0(){
@@ -1274,6 +1343,9 @@ function openSheet(){ui();$('sheet').hidden=false;$('close').focus()}
 function closeSheet(){$('sheet').hidden=true;$('menu').focus()}
 $('menu').onclick=openSheet;$('close').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
+$('coachc').checked=coach;$('countc').checked=showCount;
+$('coachc').addEventListener('change',()=>{coach=$('coachc').checked;try{localStorage.setItem('bj-coach',coach?'1':'')}catch(e){}hudDirty=true});
+$('countc').addEventListener('change',()=>{showCount=$('countc').checked;try{localStorage.setItem('bj-count',showCount?'1':'')}catch(e){}hudDirty=true});
 $('hint').addEventListener('change',()=>{try{localStorage.setItem('bj-hint',$('hint').checked?'1':'')}catch(e){}});
 try{$('hint').checked=localStorage.getItem('bj-hint')==='1'}catch(e){}
 $('eu').checked=eu;
@@ -1293,7 +1365,12 @@ for(const b of document.querySelectorAll('.rules button'))b.onclick=()=>{au();se
 function startPlay(){au();if(!fsTried){fsTried=true;goFs()}state='bet';document.body.classList.remove('athome');felt=null;ui();
   const intro=GL&&!RMo;if(intro){GL.intro();introSnd();setTimeout(()=>{if(state==='bet')riffle()},3500)}else riffle();
   banner={t:eu?'European rules':'American rules',s:'Tap a chip to bet',l:intro?2+3.9:2}}
-$('play').onclick=startPlay;$('how').onclick=openSheet;
+$('play').onclick=startPlay;
+/* académie : chargée à la demande depuis academy.js */
+window.BJ={img,bsMove,whyMove,BUST,I18,FAB4,LBL,hilo,get eu(){return eu},
+  playCoach(withCount){coach=true;$('coachc').checked=true;try{localStorage.setItem('bj-coach','1')}catch(e){}if(withCount!==undefined){showCount=!!withCount;$('countc').checked=showCount;try{localStorage.setItem('bj-count',showCount?'1':'')}catch(e){}}startPlay()},
+  sound:{flick:()=>flick(),clack:()=>clack(),win:()=>winSnd(false),lose:()=>loseSnd()}};
+$('acad').onclick=()=>{au();if(window.Academy)return Academy.open();const s=document.createElement('script');s.src='academy.js';s.onload=()=>Academy.open();document.head.appendChild(s)};$('how').onclick=openSheet;
 $('tohome').onclick=()=>{if(state!=='bet'||busy)return;bank+=bet;bet=0;pendingBet=0;flying=[];state='home';document.body.classList.add('athome');closeSheet();ui()};
 document.body.classList.add('athome');
 newShoe();fit();ui();requestAnimationFrame(loop);
@@ -1302,7 +1379,7 @@ newShoe();fit();ui();requestAnimationFrame(loop);
 if('serviceWorker' in navigator)addEventListener('load',()=>{
   const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
-    const chk=()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})};document.addEventListener('visibilitychange',chk);setTimeout(chk,3000)}).catch(()=>{});
+    const chk=()=>{if(reg&&document.visibilityState==='visible')reg.update().catch(()=>{})};document.addEventListener('visibilitychange',chk);setTimeout(chk,3000)}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&state==='home'){reloaded=true;location.reload()}});
 });
 }

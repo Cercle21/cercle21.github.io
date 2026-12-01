@@ -6,14 +6,14 @@
      changer le numéro ci-dessous les recharge tous.
    - Le pré-chargement contourne le cache HTTP de GitHub Pages (10 min), sinon une
      nouvelle version pouvait enregistrer d'anciens fichiers. */
-const CACHE = 'blackjack-v20';
+const CACHE = 'blackjack-v21';
 const FILES = [
   './', 'index.html', 'fond.jpg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
   'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-600-normal.woff2', 'fonts/inter-latin-700-normal.woff2',
   'fonts/libre-baskerville-latin-400-normal.woff2', 'fonts/libre-baskerville-latin-700-normal.woff2',
   'fonts/libre-baskerville-latin-400-italic.woff2', 'fonts/old-standard-tt-latin-700-normal.woff2',
-  'vendor/three-bj.min.js'
+  'vendor/three-bj.min.js', 'academy.js'
 ];
 
 self.addEventListener('install', e => {
