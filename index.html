@@ -458,7 +458,7 @@ function loseSnd(){if(!ok())return;try{const t=now0();osc(t,196,.35,{g:.12,f2:15
 /* ---------- animation ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* la carte sort du sabot couchée à plat, dans l'axe de la fente, puis se redresse en vol */
-function sprite(c,up){const[mx,my]=shoeMouth(),[ax,ay]=pj(6,11,0),dx=mx-ax,dy=my-ay,dl=Math.hypot(dx,dy)||1,sc=.62;
+function sprite(c,up){const[mx,my]=shoeMouth(),[ax,ay]=pj(TX1,10.6,0),[bx,by]=pj(TX0,9,0),dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1,[w0x,w0y]=pj(TX0,9,SH.D-5),[w1x,w1y]=pj(TX0,9,-SH.D+5),sc=Math.hypot(w1x-w0x,w1y-w0y)/CW;
   let rot=Math.atan2(dy,dx)-Math.PI/2;while(rot>Math.PI/2)rot-=Math.PI;while(rot<-Math.PI/2)rot+=Math.PI;
   const sp=240+Math.random()*50;
   return{r:c.r,s:c.s,x:mx-CW*sc/2,y:my-CH*sc/2,sc,rot,sq:.42,fp:0,up,tx:0,ty:0,ts:1,tr:0,jit:(Math.random()-.5)*.07,
@@ -609,7 +609,8 @@ function poly3(pts,cont){if(!cont)cx.beginPath();pts.forEach((p,i)=>{const[a,b]=
 function RP(u,z,off=0){return[RB0[0]+(RB1[0]-RB0[0])*u+RN[0]*off,RB0[1]+(RB1[1]-RB0[1])*u+RN[1]*off,z]}
 function CP(y,z,o){return[RB0[0]+(y-RB0[1])*(RB1[0]-RB0[0])/(RB1[1]-RB0[1])+o,y,z]}
 function shoeLevel(){return shoe.length/(52*DECKS)}
-function shoeMouth(){return pj(-9,9,0)}
+const TX0=-10,TX1=6;
+function shoeMouth(){return pj((TX0+TX1)/2,9.8,0)}
 function lg(p0,p1,stops){const[a,b]=pj(...p0),[c,d]=pj(...p1),g=cx.createLinearGradient(a,b,c,d);stops.forEach(([o,c2])=>g.addColorStop(o,c2));return g}
 const CHROME=[[0,'#f6f8fa'],[.45,'#9aa2ad'],[.6,'#d9dde3'],[1,'#7d8590']];
 function chromeLine(p,q,w=1.5){const[a,b]=pj(...p),[c,d]=pj(...q);const g=cx.createLinearGradient(a,b-w,a,b+w);g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#a9b0ba');g.addColorStop(1,'#5d646e');
@@ -649,10 +650,14 @@ function drawShoe(){
   cx.save();poly3(ramp);cx.clip();const[g0x,g0y]=pj(...RP(.15,D)),[g1x,g1y]=pj(...RP(.9,-D));const gl=cx.createLinearGradient(g0x,g0y,g1x,g1y);
   gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.45,'rgba(255,255,255,0)');gl.addColorStop(.52,'rgba(255,255,255,.16)');gl.addColorStop(.6,'rgba(255,255,255,0)');cx.fillStyle=gl;cx.fillRect(SH.X0-80,SH.Y0-20,300,200);cx.restore();
   cx.lineWidth=1.3;cx.strokeStyle=lg(win[0],win[8],CHROME);poly3(win);cx.stroke();
-  /* carte qui sort par la fente du bas */
-  if(has){const y=9.2,zz=19;cx.fillStyle='#8a2621';poly3([[-9,y,-zz],[6,y+2,-zz],[6,y+2,zz],[-9,y,zz]]);cx.fill();
-    cx.strokeStyle='#efe3c6';cx.lineWidth=1;cx.beginPath();const[a,b]=pj(-9,y,-zz),[c,d]=pj(-9,y,zz);cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke();
-    cx.fillStyle='#e8dcc0';poly3([[-9,y,zz],[6,y+2,zz],[6,y+1,zz],[-9,y-1,zz]]);cx.fill()}
+  /* carte qui sort par la fente du bas : vrai dos de carte, couchée, petit côté vers le croupier */
+  if(has){const zz=zi,xo=TX0,xi=TX1,yo=9,yi=10.6,fH=CH*(xi-xo)/(2*zz*CH/CW);
+    const A=pj(xo,yo,zz),B=pj(xo,yo,-zz),C=pj(xi,yi,zz);
+    cx.save();poly3([[xo,yo,-zz],[xi,yi,-zz],[xi,yi,zz],[xo,yo,zz]]);cx.clip();
+    const a=(B[0]-A[0])/CW,b=(B[1]-A[1])/CW,c=(A[0]-C[0])/fH,d=(A[1]-C[1])/fH;
+    cx.transform(a,b,c,d,A[0]-c*CH,A[1]-d*CH);cx.drawImage(img('back'),0,0,CW,CH);cx.restore();
+    cx.fillStyle='rgba(0,0,0,.25)';poly3([[xi-3,yi-.3,-zz],[xi,yi,-zz],[xi,yi,zz],[xi-3,yi-.3,zz]]);cx.fill();
+    cx.fillStyle='#e8dcc0';poly3([[xo+1.5,yo,zz],[xi,yi,zz],[xi,yi-.9,zz],[xo+1.5,yo-.9,zz]]);cx.fill()}
   /* flanc de la pile, vu à travers la paroi en acrylique fumé */
   if(has){const z=zi+.5,o1=1.5,o2=1.5+T,YT=48;
     cx.fillStyle='#efe3c6';poly3([CP(t,z,o1),CP(YT,z,o1),CP(YT,z,o2),CP(t,z,o2)]);cx.fill();
