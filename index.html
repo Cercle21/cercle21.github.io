@@ -443,6 +443,9 @@ function riffle(){if(!ok())return;try{let t=now0();
 /* carte de coupe : glissé, petite fanfare de cloches, scintillement */
 function cutSnd(){if(!ok())return;try{const t=now0();nz(t,.28,{f:1100,f2:3200,q:.7,g:.24,a:.02,w:.3});osc(t+.4,98,.5,{g:.12,f2:66,w:.3});
   [0,4,7,12,16,19,24].forEach((s,i)=>bell(t+.42+i*.065,659*2**(s/12),.055));for(let i=0;i<18;i++)nz(t+.5+i*.045+Math.random()*.03,.02,{f:5200+Math.random()*3500,q:3,g:.045,a:.001,w:.6})}catch(e){}}
+/* intro : souffle qui monte pendant le travelling, puis accord de cloches à l'arrivée */
+function introSnd(){if(!ok())return;try{const t=now0();nz(t,3.2,{f:220,f2:2600,q:.5,g:.12,a:1.6,w:.45});osc(t+.1,55,3.4,{g:.07,f2:82,w:.4});
+  [0,7,12,16,19].forEach((s,i)=>bell(t+3.35+i*.06,523*2**(s/12),.05));osc(t+3.35,65,.7,{g:.12,f2:48,w:.4})}catch(e){}}
 /* cartes ramassées vers la défausse */
 function sweep(){if(!ok())return;try{const t=now0();nz(t,.36,{f:1100,f2:3000,q:.6,g:.3,a:.09,w:.3});nz(t+.32,.05,{f:620,g:.3,a:.002})}catch(e){}}
 /* jeton : impact de céramique = résonances aiguës très brèves */
@@ -743,8 +746,19 @@ function celebrate(){
   for(const s of dealer){s.ox=0;s.er=0}
   if(!RMo&&state==='done'&&dealer.length>2&&hv(dealer).t>21){if(!dealer.bustT)dealer.bustT=t;const p=t-dealer.bustT,e=Math.max(0,1-p/.6);dealer.forEach((s,i)=>{s.ox=Math.sin(p*50+i)*4*e;s.er=Math.sin(p*36+i)*.05*e})}
 }
+/* intro : bandes cinéma, titre doré, invitation à toucher pour passer */
+function drawIntro(u){const w=cv.width,hh=cv.height,b=hh*.09*Math.min(1,u*6,(1-u)*7),k=Math.min(1,Math.max(0,(u-.12)/.15))*Math.min(1,Math.max(0,(.86-u)/.12));
+  if(u<.16){cx.fillStyle=`rgba(0,0,0,${1-u/.16})`;cx.fillRect(0,0,w,hh)}
+  cx.fillStyle='#000';cx.fillRect(0,0,w,b);cx.fillRect(0,hh-b,w,b);
+  if(k>0){const s=Math.min(w/360,hh/700),cy=hh*.4,sc=1+(1-k)*.08;cx.save();cx.globalAlpha=k;cx.translate(w/2,cy);cx.scale(sc*s,sc*s);cx.textAlign='center';cx.textBaseline='middle';
+    cx.font=`700 50px ${FONT}`;const g=cx.createLinearGradient(0,-28,0,28);g.addColorStop(0,'#fff1c4');g.addColorStop(.5,'#e3b955');g.addColorStop(1,'#9c6b1c');
+    cx.lineWidth=5;cx.strokeStyle='rgba(20,10,0,.55)';cx.strokeText('BLACKJACK',0,0);cx.fillStyle=g;cx.fillText('BLACKJACK',0,0);
+    cx.font=`italic 400 16px ${FONT}`;cx.fillStyle='rgba(255,244,214,.92)';cx.fillText('Welcome to the table',0,40);
+    cx.strokeStyle='rgba(227,194,122,.8)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-110*k,22);cx.lineTo(110*k,22);cx.stroke();cx.restore()}
+  if(u>.3&&b>0){cx.save();cx.globalAlpha=.6*Math.min(1,(u-.3)*4);cx.fillStyle='#fff';cx.font=`600 ${Math.round(b*.28)}px Inter,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Tap to skip',w/2,hh-b/2);cx.restore()}}
 function draw(){
   if(state==='home'){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(P,0,0,P,OX,OY);drawHome();return}
+  if(GL&&GL.introOn()){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);drawIntro(GL.introP());return}
   if(GL){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(P,0,0,P,OX,OY);GL.sink=[]}
   else{cx.setTransform(1,0,0,1,0,0);if(!felt)felt=renderFelt();cx.drawImage(felt,0,0);cx.setTransform(P,0,0,P,OX,OY);drawDiscard();drawShoe()}
   {const ip=inPlay(),t='Balance '+fmt(bank+ip),sub=ip>0?'Available '+fmt(bank)+' · In play '+fmt(ip):null;
@@ -907,8 +921,15 @@ function initGL(T){try{
     const ok=d=>{let a=-3*H,b=3*H,zt=0;for(let j=0;j<34;j++){zt=(a+b)/2;put(d,zt);if(BC.clone().project(cam).y>-.985)b=zt;else a=zt}
       put(d,zt);return TC.clone().project(cam).y<.8&&Math.abs(HR.clone().project(cam).x)<.985&&Math.abs(HB.clone().project(cam).x)<1.15?zt:null};
     let lo=150,hi=9000;for(let i=0;i<36;i++){const d=(lo+hi)/2;if(ok(d)!==null)hi=d;else lo=d}
-    ok(hi);
+    const zt=ok(hi);camF={d:hi,zt:zt??0};if(introT)introCam(performance.now()/1000);
   }
+  /* ---- intro : la caméra fait le tour de la table en partant de près, au ras du tapis, puis monte jusqu'à la place du joueur ---- */
+  let camF=null,introT=0;const ID=3.9;
+  const introU=n=>introT?Math.min(1,(n-introT)/ID):1;
+  function introCam(n){const u=introU(n),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,L=(a,b,k)=>a+(b-a)*k;
+    const th=-(1-e)*1.35*Math.PI,el=L(.55,ELEV,e),dd=camF.d*L(.66,1,e),tz=camF.zt*e,lx=Math.sin(th)*(1-e)*40;
+    cam.position.set(Math.sin(th)*Math.cos(el)*dd,Math.sin(el)*dd,tz+Math.cos(th)*Math.cos(el)*dd);cam.up.set(0,1,0);cam.lookAt(lx,0,tz);cam.updateMatrixWorld(true);
+    if(u>=1){introT=0;return false}return true}
   const toHUD=(lx,ly,h=0)=>{const v=new T.Vector3(lx-W/2,h,ly-H/2).project(cam);return[((v.x+1)/2*cv.width-OX)/P,((1-v.y)/2*cv.height-OY)/P]};
   const toTable=(hx,hy)=>{const x=(hx*P+OX)/cv.width*2-1,y=1-(hy*P+OY)/cv.height*2,a=new T.Vector3(x,y,-1).unproject(cam),b=new T.Vector3(x,y,1).unproject(cam),t=a.y/(a.y-b.y);
     return[a.x+(b.x-a.x)*t+W/2,a.z+(b.z-a.z)*t+H/2]};
@@ -1042,6 +1063,7 @@ function initGL(T){try{
   function resize(){R.setSize(Math.max(1,Math.round(cv.width*glQ)),Math.max(1,Math.round(cv.height*glQ)),false);buildTable();fitCam();place();forceRender=true}
   function render(){
     if(state==='home')return;
+    const introAct=introT&&camF?introCam(performance.now()/1000):false;
     drawTable();
     const b=tex('back');if(b!==lastBack){lastBack=b;M.front.map=b;M.tongue.map=b;M.front.needsUpdate=M.tongue.needsUpdate=true;forceRender=true}
     {const nS=performance.now()/1000,d=Math.min(.05,nS-lastR),tg=shoe.length;lastR=nS;if(lvl<0)lvl=tg;else if(lvl!==tg){lvl+=(tg-lvl)*Math.min(1,d*(tg>lvl?4:9));if(Math.abs(tg-lvl)<.4)lvl=tg}
@@ -1062,18 +1084,18 @@ function initGL(T){try{
     let q=sprites.length;const A=v=>{q=(Math.imul(q,31)+Math.round(v*50))|0};
     for(const s of sprites){A(s.x);A(s.y);A(s.rot);A(s.sc);A(s.fp);A(s.ox||0);A(s.oy||0);A(s.er||0);A(s.h0||0);A(s.z3||0);if(s.peekT)A(performance.now())}
     const sk=GL.sink||[];A(sk.length);for(const k of sk){A(k.x);A(k.y);A(k.amt);A(k.scl);A(k.alpha)}
-    if(cutAct)A(performance.now());
+    if(cutAct||introAct)A(performance.now());
     if(q!==lastSig||forceRender){lastSig=q;forceRender=false;R.render(scene,cam);return true}
     return false
   }
-  GL={render,resize,mouth,toHUD,toTable,setQ,get q(){return glQ},sink:null};resize();setLevel();warm();
+  GL={render,resize,mouth,toHUD,toTable,setQ,intro(){if(camF){introT=performance.now()/1000;introCam(introT);forceRender=true}},introOn:()=>introT>0,introP:()=>introU(performance.now()/1000),skip(){if(introT)introT=performance.now()/1000-ID},get q(){return glQ},sink:null};resize();setLevel();warm();
 }catch(e){console.error(e);GL=null;const c=document.getElementById('gl');if(c)c.style.display='none'}}
 import('./vendor/three-bj.min.js').then(initGL).catch(()=>{});
 /* le HUD n'est redessiné que s'il change : au repos, plus aucun travail graphique (batterie, chaleur, fluidité) */
 let lastHud='',lastHudT=0,emaDt=1/60,nAct=0,prevR=false;const hintEl=$('hint');
 const hudSig=()=>state+'|'+bank+'|'+bet+'|'+ins+'|'+lastBet+'|'+busy+'|'+cur+'|'+eu+'|'+pendingBet+'|'+(hintEl&&hintEl.checked)+'|'+hands.map(h=>h.bet+','+h.res+','+h.cards.length+','+h.cards.filter(seen).length+','+(h.sa?1:0)+','+(h.back||0)).join(';')
   +'|'+dealer.length+','+dealer.filter(seen).length+'|'+(banner?banner.t+(banner.s||'')+(banner.l<90?banner.l:''):'')+'|'+cv.width+'x'+cv.height;
-function hudAnim(n){if(flying.length||ptr||pop||moving)return true;if(cutFx&&(n-cutFx.t0<2.5||(cutFx.back&&n-cutFx.back<.8)))return true;
+function hudAnim(n){if(flying.length||ptr||pop||moving||(GL&&GL.introOn()))return true;if(cutFx&&(n-cutFx.t0<2.5||(cutFx.back&&n-cutFx.back<.8)))return true;
   for(const h of hands)if((h.payT&&n-h.payT<1.8)||(h.lostT&&n-h.lostT<.9))return true;return!!(dealer.bustT&&n-dealer.bustT<.8)}
 function loop(t){const dt=Math.min((t-last)/1000,.05);last=t;update(dt);if(pop){pop.l-=dt;if(pop.l<=0)pop=null}
   const sg=hudSig();if(state==='home'||hudDirty||sg!==lastHud||hudAnim(t/1000)||t-lastHudT>1500){draw();lastHud=sg;hudDirty=false;lastHudT=t}
@@ -1217,7 +1239,7 @@ function onSwipe(dir){
 let fsTried=false;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function goFs(){const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;if(req&&!fsEl()){try{const p=req.call(el,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}}}
-cv.addEventListener('pointerdown',e=>{
+cv.addEventListener('pointerdown',e=>{if(GL&&GL.introOn()){GL.skip();return}
   if(ptr)return;au();if(!fsTried){fsTried=true;goFs()}
   const lpOn=state==='play'&&!busy&&!!opts().surr;
   ptr={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),pts:[toL(e)],moved:false,lpOn,done:false};
@@ -1239,6 +1261,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 for(const ev of['pointerdown','pointermove','pointerup','keydown','change','click'])addEventListener(ev,()=>{hudDirty=true},{capture:true,passive:true});
 addEventListener('keydown',e=>{
+  if(GL&&GL.introOn()&&state==='bet'){GL.skip();e.preventDefault();return}
   if(!$('sheet').hidden){if(e.key==='Escape')closeSheet();return}
   const k=e.key.toLowerCase();au();
   const m={t:'hit',r:'stand',d:'double',s:'split',a:'surr'};
@@ -1267,8 +1290,9 @@ document.addEventListener('visibilitychange',()=>{last=performance.now()});
 
 function setEu(v){eu=v;$('eu').checked=v;try{localStorage.setItem('bj-eu',v?'1':'')}catch(e){}felt=null;ui()}
 for(const b of document.querySelectorAll('.rules button'))b.onclick=()=>{au();setEu(b.dataset.r==='eu');tone(1500,.03,'triangle',.03)};
-function startPlay(){au();if(!fsTried){fsTried=true;goFs()}state='bet';document.body.classList.remove('athome');felt=null;ui();riffle();
-  banner={t:eu?'European rules':'American rules',s:'Tap a chip to bet',l:2}}
+function startPlay(){au();if(!fsTried){fsTried=true;goFs()}state='bet';document.body.classList.remove('athome');felt=null;ui();
+  const intro=GL&&!RMo;if(intro){GL.intro();introSnd();setTimeout(()=>{if(state==='bet')riffle()},3500)}else riffle();
+  banner={t:eu?'European rules':'American rules',s:'Tap a chip to bet',l:intro?2+3.9:2}}
 $('play').onclick=startPlay;$('how').onclick=openSheet;
 $('tohome').onclick=()=>{if(state!=='bet'||busy)return;bank+=bet;bet=0;pendingBet=0;flying=[];state='home';document.body.classList.add('athome');closeSheet();ui()};
 document.body.classList.add('athome');
