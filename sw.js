@@ -1,5 +1,12 @@
-/* Service worker : met le jeu en cache pour qu'il fonctionne hors ligne. */
-const CACHE = 'blackjack-v16';
+/* Service worker : met le jeu en cache pour qu'il fonctionne hors ligne,
+   sans jamais bloquer les mises à jour.
+   - La page (index.html) est toujours demandée au réseau d'abord : en ligne, on a la dernière version.
+     Hors ligne (ou réseau trop lent), on sert la copie en cache.
+   - Les fichiers lourds (polices, images, moteur 3D) sont servis depuis le cache ;
+     changer le numéro ci-dessous les recharge tous.
+   - Le pré-chargement contourne le cache HTTP de GitHub Pages (10 min), sinon une
+     nouvelle version pouvait enregistrer d'anciens fichiers. */
+const CACHE = 'blackjack-v17';
 const FILES = [
   './', 'index.html', 'fond.jpg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
@@ -8,23 +15,40 @@ const FILES = [
   'fonts/libre-baskerville-latin-400-italic.woff2', 'fonts/old-standard-tt-latin-700-normal.woff2',
   'vendor/three-bj.min.js'
 ];
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
+
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+
+const isPage = req => req.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(req.url).pathname);
+
+/* réseau d'abord pour la page, avec repli sur le cache si pas de réponse en 4 s */
+function pageFirst(req) {
+  return new Promise(resolve => {
+    let done = false;
+    const fallback = () => caches.match('index.html').then(r => r || caches.match('./'));
+    const timer = setTimeout(() => { if (!done) fallback().then(r => { if (r && !done) { done = true; resolve(r); } }); }, 4000);
+    fetch(req, { cache: 'no-cache' }).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); }
+      clearTimeout(timer); if (!done) { done = true; resolve(res); }
+    }).catch(() => { clearTimeout(timer); fallback().then(r => { if (!done) { done = true; resolve(r || Response.error()); } }); });
+  });
+}
+
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
-      if (res.ok && new URL(e.request.url).origin === location.origin) {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-      }
-      return res;
-    }).catch(() => caches.match('index.html')))
-  );
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (isPage(req)) { e.respondWith(pageFirst(req)); return; }
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res;
+  })));
 });

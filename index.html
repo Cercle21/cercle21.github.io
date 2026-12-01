@@ -1268,7 +1268,14 @@ $('play').onclick=startPlay;$('how').onclick=openSheet;
 $('tohome').onclick=()=>{if(state!=='bet'||busy)return;bank+=bet;bet=0;pendingBet=0;flying=[];state='home';document.body.classList.add('athome');closeSheet();ui()};
 document.body.classList.add('athome');
 newShoe();fit();ui();requestAnimationFrame(loop);
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* mises à jour : on vérifie à chaque lancement et à chaque retour dans l'appli ; si une nouvelle version prend la main
+   pendant qu'on est sur l'accueil, on recharge aussitôt (en pleine partie, elle s'appliquera au prochain lancement) */
+if('serviceWorker' in navigator)addEventListener('load',()=>{
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const chk=()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})};document.addEventListener('visibilitychange',chk);setTimeout(chk,3000)}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&state==='home'){reloaded=true;location.reload()}});
+});
 }
 </script>
 </body>
