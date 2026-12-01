@@ -52,6 +52,9 @@ body.athome .home{display:flex}
 .howb{min-height:44px;border:0;background:transparent;color:#f3e3b8;font:600 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .credit{margin:0;font-size:12px;color:rgba(243,227,184,.6)}
 canvas{z-index:1}
+#gl{z-index:2;pointer-events:none}
+body.athome #gl{display:none}
+.mb{z-index:4}
 .mb{position:fixed;top:8px;left:8px;width:42px;height:42px;border-radius:12px;border:1px solid rgba(227,194,122,.55);background:rgba(4,24,13,.55);color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
 .mb svg,.x svg{width:22px;height:22px}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
@@ -83,6 +86,7 @@ details li{margin:3px 0}
 <body>
 <div class="bg" aria-hidden="true"></div><div class="bgv" aria-hidden="true"></div>
 <canvas id="cv" aria-label="Table de blackjack, jeu au toucher et aux gestes"></canvas>
+<canvas id="gl" aria-hidden="true"></canvas>
 <div class="home" id="home">
   <div><h1 class="ttl">Blackjack</h1><p class="sub">Le blackjack paie 3 pour 2</p></div>
   <div class="hbot">
@@ -167,7 +171,7 @@ let eu=false;try{eu=localStorage.getItem('bj-eu')==='1'}catch(e){}
 let state='home',dealer=[],hands=[],cur=0,ins=0,banner=null,sprites=[],busy=false,muted=false,pop=null,ptr=null;try{muted=localStorage.getItem('bj-mute')==='1'}catch(e){}
 
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5),cw=r.width||1,ch=r.height||1;cv.width=Math.max(1,Math.round(cw*d));cv.height=Math.max(1,Math.round(ch*d));
-  H=Math.max(560,Math.min(900,W*ch/cw));P=Math.min(cw/W,ch/H)*d;OX=(cv.width-W*P)/2;OY=(cv.height-H*P)/2;geom();cache.clear();felt=null}
+  H=Math.max(560,Math.min(900,W*ch/cw));P=Math.min(cw/W,ch/H)*d;OX=(cv.width-W*P)/2;OY=(cv.height-H*P)/2;geom();cache.clear();felt=null;if(typeof GL!=='undefined'&&GL)GL.resize()}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 document.fonts&&document.fonts.ready.then(()=>{cache.clear();felt=null});
 
@@ -458,11 +462,14 @@ function loseSnd(){if(!ok())return;try{const t=now0();osc(t,196,.35,{g:.12,f2:15
 /* ---------- animation ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* la carte sort du sabot couchée à plat, dans l'axe de la fente, puis se redresse en vol */
-function sprite(c,up){const[mx,my]=shoeMouth(),[ax,ay]=pj(TX1,10.6,0),[bx,by]=pj(TX0,9,0),dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1,[w0x,w0y]=pj(TX0,9,SH.D-5),[w1x,w1y]=pj(TX0,9,-SH.D+5),sc=Math.hypot(w1x-w0x,w1y-w0y)/CW;
+function sprite(c,up){if(GL)return sprite3(c,up);const[mx,my]=shoeMouth(),[ax,ay]=pj(TX1,10.6,0),[bx,by]=pj(TX0,9,0),dx=bx-ax,dy=by-ay,dl=Math.hypot(dx,dy)||1,[w0x,w0y]=pj(TX0,9,SH.D-5),[w1x,w1y]=pj(TX0,9,-SH.D+5),sc=Math.hypot(w1x-w0x,w1y-w0y)/CW;
   let rot=Math.atan2(dy,dx)-Math.PI/2;while(rot>Math.PI/2)rot-=Math.PI;while(rot<-Math.PI/2)rot+=Math.PI;
   const sp=240+Math.random()*50;
   return{r:c.r,s:c.s,x:mx-CW*sc/2,y:my-CH*sc/2,sc,rot,sq:.42,fp:0,up,tx:0,ty:0,ts:1,tr:0,jit:(Math.random()-.5)*.07,
     vx:dx/dl*sp,vy:dy/dl*sp,vr:(Math.random()-.5)*1.5}}
+function sprite3(c,up){const m=GL.mouth(),sc=m.w/CW,len=CH*sc;let rot=Math.atan2(m.dy,m.dx)-Math.PI/2;while(rot>Math.PI/2)rot-=Math.PI;while(rot<-Math.PI/2)rot+=Math.PI;
+  const cxm=m.x-m.dx*(len/2-6),cym=m.y-m.dy*(len/2-6),sp=230+Math.random()*50;
+  return{r:c.r,s:c.s,x:cxm-CW*sc/2,y:cym-CH*sc/2,sc,rot,fp:0,up,tx:0,ty:0,ts:1,tr:0,jit:(Math.random()-.5)*.07,h0:m.h,vx:m.dx*sp,vy:m.dy*sp,vr:(Math.random()-.5)*1.2}}
 async function deal(arr,up=true){const s=sprite(take(),up);arr.push(s);sprites.push(s);cardSlide();await wait(320)}
 function layout(){
   const n=dealer.length;dealer.forEach((s,i)=>{s.tx=DCX-CW/2+(i-(n-1)/2)*26;s.ty=54;s.ts=1;s.tr=0});
@@ -479,6 +486,7 @@ function update(dt){
     s.vr=(s.vr||0)+((s.tr-s.rot)*120-(s.vr||0)*12)*dt;
     s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=s.vr*dt;s.sc+=(s.ts-s.sc)*k;if(s.sq<1)s.sq=Math.min(1,s.sq+(1-s.sq)*(1-Math.exp(-dt*6))+dt*.05);
     s.fp=s.up?Math.min(1,s.fp+dt*2.3):Math.max(0,s.fp-dt*2.3)}
+  for(const s of sprites){if(s.h0>0)s.h0=s.h0>.05?s.h0*Math.exp(-dt*4):0;s.in3d=!!GL&&!settled(s)}
   stepFly(dt);
   sprites=sprites.filter(s=>{if(s.gone&&!(s.delay>0)&&Math.abs(s.x-s.tx)<2&&Math.abs(s.y-s.ty)<2&&Math.hypot(s.vx||0,s.vy||0)<30){discCount++;return false}return true});
   if(banner&&banner.l<90){banner.l-=dt;if(banner.l<=0)banner=null}
@@ -511,6 +519,7 @@ function persp(im,th,w,h){
   cx.fillStyle=gr;cx.fill();
 }
 function paint(s){
+  if(s.in3d)return;
   const w=CW*s.sc,h=CH*s.sc,dist=Math.hypot(s.tx-s.x,s.ty-s.y),th=s.fp*Math.PI;
   const fl=s.fp>0&&s.fp<1?Math.sin(th):0,lift=RMo?0:Math.min(1.2,dist/100)*.9+fl*.9,L=1+lift*.1;
   const ox=s.x+w/2+(s.ox||0),oy=s.y+h/2-lift*10+(s.oy||0),ca=Math.max(.1,Math.abs(Math.cos(th))),ss=1+lift*.16,rot=s.rot+(s.jit||0)+(s.er||0);
@@ -714,7 +723,7 @@ function draw(){
   if(state==='home'){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(P,0,0,P,OX,OY);drawHome();return}
   cx.setTransform(1,0,0,1,0,0);if(!felt)felt=renderFelt();cx.drawImage(felt,0,0);
   cx.setTransform(P,0,0,P,OX,OY);
-  drawDiscard();drawShoe();
+  drawDiscard();if(!GL)drawShoe();
   {const ip=inPlay(),t='Solde '+fmt(bank+ip),sub=ip>0?'Disponible '+fmt(bank)+' · En jeu '+fmt(ip):null;
    cx.font='700 13px Inter,sans-serif';let w=cx.measureText(t).width;if(sub){cx.font='600 10.5px Inter,sans-serif';w=Math.max(w,cx.measureText(sub).width)}w+=22;
    const h=sub?42:28;cx.fillStyle='rgba(4,24,13,.65)';cx.beginPath();cx.roundRect(56,10,w,h,14);cx.fill();cx.strokeStyle='rgba(227,194,122,.55)';cx.lineWidth=1;cx.stroke();
@@ -801,7 +810,109 @@ function draw(){
     if(k>.25)txt('Abandon',x,y-44,'700 13px Inter,sans-serif','#ffe08a')}
 }
 let last=performance.now();
-function loop(t){const dt=Math.min((t-last)/1000,.05);last=t;update(dt);if(pop){pop.l-=dt;if(pop.l<=0)pop=null}draw();requestAnimationFrame(loop)}
+/* ---------- moteur 3D temps réel (three.js) : sabot, cartes dedans, cartes en vol ---------- */
+let GL=null;
+function settled(s){return Math.abs(s.x-s.tx)<.6&&Math.abs(s.y-s.ty)<.6&&Math.hypot(s.vx||0,s.vy||0)<6&&Math.abs(s.rot-s.tr)<.012&&Math.abs(s.vr||0)<.06&&(s.fp===0||s.fp===1)&&Math.abs(s.sc-s.ts)<.004&&!(s.delay>0)&&!((s.h0||0)>.05)}
+function initGL(T){try{
+  const glc=document.getElementById('gl');
+  const R=new T.WebGLRenderer({canvas:glc,alpha:true,antialias:true,powerPreference:'high-performance'});
+  R.setClearColor(0x000000,0);R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(1);
+  const scene=new T.Scene(),HC=650,cam=new T.PerspectiveCamera(60,1,50,2500);cam.position.set(0,HC,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
+  scene.environment=new T.PMREMGenerator(R).fromScene(new T.RoomEnvironment(),.04).texture;
+  scene.add(new T.HemisphereLight(0xffffff,0x2a3a2e,.55));
+  const sun=new T.DirectionalLight(0xfff4e0,1.5);sun.position.set(-260,620,-300);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-520,right:520,top:520,bottom:-520,near:100,far:1800});sun.shadow.bias=-.0006;sun.shadow.radius=5;scene.add(sun,sun.target);
+  const ground=new T.Mesh(new T.PlaneGeometry(5000,5000),new T.ShadowMaterial({opacity:.32}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  /* textures des cartes, reprises des dessins 2D */
+  const tc=new Map();
+  const tex=k=>{const c=img(k);let e=tc.get(k);if(!e||e.image!==c){if(e)e.dispose();e=new T.CanvasTexture(c);e.colorSpace=T.SRGBColorSpace;e.anisotropy=4;tc.set(k,e)}return e};
+  const cv2=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
+  const stripe=cv2(8,8,g=>{g.fillStyle='#eadfc2';g.fillRect(0,0,8,8);g.fillStyle='#8c7248';g.fillRect(6,0,2,8)});stripe.wrapS=stripe.wrapT=T.RepeatWrapping;
+  const M={
+    acry:new T.MeshStandardMaterial({color:0x101014,roughness:.05,metalness:.1,transparent:true,opacity:.5,side:T.DoubleSide,depthWrite:false,envMapIntensity:.6}),
+    black:new T.MeshStandardMaterial({color:0x0c0c0f,roughness:.22,metalness:.2,side:T.DoubleSide,envMapIntensity:.45}),
+    inner:new T.MeshStandardMaterial({color:0x09090b,roughness:.7}),
+    chrome:new T.MeshStandardMaterial({color:0xf2f2f2,metalness:1,roughness:.14}),
+    cream:new T.MeshStandardMaterial({color:0xd9ccab,roughness:.95,envMapIntensity:.3}),
+    edges:new T.MeshStandardMaterial({map:stripe,roughness:.95,envMapIntensity:.3}),
+    front:new T.MeshBasicMaterial({map:tex('back')}),
+    tongue:new T.MeshBasicMaterial({map:tex('back'),alphaTest:.5,side:T.DoubleSide})
+  };
+  /* ---- le sabot ---- */
+  const{L,D,t}=SH,S3=.84,TH=.2,zi=D-5,YT=48,RLen=Math.hypot(RB1[0]-RB0[0],RB1[1]-RB0[1]);
+  const shoeG=new T.Group();shoeG.scale.setScalar(S3);shoeG.rotation.y=TH;scene.add(shoeG);
+  const add=(m,cast=true)=>{m.castShadow=cast;shoeG.add(m);return m};
+  const prof=[[0,0],[L,0],[L,56],[38,52],[2,14],[0,8]],shp=new T.Shape();prof.forEach(([x,y],i)=>i?shp.lineTo(x,y):shp.moveTo(x,y));
+  const wallG=new T.ExtrudeGeometry(shp,{depth:t,bevelEnabled:false});
+  add(new T.Mesh(wallG,M.black)).position.z=-D;
+  const near=add(new T.Mesh(wallG,M.acry),false);near.position.z=D-t;near.renderOrder=2;
+  const box=(w,h,d,x,y,z,m)=>{const g=new T.BoxGeometry(w,h,d);const o=add(new T.Mesh(g,m));o.position.set(x,y,z);return o};
+  box(t,56,2*D,L-t/2,28,0,M.black);box(L,t,2*D,L/2,t/2,0,M.inner);box(t,8,2*D,t/2,4,0,M.black);
+  const arch=(p,w,s0,sTop)=>{p.moveTo(-w,s0);p.lineTo(w,s0);p.lineTo(w,sTop);p.absarc(0,sTop,w,0,Math.PI,false);p.lineTo(-w,s0)};
+  const rr=[(RB1[0]-RB0[0])/RLen,(RB1[1]-RB0[1])/RLen],no=[-RN[0],-RN[1]];
+  const rampM=(off)=>new T.Matrix4().set(0,rr[0],no[0],RB0[0]+no[0]*off,0,rr[1],no[1],RB0[1]+no[1]*off,1,0,0,0,0,0,0,1);
+  const rs=new T.Shape();rs.moveTo(-D,0);rs.lineTo(D,0);rs.lineTo(D,RLen);rs.lineTo(-D,RLen);rs.closePath();const hole=new T.Path();arch(hole,15,4,21);rs.holes.push(hole);
+  const rampG=new T.ExtrudeGeometry(rs,{depth:2,bevelEnabled:false,curveSegments:20});rampG.applyMatrix4(rampM(0));add(new T.Mesh(rampG,M.black));
+  const ring=new T.Shape();arch(ring,16.8,2.4,21);const rh=new T.Path();arch(rh,15,4,21);ring.holes.push(rh);
+  const ringG=new T.ExtrudeGeometry(ring,{depth:.7,bevelEnabled:false,curveSegments:20});ringG.applyMatrix4(rampM(2));add(new T.Mesh(ringG,M.chrome));
+  const cyl=new T.CylinderGeometry(1,1,1,12),Y=new T.Vector3(0,1,0);
+  const trim=(p,q,r=.95)=>{const a=new T.Vector3(...p),b=new T.Vector3(...q),m=add(new T.Mesh(cyl,M.chrome));m.scale.set(r,a.distanceTo(b),r);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,b.clone().sub(a).normalize());return m};
+  for(const z of[D,-D])for(let i=0;i<prof.length;i++)trim([...prof[i],z],[...prof[(i+1)%prof.length],z]);
+  const rT=[RB1[0]+no[0]*2,RB1[1]+no[1]*2],rB=[RB0[0]+no[0]*2,RB0[1]+no[1]*2];
+  trim([...rT,-D],[...rT,D],1.1);trim([...rB,-D],[...rB,D],1.1);trim([L,56,-D],[L,56,D]);trim([0,8,-D],[0,8,D]);trim([0,0,-D],[0,0,D]);trim([L,0,-D],[L,0,D]);
+  for(const p of[[0,0,D],[L,0,D],[0,0,-D],[L,0,-D]]){const f=add(new T.Mesh(new T.CylinderGeometry(3.2,3.6,2.4,16),M.chrome));f.position.set(p[0],1.2,p[2])}
+  const plq=add(new T.Mesh(new T.PlaneGeometry(60,14),new T.MeshStandardMaterial({metalness:.55,roughness:.3,map:cv2(256,60,g=>{
+    const gr=g.createLinearGradient(0,0,0,60);gr.addColorStop(0,'#fbe7a4');gr.addColorStop(.5,'#d6a743');gr.addColorStop(1,'#8f6418');g.fillStyle=gr;g.beginPath();g.roundRect(1,1,254,58,10);g.fill();
+    g.strokeStyle='#5a3c0c';g.lineWidth=2;g.stroke();g.fillStyle='#3b2606';g.font='700 34px "Libre Baskerville",Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('BLACKJACK',128,32)})})),false);
+  plq.position.set(L*.66,22,D+.2);
+  /* ---- les cartes dans le sabot : bloc penché comme des livres, poussoir derrière ---- */
+  const k=(RB1[0]-RB0[0])/(RB1[1]-RB0[1]),x0=RB0[0]+1.5-k*RB0[1],stackG=new T.Group();stackG.matrixAutoUpdate=false;
+  stackG.matrix.set(1,k,0,x0,0,1,0,0,0,0,1,0,0,0,0,1);shoeG.add(stackG);
+  const sg=new T.BoxGeometry(1,YT-t,2*zi);sg.translate(.5,t+(YT-t)/2,0);
+  const stack=new T.Mesh(sg,[M.cream,M.front,M.edges,M.cream,M.edges,M.edges]);stack.castShadow=true;stackG.add(stack);
+  const pg=new T.BoxGeometry(18,YT+2-t,2*zi-4);pg.translate(9,t+(YT+2-t)/2,0);const pusher=new T.Mesh(pg,M.black);pusher.castShadow=true;stackG.add(pusher);
+  const knob=new T.Mesh(new T.CylinderGeometry(5,5.6,3.4,24),M.chrome);stackG.add(knob);
+  /* ---- carte engagée dans la fente ---- */
+  const TL=16,tg=new T.PlaneGeometry(TL,2*zi);tg.rotateX(-Math.PI/2);
+  {const p=tg.attributes.position,uv=tg.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);uv.setXY(i,(z+zi)/(2*zi),(x+TL/2)/TL*(TL/(2*zi*CH/CW)))}uv.needsUpdate=true}
+  const tongue=new T.Mesh(tg,M.tongue);tongue.position.set(TX0+TL/2,9.6,0);tongue.castShadow=true;shoeG.add(tongue);
+  let lastLevel=-1,dirty=true,lastBack=null;
+  function setLevel(){const has=shoe.length>0,Tt=3+58*shoeLevel();stack.visible=tongue.visible=has;
+    stack.scale.x=Math.max(.5,Tt);pusher.position.x=Tt+.3;knob.position.set(Tt+9.3,YT+3.7,0);stripe.repeat.set(Math.max(.5,Tt)/1.6,1);stackG.updateMatrixWorld(true)}
+  function place(){const cxl=W-84,cyl=104,c=Math.cos(TH),s=Math.sin(TH);shoeG.position.set(cxl-W/2-c*L/2*S3,0,cyl-H/2+s*L/2*S3);shoeG.updateMatrixWorld(true)}
+  /* caméra au-dessus de la place du joueur, regard vertical : le tapis reste à plat et cale au pixel près sur la 2D,
+     mais les objets en relief vers le croupier se voient de trois quarts, comme depuis la chaise */
+  function resize(){R.setSize(cv.width,cv.height,false);const Wv=cv.width/P,Hv=cv.height/P,Zc=Hv*.36,n=40,f=3000,q=n/HC;
+    cam.position.set(0,HC,Zc);cam.up.set(0,0,-1);cam.lookAt(0,0,Zc);cam.updateMatrixWorld(true);
+    cam.projectionMatrix.makePerspective(-Wv/2*q,Wv/2*q,(Zc+Hv/2)*q,(Zc-Hv/2)*q,n,f);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();place();dirty=true}
+  /* ---- cartes en vol ---- */
+  const fg=new T.PlaneGeometry(CW,CH);fg.rotateX(-Math.PI/2);const bg=fg.clone();bg.rotateZ(Math.PI);
+  const live=new Map();
+  function mesh(s){const g=new T.Group(),flip=new T.Group();g.add(flip);
+    const fm=new T.MeshBasicMaterial({map:tex(s.r+s.s),alphaTest:.5}),bm=new T.MeshBasicMaterial({map:tex('back'),alphaTest:.5});
+    const f=new T.Mesh(fg,fm),b=new T.Mesh(bg,bm);f.position.y=.3;b.position.y=-.3;f.castShadow=b.castShadow=true;flip.add(f,b);
+    g.userData={flip,fm,bm,key:s.r+s.s};scene.add(g);live.set(s,g);return g}
+  function mouth(){shoeG.updateMatrixWorld(true);const o=new T.Vector3(TX0,9.6,0).applyMatrix4(shoeG.matrixWorld),c=Math.cos(TH),s=Math.sin(TH);
+    return{x:o.x+W/2,y:o.z+H/2,dx:-c,dy:s,w:2*zi*S3,h:o.y}}
+  function render(){
+    if(state==='home')return;
+    const b=tex('back');if(b!==lastBack){lastBack=b;M.front.map=b;M.tongue.map=b;M.front.needsUpdate=M.tongue.needsUpdate=true;dirty=true}
+    if(shoe.length!==lastLevel){lastLevel=shoe.length;setLevel();dirty=true}
+    let any=false;
+    for(const s of sprites){
+      if(!s.in3d){const g=live.get(s);if(g)g.visible=false;continue}
+      any=true;const g=live.get(s)||mesh(s),u=g.userData,ft=tex(u.key);if(u.fm.map!==ft){u.fm.map=ft;u.fm.needsUpdate=true}if(u.bm.map!==b){u.bm.map=b;u.bm.needsUpdate=true}
+      const w=CW*s.sc,h=CH*s.sc,dist=Math.hypot(s.tx-s.x,s.ty-s.y),fl=s.fp>0&&s.fp<1?Math.sin(s.fp*Math.PI):0;
+      const y=.5+(RMo?0:Math.min(1.2,dist/100)*30+fl*26)+(s.h0||0);
+      g.position.set(s.x+w/2-W/2,y,s.y+h/2-H/2);g.rotation.y=-(s.rot+(s.jit||0));g.scale.setScalar(s.sc);u.flip.rotation.z=(1-s.fp)*Math.PI;g.visible=true;
+    }
+    for(const[s,g]of live)if(!sprites.includes(s)){scene.remove(g);g.userData.fm.dispose();g.userData.bm.dispose();live.delete(s)}
+    if(any||dirty){R.render(scene,cam);dirty=any}
+  }
+  GL={render,resize,mouth};resize();setLevel();dirty=true;
+}catch(e){GL=null;const c=document.getElementById('gl');if(c)c.style.display='none'}}
+import('./vendor/three-bj.min.js').then(initGL).catch(()=>{});
+function loop(t){const dt=Math.min((t-last)/1000,.05);last=t;update(dt);if(pop){pop.l-=dt;if(pop.l<=0)pop=null}draw();if(GL)GL.render();requestAnimationFrame(loop)}
 function opts(){const h=hands[cur];if(!h||state!=='play')return{};const two=h.cards.length===2;
   return{hit:!h.sa,stand:true,double:two&&bank>=h.bet&&!h.sa&&(!eu||(t=>t>=9&&t<=11)(hv(h.cards).t)),split:two&&hands.length<4&&bank>=h.bet&&!h.sa&&v(h.cards[0])===v(h.cards[1]),surr:!eu&&two&&hands.length===1&&!h.split}}
 function advise(){

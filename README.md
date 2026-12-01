@@ -12,6 +12,7 @@ Table de blackjack rétro, en plein écran et jouable aux gestes, installable co
 | `sw.js` | Service worker : met tout en cache pour jouer hors ligne |
 | `icon-*.png`, `apple-touch-icon.png` | Icônes de l'application |
 | `fonts/` | Polices locales (Inter, Libre Baskerville, Old Standard TT, licence SIL OFL) |
+| `vendor/three-bj.min.js` | Moteur 3D three.js (licence MIT, `vendor/LICENSE-three.txt`) pour le sabot et les cartes en vol ; si WebGL est indisponible, le jeu repasse en rendu 2D |
 | `.nojekyll` | Indique à GitHub Pages de servir les fichiers tels quels |
 
 ## Mettre en ligne avec GitHub Pages

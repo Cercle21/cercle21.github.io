@@ -1,11 +1,12 @@
 /* Service worker : met le jeu en cache pour qu'il fonctionne hors ligne. */
-const CACHE = 'blackjack-v8';
+const CACHE = 'blackjack-v9';
 const FILES = [
   './', 'index.html', 'fond.jpg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
   'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-600-normal.woff2', 'fonts/inter-latin-700-normal.woff2',
   'fonts/libre-baskerville-latin-400-normal.woff2', 'fonts/libre-baskerville-latin-700-normal.woff2',
-  'fonts/libre-baskerville-latin-400-italic.woff2', 'fonts/old-standard-tt-latin-700-normal.woff2'
+  'fonts/libre-baskerville-latin-400-italic.woff2', 'fonts/old-standard-tt-latin-700-normal.woff2',
+  'vendor/three-bj.min.js'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
