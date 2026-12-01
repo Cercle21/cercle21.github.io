@@ -593,6 +593,11 @@ function pill(x,y,t,bg,fg,size=11,stroke){
 }
 const seen=s=>s.up&&s.fp>.5&&Math.abs(s.x-s.tx)<6&&Math.abs(s.y-s.ty)<6;
 function handText(cs){const{t,soft}=hv(cs);return soft&&t<21&&cs.length>1?`${t-10} / ${t}`:String(t)}
+/* répartition du solde en jetons : quelques petits jetons pour miser, le reste en grosses valeurs ; la somme est exacte au jeton près */
+function rackCounts(v){let r=Math.floor(Math.round(v*100)/500)*5;const c={5:0,25:0,100:0,500:0};
+  c[5]=(r/5)%5;while(c[5]<4&&r>=5*(c[5]+5))c[5]+=5;r-=5*c[5];
+  c[25]=(r/25)%4;while(c[25]<4&&r>=25*(c[25]+4))c[25]+=4;r-=25*c[25];
+  c[100]=(r/100)%5;while(c[100]<3&&r>=100*(c[100]+5))c[100]+=5;r-=100*c[100];c[500]=r/500;return c}
 const RACK=[5,25,100,500],rackX=i=>W/2+(i-1.5)*64,BZ=()=>H-48;
 const GEST=[['hit','●','Toucher','Tirer'],['stand','↔','Glisser','Rester'],['double','↑','Glisser','Doubler'],['split','↓','Glisser','Séparer'],['surr','◎','Appui long','Abandon']];
 function insBtns(){const y=BZ();return[{x:W/2-84,y:y-6,w:156,h:44,t:'Assurance '+fmt(hands[0]?hands[0].bet/2:0),a:true},{x:W/2+86,y:y-6,w:132,h:44,t:'Non merci',a:false}]}
@@ -784,9 +789,12 @@ function draw(){
   if(state==='bet'){
     if(bank+bet<MIN){ttxt('Solde épuisé',W/2,PY0+36,`700 16px ${FONT}`,'#ffe08a');ttxt('Touchez pour recharger 1 000 €',W/2,PY0+60,'600 13px Inter,sans-serif','rgba(255,255,255,.8)')}
     else{
-      RACK.forEach((val,i)=>{const ok=bank>=val&&bet+val<=MAX,x=rackX(i);cx.save();cx.globalAlpha=ok?1:.32;
+      /* les piles du rack représentent exactement le solde disponible, réparti comme à la caisse */
+      const rc=rackCounts(bank);
+      RACK.forEach((val,i)=>{const ok=bank>=val&&bet+val<=MAX,x=rackX(i),n=rc[val],k=Math.min(n,8),a=ok?1:.32;cx.save();cx.globalAlpha=n?a:a*.5;
         cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(x+2.5,by+15,24,12.5,0,0,6.283);cx.fill();cx.restore();
-        for(let j=0;j<4;j++)chip3d(x,by+9-j*5.7,val,21,j===3,ok?1:.32)});
+        if(!n)chip3d(x,by+9,val,21,true,ok?.5:.2);else for(let j=0;j<k;j++)chip3d(x,by+9-j*4.6,val,21,j===k-1,a);
+        if(n>8)txt('×'+n,x+20,by+9-(k-1)*4.6-12,'700 10px Inter,sans-serif','#ffe08a')});
       const L=bet?['Touchez la mise ou glissez ↑ pour distribuer','Glissez ↓ pour reprendre la mise']:lastBet&&bank>=lastBet?['Touchez un jeton pour miser','Touchez le cercle pour remiser '+fmt(lastBet)]:['Touchez un jeton pour miser','Mise de 5 à 500 €'];
       ttxt(L[0],W/2,PY0+36,'600 14px Inter,sans-serif','rgba(255,255,255,.92)');ttxt(L[1],W/2,PY0+58,'400 13px Inter,sans-serif','rgba(255,255,255,.65)');
     }
