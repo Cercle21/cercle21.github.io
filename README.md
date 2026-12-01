@@ -1,0 +1,40 @@
+# Blackjack
+
+Table de blackjack rétro, en plein écran et jouable aux gestes, installable comme une application (PWA).
+
+## Contenu
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Le jeu complet (cartes, jetons, sons, règles) |
+| `fond.jpg` | Fond de la page d'accueil |
+| `manifest.webmanifest` | Nom, icônes, plein écran, orientation portrait |
+| `sw.js` | Service worker : met tout en cache pour jouer hors ligne |
+| `icon-*.png`, `apple-touch-icon.png` | Icônes de l'application |
+| `fonts/` | Polices locales (Inter, Libre Baskerville, Old Standard TT, licence SIL OFL) |
+| `.nojekyll` | Indique à GitHub Pages de servir les fichiers tels quels |
+
+## Mettre en ligne avec GitHub Pages
+
+1. Dans le dépôt : **Settings → Pages**.
+2. Source : **Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
+3. Après une minute, le jeu est en ligne à l'adresse `https://<ton-identifiant>.github.io/<nom-du-depot>/`.
+
+Sur Android, ouvre cette adresse dans Chrome puis menu **⋮ → Installer l'application**.
+
+## Créer l'application Android avec PWABuilder
+
+1. Va sur https://www.pwabuilder.com et colle l'adresse GitHub Pages.
+2. **Package for stores → Android → Generate package**, puis télécharge le paquet.
+3. Le paquet contient le fichier `.aab` pour le Play Store et un fichier `assetlinks.json`.
+   Crée un dossier `.well-known` à la racine du site et dépose-y `assetlinks.json`
+   (l'application s'ouvre alors en plein écran, sans barre d'adresse).
+
+   Attention : sur un site de projet (`<ton-identifiant>.github.io/<nom-du-depot>/`), le fichier doit être
+   servi à la racine du domaine (`<ton-identifiant>.github.io/.well-known/assetlinks.json`).
+   Le plus simple est de publier le jeu dans un dépôt nommé `<ton-identifiant>.github.io`, ou d'utiliser un nom de domaine à toi.
+
+## Mettre à jour le jeu
+
+Remplace `index.html`, puis change le nom du cache dans `sw.js` (`blackjack-v1` → `blackjack-v2`)
+pour que les appareils déjà installés récupèrent la nouvelle version.
