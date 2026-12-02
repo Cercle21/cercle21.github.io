@@ -43,3 +43,15 @@ pour que les appareils déjà installés récupèrent la nouvelle version.
 ## Blackjack Academy
 
 `academy.js` (chargé à la demande depuis l'écran titre) contient le cours complet (18 leçons), les tableaux de stratégie, les exercices (stratégie, comptage, true count, index) et le mode coach. Le moteur de stratégie `bsMove` est dans `index.html` et sert à la fois au conseil, au coach, aux tableaux et aux exercices.
+
+## Multijoueur (table partagée)
+
+`multi.js` (chargé à la demande) : salon, invitation WhatsApp, et moteur de table. L'appli de l'hôte joue le rôle du croupier et écrit tout l'état de la table dans Firebase (`rooms/CODE/state`) ; les autres joueurs n'envoient que leurs décisions (`rooms/CODE/act/UID`). Si l'hôte part, un autre joueur reprend la main automatiquement.
+
+Mise en service (une seule fois) :
+1. Créer un projet sur https://console.firebase.google.com (offre gratuite Spark).
+2. Build → Authentication → Sign-in method → activer **Anonymous**.
+3. Build → Realtime Database → Créer (région europe-west1), puis onglet Règles : coller `database.rules.json` et publier.
+4. Paramètres du projet → Vos applications → ajouter une appli **Web** ; copier l'objet `firebaseConfig` dans `firebase-config.js` (`window.FB_CONFIG = {...}`).
+
+Test local sans Firebase : ouvrir le jeu avec `?fakedb` dans l'URL (plusieurs onglets du même navigateur jouent ensemble).
