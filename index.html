@@ -1365,7 +1365,7 @@ function mpSync(S){
     net>0?winSnd(bj):net<0?loseSnd():tone(660,.12,'sine',.05);if(net>0)setTimeout(()=>chipCascade(6+Math.min(8,hands.length*3)),430)}
   ui()}
 function mpEnter(o){mp=Object.assign({keys:new Map(),hobj:[],oobj:{},sig:0,round:null,shoeId:null,evN:null,paid:null},o);
-  au();if(!fsTried){fsTried=true;goFs()}document.body.classList.remove('athome');felt=null;sprites=[];dealer=[];hands=[];others=[];bet=0;state='bet';closeSheet();
+  au();document.body.classList.remove('athome');felt=null;sprites=[];dealer=[];hands=[];others=[];bet=0;state='bet';closeSheet();
   if(GL&&!RMo){GL.intro();introSnd()}ui()}
 
 /* ---------- gestes ---------- */
@@ -1413,7 +1413,7 @@ let fsTried=false;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function goFs(){const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;if(req&&!fsEl()){try{const p=req.call(el,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}}}
 cv.addEventListener('pointerdown',e=>{if(GL&&GL.introOn()){GL.skip();return}
-  if(ptr)return;au();if(!fsTried){fsTried=true;goFs()}
+  if(ptr)return;au();
   const lpOn=state==='play'&&!busy&&!!opts().surr;
   ptr={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),pts:[toL(e)],moved:false,lpOn,done:false};
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -1466,7 +1466,7 @@ document.addEventListener('visibilitychange',()=>{last=performance.now()});
 
 function setEu(v){eu=v;$('eu').checked=v;try{localStorage.setItem('bj-eu',v?'1':'')}catch(e){}felt=null;ui()}
 for(const b of document.querySelectorAll('.rules button'))b.onclick=()=>{au();setEu(b.dataset.r==='eu');tone(1500,.03,'triangle',.03)};
-function startPlay(){au();if(!fsTried){fsTried=true;goFs()}state='bet';document.body.classList.remove('athome');felt=null;ui();
+function startPlay(){au();state='bet';document.body.classList.remove('athome');felt=null;ui();
   const intro=GL&&!RMo;if(intro){GL.intro();introSnd();setTimeout(()=>{if(state==='bet')riffle()},3500)}else riffle();
   banner={t:eu?'European rules':'American rules',s:'Tap a chip to bet',l:intro?2+3.9:2}}
 $('play').onclick=startPlay;
