@@ -354,14 +354,14 @@ function renderLobby() {
   if (!room || room.entered || !ui || ui.style.display === 'none') return;
   const B = $('#mpB', ui); if (!B) return;
   const S = room.S || {}, seats = Object.values(S.seats || {}).sort((a, b) => a.seat - b.seat), url = inviteURL(room.code), host = isHost();
-  const msg = `Join my blackjack table! Code ${room.code} — ${url}`;
+  const msg = `Join my table at Cercle 21 (blackjack)! Code ${room.code} — ${url}`;
   B.innerHTML = `<div class="card" style="text-align:center"><label>Table code</label><div class="big">${room.code}</div><p style="margin:0">${S.eu ? 'European' : 'American'} rules · up to 5 players</p></div>
    <div class="card"><h2>Invite your friends</h2><a class="btn wa" style="display:grid;place-items:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Invite on WhatsApp</a>
    <div class="row2">${navigator.share ? '<button class="btn ghost" id="sh">Share…</button>' : ''}<button class="btn ghost" id="cp" ${navigator.share ? '' : 'style="grid-column:1/-1"'}>Copy the link</button></div></div>
    <div class="card"><h2>At the table</h2><div id="pls">${seats.length ? seats.map(p => `<div class="pl"><i class="${p.off ? 'off' : ''}"></i><b>${esc(p.name)}${p.u === net.uid ? ' (you)' : ''}</b><small>${room.meta && room.meta.host === p.u ? 'Host' : 'Seat ' + (p.seat + 1)}</small></div>`).join('') : '<p>Connecting…</p>'}</div></div>
    ${host ? `<button class="btn" id="go" ${seats.length ? '' : 'disabled'}>Start the game</button><p style="text-align:center;font-size:13px;margin-top:8px">Friends can also join later, between two hands.</p>` : '<p style="text-align:center">Waiting for the host to start the game…</p>'}
    <button class="btn ghost" id="lv">Leave</button>`;
-  const sh = $('#sh', B); if (sh) sh.onclick = () => navigator.share({ title: 'Blackjack', text: msg, url }).catch(() => {});
+  const sh = $('#sh', B); if (sh) sh.onclick = () => navigator.share({ title: 'Cercle 21', text: msg, url }).catch(() => {});
   $('#cp', B).onclick = async () => { try { await navigator.clipboard.writeText(url); $('#cp', B).textContent = 'Link copied ✓'; } catch (e) { prompt('Copy this link:', url); } };
   const go = $('#go', B); if (go) go.onclick = () => send({ a: 'start' });
   $('#lv', B).onclick = leave;

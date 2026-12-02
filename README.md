@@ -1,4 +1,4 @@
-# Blackjack
+# Cercle 21 – Blackjack Academy
 
 Table de blackjack rétro, en plein écran et jouable aux gestes, installable comme une application (PWA).
 

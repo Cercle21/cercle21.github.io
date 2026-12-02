@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackjack</title>
+<title>Cercle 21 – Blackjack Academy</title>
+<meta name="apple-mobile-web-app-title" content="Cercle 21">
 <meta name="theme-color" content="#073a1f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Retro full-screen blackjack table, played with gestures.">
+<meta name="description" content="Cercle 21 – Blackjack Academy: a 3D blackjack table to play with friends and learn to play like a pro.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -89,10 +90,10 @@ details li{margin:3px 0}
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div><div class="bgv" aria-hidden="true"></div>
-<canvas id="cv" aria-label="Blackjack table, played with taps and swipes"></canvas>
+<canvas id="cv" aria-label="Cercle 21 blackjack table, played with taps and swipes"></canvas>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="home" id="home">
-  <div><h1 class="ttl">Blackjack</h1><p class="sub">Blackjack pays 3 to 2</p></div>
+  <div><h1 class="ttl">Cercle 21</h1><p class="sub">Blackjack Academy</p></div>
   <div class="hbot">
     <p class="hbank">Balance <b id="hbank">€1,000</b></p>
     <div class="rules" role="radiogroup" aria-label="Table rules"><button role="radio" data-r="us">American</button><button role="radio" data-r="eu">European</button></div>
@@ -730,7 +731,7 @@ function drawShoe(){
   const o=pj(L*.66,22,D),ux=pj(L*.66+1,22,D),vy=pj(L*.66,23,D);
   cx.save();cx.transform(ux[0]-o[0],ux[1]-o[1],-(vy[0]-o[0]),-(vy[1]-o[1]),o[0],o[1]);
   const pg=cx.createLinearGradient(0,-7,0,7);pg.addColorStop(0,'#fbe7a4');pg.addColorStop(.5,'#d6a743');pg.addColorStop(1,'#8f6418');cx.fillStyle=pg;cx.beginPath();cx.roundRect(-30,-7,60,14,3);cx.fill();
-  cx.strokeStyle='#5a3c0c';cx.lineWidth=.6;cx.stroke();cx.fillStyle='#3b2606';cx.font=`700 8px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('BLACKJACK',0,.6);cx.restore();
+  cx.strokeStyle='#5a3c0c';cx.lineWidth=.6;cx.stroke();cx.fillStyle='#3b2606';cx.font=`700 8px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('CERCLE 21',0,.6);cx.restore();
 }
 function drawDiscard(){
   const x=DISC.x-4,y=DISC.y-10,w=CW*.8+8,h=CH*.8+16,n=GL?0:Math.min(40,Math.ceil(discCount/5));
@@ -765,8 +766,8 @@ function drawIntro(u){const w=cv.width,hh=cv.height,b=hh*.09*Math.min(1,u*6,(1-u
   cx.fillStyle='#000';cx.fillRect(0,0,w,b);cx.fillRect(0,hh-b,w,b);
   if(k>0){const s=Math.min(w/360,hh/700),cy=hh*.4,sc=1+(1-k)*.08;cx.save();cx.globalAlpha=k;cx.translate(w/2,cy);cx.scale(sc*s,sc*s);cx.textAlign='center';cx.textBaseline='middle';
     cx.font=`700 50px ${FONT}`;const g=cx.createLinearGradient(0,-28,0,28);g.addColorStop(0,'#fff1c4');g.addColorStop(.5,'#e3b955');g.addColorStop(1,'#9c6b1c');
-    cx.lineWidth=5;cx.strokeStyle='rgba(20,10,0,.55)';cx.strokeText('BLACKJACK',0,0);cx.fillStyle=g;cx.fillText('BLACKJACK',0,0);
-    cx.font=`italic 400 16px ${FONT}`;cx.fillStyle='rgba(255,244,214,.92)';cx.fillText('Welcome to the table',0,40);
+    cx.lineWidth=5;cx.strokeStyle='rgba(20,10,0,.55)';cx.strokeText('CERCLE 21',0,0);cx.fillStyle=g;cx.fillText('CERCLE 21',0,0);
+    cx.font=`italic 400 16px ${FONT}`;cx.fillStyle='rgba(255,244,214,.92)';cx.fillText('Blackjack Academy',0,40);
     cx.strokeStyle='rgba(227,194,122,.8)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-110*k,22);cx.lineTo(110*k,22);cx.stroke();cx.restore()}
   if(u>.3&&b>0){cx.save();cx.globalAlpha=.6*Math.min(1,(u-.3)*4);cx.fillStyle='#fff';cx.font=`600 ${Math.round(b*.28)}px Inter,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Tap to skip',w/2,hh-b/2);cx.restore()}}
 function wrapTxt(s,mw){const ws=s.split(' '),L=[];let l='';for(const w of ws){const t=l?l+' '+w:w;if(cx.measureText(t).width>mw&&l){L.push(l);l=w}else l=t}if(l)L.push(l);return L}
@@ -1009,7 +1010,7 @@ function initGL(T){try{
   for(const p of[[0,0,D],[L,0,D],[0,0,-D],[L,0,-D]]){const f=add(new T.Mesh(new T.CylinderGeometry(3.2,3.6,2.4,16),M.chrome));f.position.set(p[0],1.2,p[2])}
   const plq=add(new T.Mesh(new T.PlaneGeometry(60,14),new T.MeshStandardMaterial({metalness:.55,roughness:.3,map:cv2(256,60,g=>{
     const gr=g.createLinearGradient(0,0,0,60);gr.addColorStop(0,'#fbe7a4');gr.addColorStop(.5,'#d6a743');gr.addColorStop(1,'#8f6418');g.fillStyle=gr;g.beginPath();g.roundRect(1,1,254,58,10);g.fill();
-    g.strokeStyle='#5a3c0c';g.lineWidth=2;g.stroke();g.fillStyle='#3b2606';g.font='700 34px "Libre Baskerville",Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('BLACKJACK',128,32)})})),false);
+    g.strokeStyle='#5a3c0c';g.lineWidth=2;g.stroke();g.fillStyle='#3b2606';g.font='700 34px "Libre Baskerville",Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('CERCLE 21',128,32)})})),false);
   plq.position.set(L*.66,22,D+.2);
   const k=(RB1[0]-RB0[0])/(RB1[1]-RB0[1]),x0=RB0[0]+1.5-k*RB0[1],stackG=new T.Group();stackG.matrixAutoUpdate=false;
   stackG.matrix.set(1,k,0,x0,0,1,0,0,0,0,1,0,0,0,0,1);shoeG.add(stackG);

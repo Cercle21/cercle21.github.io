@@ -1,7 +1,7 @@
 {
-  "name": "Blackjack",
-  "short_name": "Blackjack",
-  "description": "Retro full-screen blackjack table, played with gestures.",
+  "name": "Cercle 21 – Blackjack Academy",
+  "short_name": "Cercle 21",
+  "description": "A 3D blackjack table to play with friends and learn to play like a pro.",
   "lang": "en",
   "id": "./",
   "start_url": "./",
