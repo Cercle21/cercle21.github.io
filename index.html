@@ -20,6 +20,8 @@
 @font-face{font-family:"Libre Baskerville";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/libre-baskerville-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Libre Baskerville";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/libre-baskerville-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"Libre Baskerville";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/libre-baskerville-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Cinzel";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cinzel-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Bodoni Moda";font-weight:600;font-style:italic;font-display:swap;src:url(fonts/bodoni-moda-latin-600-italic.woff2) format("woff2")}
 @font-face{font-family:"Old Standard TT";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/old-standard-tt-latin-700-normal.woff2) format("woff2")}
 </style>
 <style>
@@ -40,8 +42,18 @@ body.athome .mb{display:none}
 .home{position:fixed;inset:0;z-index:3;display:none;flex-direction:column;justify-content:space-between;align-items:center;padding:max(150px,25vh) 20px calc(22px + env(safe-area-inset-bottom));pointer-events:none;text-align:center}
 body.athome .home{display:flex}
 .home>*{pointer-events:auto}
-.ttl{margin:0;font:700 clamp(42px,13vw,72px)/1 "Libre Baskerville",Georgia,serif;letter-spacing:.02em;background:linear-gradient(180deg,#fff4cf 0%,#f0cf7a 45%,#b8862e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a1d05) drop-shadow(0 10px 18px rgba(0,0,0,.6))}
-.sub{margin:10px 0 0;font:italic 400 16px/1.3 "Libre Baskerville",Georgia,serif;color:#f3e3b8;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.brand{display:flex;flex-direction:column;align-items:center}
+.ttl{margin:0;display:flex;align-items:center;justify-content:center;gap:.3em;font:600 clamp(34px,10.5vw,58px)/1 "Cinzel","Libre Baskerville",Georgia,serif}
+.gold{background:linear-gradient(100deg,#a8761f 0%,#e9c46e 22%,#fff6d8 38%,#f0cf7a 50%,#b8862e 66%,#f3d98f 82%,#a8761f 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s ease-in-out infinite;filter:drop-shadow(0 2px 0 #3a1d05) drop-shadow(0 8px 16px rgba(0,0,0,.65))}
+@keyframes shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.ttl .w{letter-spacing:.16em;margin-right:-.16em}
+.ttl .n{position:relative;display:grid;place-items:center;width:1.62em;height:1.62em;border-radius:50%;border:1.5px solid #e9c46e;background:radial-gradient(circle at 38% 30%,rgba(70,26,84,.92),rgba(16,5,24,.96) 70%);box-shadow:0 0 0 3px rgba(16,5,24,.55),0 0 0 4.5px rgba(233,196,110,.55),inset 0 0 0 4px rgba(16,5,24,.8),inset 0 0 0 5px rgba(233,196,110,.45),0 10px 22px rgba(0,0,0,.6)}
+.ttl .n span{font:italic 600 1.02em/1 "Bodoni Moda","Libre Baskerville",Georgia,serif;letter-spacing:-.02em;transform:translate(-.03em,.02em)}
+.orn{display:flex;align-items:center;gap:10px;margin:14px 0 9px;color:#e9c46e;font-size:9px}
+.orn i{display:block;width:min(70px,18vw);height:1px;background:linear-gradient(90deg,transparent,#e9c46e)}
+.orn i:last-child{background:linear-gradient(90deg,#e9c46e,transparent)}
+.sub{margin:0;font:600 clamp(11px,3.3vw,14px)/1.2 "Cinzel","Libre Baskerville",Georgia,serif;letter-spacing:.42em;margin-right:-.42em;color:#f3e3b8;text-shadow:0 2px 8px rgba(0,0,0,.85)}
+@media (prefers-reduced-motion:reduce){.gold{animation:none}}
 .hbot{width:min(100%,360px);display:grid;gap:12px}
 .hbank{margin:0;color:#f3e3b8;font-size:15px;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .hbank b{color:#fff;font-size:18px;font-variant-numeric:tabular-nums}
@@ -93,7 +105,7 @@ details li{margin:3px 0}
 <canvas id="cv" aria-label="Cercle 21 blackjack table, played with taps and swipes"></canvas>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="home" id="home">
-  <div><h1 class="ttl">Cercle 21</h1><p class="sub">Blackjack Academy</p></div>
+  <div class="brand"><h1 class="ttl" aria-label="Cercle 21"><span class="w gold">Cercle</span><span class="n"><span class="gold">21</span></span></h1><div class="orn" aria-hidden="true"><i></i>◆<i></i></div><p class="sub">Blackjack Academy</p></div>
   <div class="hbot">
     <p class="hbank">Balance <b id="hbank">€1,000</b></p>
     <div class="rules" role="radiogroup" aria-label="Table rules"><button role="radio" data-r="us">American</button><button role="radio" data-r="eu">European</button></div>
@@ -765,9 +777,9 @@ function drawIntro(u){const w=cv.width,hh=cv.height,b=hh*.09*Math.min(1,u*6,(1-u
   if(u<.16){cx.fillStyle=`rgba(0,0,0,${1-u/.16})`;cx.fillRect(0,0,w,hh)}
   cx.fillStyle='#000';cx.fillRect(0,0,w,b);cx.fillRect(0,hh-b,w,b);
   if(k>0){const s=Math.min(w/360,hh/700),cy=hh*.4,sc=1+(1-k)*.08;cx.save();cx.globalAlpha=k;cx.translate(w/2,cy);cx.scale(sc*s,sc*s);cx.textAlign='center';cx.textBaseline='middle';
-    cx.font=`700 50px ${FONT}`;const g=cx.createLinearGradient(0,-28,0,28);g.addColorStop(0,'#fff1c4');g.addColorStop(.5,'#e3b955');g.addColorStop(1,'#9c6b1c');
+    cx.font=`600 46px Cinzel,${FONT}`;try{cx.letterSpacing='6px'}catch(e){};const g=cx.createLinearGradient(0,-28,0,28);g.addColorStop(0,'#fff1c4');g.addColorStop(.5,'#e3b955');g.addColorStop(1,'#9c6b1c');
     cx.lineWidth=5;cx.strokeStyle='rgba(20,10,0,.55)';cx.strokeText('CERCLE 21',0,0);cx.fillStyle=g;cx.fillText('CERCLE 21',0,0);
-    cx.font=`italic 400 16px ${FONT}`;cx.fillStyle='rgba(255,244,214,.92)';cx.fillText('Blackjack Academy',0,40);
+    cx.font=`600 13px Cinzel,${FONT}`;try{cx.letterSpacing='5px'}catch(e){};cx.fillStyle='rgba(255,244,214,.92)';cx.fillText('BLACKJACK ACADEMY',0,40);try{cx.letterSpacing='0px'}catch(e){};
     cx.strokeStyle='rgba(227,194,122,.8)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-110*k,22);cx.lineTo(110*k,22);cx.stroke();cx.restore()}
   if(u>.3&&b>0){cx.save();cx.globalAlpha=.6*Math.min(1,(u-.3)*4);cx.fillStyle='#fff';cx.font=`600 ${Math.round(b*.28)}px Inter,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Tap to skip',w/2,hh-b/2);cx.restore()}}
 function wrapTxt(s,mw){const ws=s.split(' '),L=[];let l='';for(const w of ws){const t=l?l+' '+w:w;if(cx.measureText(t).width>mw&&l){L.push(l);l=w}else l=t}if(l)L.push(l);return L}
