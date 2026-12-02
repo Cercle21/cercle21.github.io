@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"LB";font-weight:700;src:url(fonts/libre-baskerville-latin-700-normal.woff2)}
+@font-face{font-family:"Cinzel";font-weight:600;src:url(fonts/cinzel-latin-600-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as T from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+await document.fonts.load('700 40px LB');await document.fonts.load('600 40px Cinzel');
+const P=new URLSearchParams(location.search),SC=+(P.get('s')||1);
+const W=1080,H=1920;
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(SC);R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=T.VSMShadowMap;
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.outputColorSpace=T.SRGBColorSpace;
+document.body.appendChild(R.domElement);
+const S=new T.Scene();S.background=new T.Color('#12061a');
+const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.22;
+const FOV=28,DIST=140;const cam=new T.PerspectiveCamera(FOV,W/H,10,400);const TL=+(P.get('tilt')||14)*Math.PI/180;cam.position.set(0,DIST*Math.cos(TL),DIST*Math.sin(TL));cam.up.set(0,0,-1);cam.lookAt(0,0,0);
+const VH=2*DIST*Math.tan(FOV*Math.PI/360),VW=VH*W/H;window.VIEW=[VW,VH];
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+const tex=(c,srgb=true)=>{const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+/* ---- feutre ---- */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const feltC=cv(1024,1024,(g,w,h)=>{g.fillStyle='#2b1240';g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;
+  for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*18;d[i]+=n;d[i+1]+=n*.7;d[i+2]+=n}g.putImageData(id,0,0);
+  g.globalAlpha=.05;for(let i=0;i<9000;i++){g.strokeStyle=rnd()<.5?'#fff':'#000';const x=rnd()*w,y=rnd()*h,a=rnd()*6.28,l=2+rnd()*6;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}});
+const bumpC=cv(1024,1024,(g,w,h)=>{const id=g.createImageData(w,h),d=id.data;for(let i=0;i<d.length;i+=4){const n=128+(rnd()-.5)*120;d[i]=d[i+1]=d[i+2]=n;d[i+3]=255}g.putImageData(id,0,0)});
+const ft=tex(feltC),fb=tex(bumpC,false);for(const t of[ft,fb]){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(5,5)}
+const felt=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({map:ft,bumpMap:fb,bumpScale:.6,roughness:1,metalness:0}));
+felt.rotation.x=-Math.PI/2;felt.receiveShadow=true;S.add(felt);
+/* ---- jetons ---- */
+const DEN={500:['#5b2a86','#efe6ff'],100:['#1d1d1d','#f2eee4'],25:['#1e7b3a','#f4efe4'],5:['#b80f2a','#f4efe4'],1:['#e9e2d0','#8a6f3a']};
+const CR=2.0,CT=.34,topT={},sideT={};
+function chipTop(v){if(topT[v])return topT[v];const[c,ins]=DEN[v];
+  topT[v]=tex(cv(512,512,(g,w)=>{const r=w/2;g.translate(r,r);g.fillStyle=c;g.beginPath();g.arc(0,0,r,0,6.283);g.fill();
+    g.fillStyle=ins;for(let k=0;k<6;k++){const a=k*Math.PI/3,a0=a-.2,a1=a+.2;g.beginPath();g.arc(0,0,r,a0,a1);g.arc(0,0,r*.76,a1,a0,true);g.closePath();g.fill()}
+    g.strokeStyle=ins;g.globalAlpha=.8;g.lineWidth=3;g.beginPath();g.arc(0,0,r*.68,0,6.283);g.stroke();g.globalAlpha=1;
+    g.setLineDash([6,7]);g.lineWidth=2;g.beginPath();g.arc(0,0,r*.62,0,6.283);g.stroke();g.setLineDash([]);
+    const gr=g.createRadialGradient(-r*.15,-r*.2,4,0,0,r*.56);gr.addColorStop(0,'#fff7e6');gr.addColorStop(1,'#e8dcc0');g.fillStyle=gr;g.beginPath();g.arc(0,0,r*.55,0,6.283);g.fill();
+    g.strokeStyle='#b8902f';g.lineWidth=4;g.stroke();
+    g.fillStyle=v===1?'#6b5426':c;g.font=`700 ${v>=100?96:110}px LB`;g.textAlign='center';g.textBaseline='middle';g.fillText(v,0,14);
+    g.fillStyle='#9a7426';g.font='600 30px Cinzel';const s='CERCLE · 21';let tot=g.measureText(s).width+ (s.length-1)*3,a=-Math.PI/2-tot/(2*r*.42);
+    for(const ch of s){const cw=g.measureText(ch).width;g.save();g.rotate(a+cw/(2*r*.42)+Math.PI/2);g.fillText(ch,0,-r*.42);g.restore();a+=(cw+3)/(r*.42)}
+  }));return topT[v]}
+function chipSide(v){if(sideT[v])return sideT[v];const[c,ins]=DEN[v];
+  sideT[v]=tex(cv(1024,32,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h);g.fillStyle=ins;for(let k=0;k<6;k++){const x=(k/6+.5/6)*w;g.fillRect(x-w*.4/6.283/2*1.0-6,0,w*.4/6.283+12,h)}
+    g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,w,2);g.fillRect(0,h-2,w,2)}));return sideT[v]}
+const cg=new T.CylinderGeometry(CR,CR,CT,64,1);
+function chip(v,x,y,z,ry){const m=new T.Mesh(cg,[new T.MeshStandardMaterial({map:chipSide(v),roughness:.55}),new T.MeshStandardMaterial({map:chipTop(v),roughness:.45}),new T.MeshStandardMaterial({map:chipTop(v),roughness:.45})]);
+  m.position.set(x,y+CT/2,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;S.add(m);return m}
+function stack(v,n,x,z,lean=0){const vs=Array.isArray(v)?v:Array(n).fill(v);vs.forEach((vv,i)=>chip(vv,x+(rnd()-.5)*.14+lean*i*.04,i*CT,z+(rnd()-.5)*.14,rnd()*6.28))}
+/* ---- cartes ---- */
+const CWc=6.35,CHc=8.89,ldr=new T.TextureLoader();
+function card(k,x,z,rot,y=.02){const t=ldr.load(k+'.png');t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+  const m=new T.Mesh(new T.PlaneGeometry(CWc,CHc),new T.MeshStandardMaterial({map:t,alphaTest:.5,roughness:.5}));
+  m.rotation.set(-Math.PI/2,0,rot);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;S.add(m)}
+/* ---- dés : 1 opposé 6, 2 opposé 5, 3 opposé 4 ; 1-2-3 dans le sens antihoraire ---- */
+const DS=1.9,PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]};
+function die(top,x,z,ry){const g=new T.Group();
+  const b=new T.Mesh(new RoundedBoxGeometry(DS,DS,DS,5,.26),new T.MeshPhysicalMaterial({color:'#f3ecdc',roughness:.32,clearcoat:.7,clearcoatRoughness:.2}));b.castShadow=b.receiveShadow=true;g.add(b);
+  const pg=new T.CylinderGeometry(.18,.18,.03,24),pmat=new T.MeshStandardMaterial({color:'#141414',roughness:.45});
+  const faces=[[1,[1,0,0]],[6,[-1,0,0]],[2,[0,1,0]],[5,[0,-1,0]],[3,[0,0,1]],[4,[0,0,-1]]];
+  for(const[n,nrm]of faces){const N=new T.Vector3(...nrm),U=Math.abs(N.y)>.5?new T.Vector3(1,0,0):new T.Vector3(0,1,0),V=new T.Vector3().crossVectors(N,U);
+    for(const[a,c]of PIPS[n]){const p=new T.Mesh(pg,n===1?new T.MeshStandardMaterial({color:'#a3121f',roughness:.45}):pmat);
+      p.position.copy(N).multiplyScalar(DS/2-.008).addScaledVector(U,a*.5).addScaledVector(V,c*.5);p.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),N);g.add(p)}}
+  const up={1:[0,0,Math.PI/2],6:[0,0,-Math.PI/2],2:[0,0,0],5:[Math.PI,0,0],3:[-Math.PI/2,0,0],4:[Math.PI/2,0,0]}[top];
+  const inner=new T.Group();inner.add(g);g.rotation.set(...up);inner.rotation.y=ry;inner.position.set(x,DS/2,z);S.add(inner)}
+/* ---- rack du croupier ---- */
+const woodC=cv(1024,256,(g,w,h)=>{g.fillStyle='#2a140b';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){const y=rnd()*h;g.strokeStyle=`rgba(${rnd()<.5?'90,50,26':'12,5,2'},${.15+rnd()*.25})`;g.lineWidth=.5+rnd()*2;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x*.01+i)*3+(rnd()-.5)*2);g.stroke()}});
+const woodM=new T.MeshPhysicalMaterial({map:tex(woodC),roughness:.38,clearcoat:.6,clearcoatRoughness:.25});
+function rack(z0,z1,rows){const n=rows.length,sw=4.5,W2=n*sw+1.2,cz=(z0+z1)/2,D=z1-z0;
+  const base=new T.Mesh(new T.BoxGeometry(W2,.8,D+1.2),woodM);base.position.set(0,.4,cz);base.castShadow=base.receiveShadow=true;S.add(base);
+  for(let i=0;i<=n;i++){const d=new T.Mesh(new T.BoxGeometry(.5,2.6,D+1.2),woodM);d.position.set(-W2/2+.35+i*sw,1.3,cz);d.castShadow=d.receiveShadow=true;S.add(d)}
+  for(const zz of[z0-.4,z1+.4]){const e=new T.Mesh(new T.BoxGeometry(W2,2.0,.6),woodM);e.position.set(0,1,zz);e.castShadow=e.receiveShadow=true;S.add(e)}
+  rows.forEach((v,i)=>{const x=-W2/2+.6+sw/2+i*sw;let z=z0+.1;const cnt=rows.cnt||999;
+    while(z<z1-CT){const m=chip(v,0,0,0,0);m.rotation.set(Math.PI/2,rnd()*6.28,0);m.position.set(x+(rnd()-.5)*.05,CR+.75-.3,z+CT/2);z+=CT+.005}})}
+/* ---- composition (x: largeur, z: hauteur de l'image ; haut = z négatif) ---- */
+eval(await (await fetch('layout.js?'+Date.now())).text());
+/* ---- lumières ---- */
+const sp=new T.SpotLight('#ffe6c2',30000,0,.55,.9,2);sp.position.set(-55,95,-55);sp.target.position.set(0,0,-18);S.add(sp,sp.target);
+sp.castShadow=true;sp.shadow.mapSize.set(4096,4096);sp.shadow.bias=-.0006;sp.shadow.radius=10;sp.shadow.blurSamples=20;sp.shadow.camera.near=40;sp.shadow.camera.far=300;
+const sp2=new T.SpotLight('#ffdcb0',9000,0,.45,.95,2);sp2.position.set(18,110,75);sp2.target.position.set(0,0,24);S.add(sp2,sp2.target);
+sp2.castShadow=true;sp2.shadow.mapSize.set(2048,2048);sp2.shadow.bias=-.0006;sp2.shadow.radius=10;sp2.shadow.blurSamples=20;
+const fill=new T.DirectionalLight('#a890ff',.12);fill.position.set(40,80,60);S.add(fill);
+S.add(new T.HemisphereLight('#3a2550','#0a0410',.08));
+let n=0;const go=()=>{R.render(S,cam);if(++n<20)requestAnimationFrame(go);else window.DONE=true};go();
+</script></body></html>
