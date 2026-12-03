@@ -6,7 +6,7 @@
      changer le numéro ci-dessous les recharge tous.
    - Le pré-chargement contourne le cache HTTP de GitHub Pages (10 min), sinon une
      nouvelle version pouvait enregistrer d'anciens fichiers. */
-const CACHE = 'blackjack-v36';
+const CACHE = 'blackjack-v37';
 const FILES = [
   './', 'index.html', 'play.html', 'fond.jpg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',

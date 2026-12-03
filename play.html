@@ -194,7 +194,7 @@ let P=1,cache=new Map(),felt=null;
 let shoe=[],cutAt=0,needShuffle=false,discCount=0,cutFx=null,hudDirty=true,moving=true;
 let bank=1000,bet=0,lastBet=0,stats={p:0,w:0,l:0};
 try{const s=JSON.parse(localStorage.getItem('bj-state')||'null');if(s&&typeof s.bank==='number'){bank=s.bank;lastBet=+s.lastBet||0;stats=s.stats||stats}}catch(e){}
-const VERSION='0.9.2';let mp=null,others=[],lastWin=null;
+const VERSION='0.9.3';let mp=null,others=[],lastWin=null;
 const save=()=>{if(mp)return;try{localStorage.setItem('bj-state',JSON.stringify({bank,lastBet,stats}))}catch(e){}};
 let eu=false;try{eu=localStorage.getItem('bj-eu')==='1'}catch(e){}
 let state='home',dealer=[],hands=[],cur=0,ins=0,banner=null,sprites=[],busy=false,muted=false,pop=null,ptr=null;try{muted=localStorage.getItem('bj-mute')==='1'}catch(e){}
