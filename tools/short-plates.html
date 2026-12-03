@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:"Cinzel";font-weight:600;src:url(../fonts/cinzel-latin-600-normal.woff2)}
+@font-face{font-family:"Bodoni Moda";font-weight:600;font-style:italic;src:url(../fonts/bodoni-moda-latin-600-italic.woff2)}
+@font-face{font-family:"LB";font-weight:700;src:url(../fonts/libre-baskerville-latin-700-normal.woff2)}
+@font-face{font-family:"Inter";font-weight:600;src:url(../fonts/inter-latin-600-normal.woff2)}
+html,body{margin:0;background:transparent}
+.f{position:relative;width:1080px;height:1920px;overflow:hidden}
+.cap{position:absolute;left:48px;right:48px;top:36px;padding:26px 34px 30px;border-radius:40px;background:rgba(16,5,24,.9);border:3px solid rgba(233,196,110,.75);box-shadow:0 20px 50px rgba(0,0,0,.6);text-align:center}
+.cap b{display:block;font:700 64px/1.15 "LB",serif;color:#fff}
+.cap b em{font-style:normal;color:#f0cf7a}
+.cap span{display:block;margin-top:12px;font:600 38px/1.3 "Inter",sans-serif;color:#e9dcc4}
+.end{background:#12061a url(../fond.jpg) center top/cover}
+.end::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,6,26,.35),rgba(18,6,26,.82) 40%,rgba(18,6,26,.95))}
+.ec{position:absolute;left:0;right:0;top:640px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ttl{display:flex;align-items:center;gap:.3em;font:600 108px/1 "Cinzel",serif}
+.g{background:linear-gradient(100deg,#a8761f,#e9c46e 22%,#fff6d8 40%,#f0cf7a 55%,#b8862e 75%,#f3d98f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a1d05) drop-shadow(0 14px 24px rgba(0,0,0,.75))}
+.w{letter-spacing:.14em;margin-right:-.14em}
+.n{display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;border:3px solid #e9c46e;background:radial-gradient(circle at 38% 30%,#46195a,#10041a 70%);box-shadow:0 0 0 6px rgba(16,5,24,.6),0 0 0 9px rgba(233,196,110,.55),inset 0 0 0 7px rgba(16,5,24,.8),inset 0 0 0 9px rgba(233,196,110,.45)}
+.n span{font:italic 600 1.02em/1 "Bodoni Moda",serif}
+.sub{margin-top:34px;font:600 34px "Cinzel",serif;letter-spacing:.42em;margin-right:-.42em;color:#f3e3b8}
+.big{margin-top:110px;font:700 64px/1.25 "LB",serif;color:#fff;max-width:900px}
+.badges{margin-top:40px;font:600 40px "Inter",sans-serif;color:#f0cf7a}
+.link{margin-top:70px;padding:22px 44px;border-radius:999px;background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f);color:#2a1806;font:700 44px "LB",serif}
+</style></head><body>
+<div id="out"></div>
+<script>
+const L={fr:{p:[['Deux 8 contre un As…<br><em>Tu sépares ?</em>',''],['16, c\'est <em>le pire total</em>','du blackjack. Le coach dit : séparez.'],['Séparer = deux mains<br>qui partent de <em>8</em>','Elles perdent bien moins qu\'un seul 16.'],['Oui,<br><em>même contre un As.</em>','C\'est la stratégie de base.']],
+  e:['Apprends avec le coach','Gratuit · Sans pub · Sans argent réel','Lien sur la chaîne']},
+ en:{p:[['Two 8s against an Ace…<br><em>Do you split?</em>',''],['16 is <em>the worst total</em>','in blackjack. The coach says: split.'],['Split = two hands<br>starting from <em>8</em>','They lose far less than a single 16.'],['Yes,<br><em>even against an Ace.</em>','That\'s basic strategy.']],
+  e:['Learn with the coach','Free · No ads · No real money','Link on the channel']}};
+const q=new URLSearchParams(location.search),lg=q.get('l')||'fr',k=q.get('k')||'p0',T=L[lg];
+const o=document.getElementById('out');
+if(k==='end'){o.innerHTML=`<div class="f end"><div class="ec"><div class="ttl"><span class="w g">Cercle</span><span class="n"><span class="g">21</span></span></div><div class="sub">BLACKJACK ACADEMY</div><div class="big">${T.e[0]}</div><div class="badges">${T.e[1]}</div><div class="link">${T.e[2]}</div></div></div>`}
+else{const [a,b]=T.p[+k.slice(1)];o.innerHTML=`<div class="f"><div class="cap"><b>${a}</b>${b?`<span>${b}</span>`:''}</div></div>`}
+document.fonts.ready.then(()=>setTimeout(()=>window.R=1,300));
+</script></body></html>
