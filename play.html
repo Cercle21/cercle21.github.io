@@ -91,6 +91,7 @@ h3{margin:16px 0 6px;font:700 16px/1.2 "Libre Baskerville",Georgia,serif;color:v
 .seg>span{color:#9fb5a8;font-size:15px;margin-right:4px}
 .seg label{min-height:44px}
 .acadw{background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f)!important;color:#2a1806!important;border:0!important;font:700 15px "Libre Baskerville",Georgia,serif!important}
+.ver{margin:18px 0 4px;text-align:center;font:500 12px Inter,sans-serif;color:rgba(255,255,255,.55)}.ver b{color:#e3c27a;font-weight:600}
 .wide{display:block;width:100%;min-height:46px;margin-top:8px;border-radius:12px;border:1px solid #2c6b48;background:#123d28;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
 .wide:disabled{opacity:.4;cursor:default}
 #stats{margin:10px 0 0;color:#9fb5a8;font-size:14px}
@@ -133,6 +134,7 @@ details li{margin:3px 0}
     <button class="wide" id="tohome">Back to home</button>
     <button class="wide" id="reload">Reset balance to €1,000</button>
     <button class="wide acadw" id="shst">Share my stats</button>
+    <button class="wide" id="siteb">The Cercle 21 website</button>
     <p id="stats"></p>
     <h3>Gestures</h3>
     <ul class="gest">
@@ -163,6 +165,7 @@ details li{margin:3px 0}
         <li>Insurance is still offered against an Ace; it is settled when the dealer draws a second card.</li>
       </ul>
     </details>
+    <p class="ver">Cercle 21 – Blackjack Academy · version <b id="verv"></b></p>
   </div>
 </div>
 
@@ -191,7 +194,7 @@ let P=1,cache=new Map(),felt=null;
 let shoe=[],cutAt=0,needShuffle=false,discCount=0,cutFx=null,hudDirty=true,moving=true;
 let bank=1000,bet=0,lastBet=0,stats={p:0,w:0,l:0};
 try{const s=JSON.parse(localStorage.getItem('bj-state')||'null');if(s&&typeof s.bank==='number'){bank=s.bank;lastBet=+s.lastBet||0;stats=s.stats||stats}}catch(e){}
-let mp=null,others=[],lastWin=null;
+const VERSION='0.9.0';let mp=null,others=[],lastWin=null;
 const save=()=>{if(mp)return;try{localStorage.setItem('bj-state',JSON.stringify({bank,lastBet,stats}))}catch(e){}};
 let eu=false;try{eu=localStorage.getItem('bj-eu')==='1'}catch(e){}
 let state='home',dealer=[],hands=[],cur=0,ins=0,banner=null,sprites=[],busy=false,muted=false,pop=null,ptr=null;try{muted=localStorage.getItem('bj-mute')==='1'}catch(e){}
@@ -1529,6 +1532,7 @@ $('snd').checked=!muted;
 $('snd').addEventListener('change',()=>{muted=!$('snd').checked;try{localStorage.setItem('bj-mute',muted?'1':'')}catch(e){}});
 $('reload').onclick=()=>{if(state!=='bet'||busy)return;bank=1000;bet=0;save();say('Balance: €1,000');closeSheet()};
 let sharing=false;const doShare=async k=>{if(sharing)return;sharing=true;try{await shareCard(k)}catch(e){console.error(e)}sharing=false};
+$('verv').textContent=VERSION;$('siteb').onclick=()=>{location.href='index.html?site'};
 $('shr').onclick=e=>{e.stopPropagation();doShare('win')};$('shst').onclick=()=>{closeSheet();doShare('stats')};
 const fsLabel=()=>{$('fsb').textContent=fsEl()?'Exit full screen':'Full screen'};
 $('fsb').onclick=async()=>{try{if(fsEl())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFs()}catch(e){}setTimeout(fsLabel,300)};
