@@ -194,7 +194,7 @@ let P=1,cache=new Map(),felt=null;
 let shoe=[],cutAt=0,needShuffle=false,discCount=0,cutFx=null,hudDirty=true,moving=true;
 let bank=1000,bet=0,lastBet=0,stats={p:0,w:0,l:0};
 try{const s=JSON.parse(localStorage.getItem('bj-state')||'null');if(s&&typeof s.bank==='number'){bank=s.bank;lastBet=+s.lastBet||0;stats=s.stats||stats}}catch(e){}
-const VERSION='0.9.0';let mp=null,others=[],lastWin=null;
+const VERSION='0.9.1';let mp=null,others=[],lastWin=null;
 const save=()=>{if(mp)return;try{localStorage.setItem('bj-state',JSON.stringify({bank,lastBet,stats}))}catch(e){}};
 let eu=false;try{eu=localStorage.getItem('bj-eu')==='1'}catch(e){}
 let state='home',dealer=[],hands=[],cur=0,ins=0,banner=null,sprites=[],busy=false,muted=false,pop=null,ptr=null;try{muted=localStorage.getItem('bj-mute')==='1'}catch(e){}
@@ -1380,7 +1380,7 @@ function settle(note){
   }
   bank+=ret;const net=ret-staked;
   {const nb=hands.filter(h=>h.res==='bj').length;stats.bj=(stats.bj|0)+nb;stats.peak=Math.max(stats.peak|0,bank);stats.sk=net>0?(stats.sk|0)+1:net<0?0:(stats.sk|0);stats.best=Math.max(stats.best|0,stats.sk);
-   lastWin=window.__lw=nb||net>=100?{bj:nb>0,net,d,dbj,hands:hands.map(h=>h.cards.map(c=>c.r+c.s))}:null}
+   lastWin=window.__lw=net>=1000?{bj:nb>0,net,d,dbj,hands:hands.map(h=>h.cards.map(c=>c.r+c.s))}:null}
   banner={t:hands.some(h=>h.res==='bj')?'Blackjack! +'+fmt(net):net>0?'You win '+fmt(net):net<0?'You lose '+fmt(-net):'Push, bet returned',s:note||(dbj?'Dealer blackjack':d>21?'Dealer busts':null),c:net>0?'#ffe08a':'#fff',l:99};
   net>0?winSnd(hands.some(h=>h.res==='bj')):net<0?loseSnd():tone(660,.12,'sine',.05);
   if(net>0)setTimeout(()=>chipCascade(6+Math.min(8,hands.length*3)),430);
