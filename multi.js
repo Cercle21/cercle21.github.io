@@ -233,15 +233,16 @@ function initialState(eu) { return { v: 1, phase: 'lobby', round: 0, eu: !!eu, s
 let room = null; // { code, meta, players, S, eng, unsub:[] }
 const CODECH = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const inviteURL = code => location.origin + location.pathname + '?room=' + code + (/[?&]fakedb/.test(location.search) ? '&fakedb' : '');
-async function createRoom(name, eu) {
+async function createRoom(name, eu, pub) {
   let code; for (let k = 0; k < 8; k++) { code = Array.from({ length: 4 }, () => CODECH[rint(CODECH.length)]).join(''); if (!(await net.get(`rooms/${code}/meta`))) break; }
   const S = initialState(eu);
   { const a = []; for (let d = 0; d < DECKS; d++) for (const s of SUITS) for (const r of RANKS) a.push(r + s); for (let i = a.length - 1; i > 0; i--) { const j = rint(i + 1); [a[i], a[j]] = [a[j], a[i]]; } S.shoe = a.join(''); S.cutAt = Math.floor(a.length * (.22 + Math.random() * .06)); S.shoeId = 1; }
-  await net.set(`rooms/${code}/meta`, { host: net.uid, created: net.now(), v: 1 });
+  await net.set(`rooms/${code}/meta`, { host: net.uid, created: net.now(), v: 1, pub: pub ? true : null });
   await net.set(`rooms/${code}/state`, S);
   return joinRoom(code, name);
 }
 async function joinRoom(code, name) {
+  if (pubUnsub) { try { pubUnsub(); } catch (e) {} pubUnsub = null; }
   code = code.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   const meta = await net.get(`rooms/${code}/meta`); if (!meta) throw new Error('notfound');
   const st = await net.get(`rooms/${code}/state`); const nSeats = st && st.seats ? Object.keys(st.seats).length : 0;
@@ -260,8 +261,22 @@ async function joinRoom(code, name) {
   return room;
 }
 const isHost = () => room && room.meta && room.meta.host === net.uid;
+/* ---- public tables: the host keeps a small entry in pub/CODE up to date (heartbeat) ---- */
+const PUBTTL = 70000;
+function pubBeat() {
+  if (!room || !room.meta || !room.meta.pub || !isHost()) return;
+  const S = room.S || {}, seats = Object.values(S.seats || {}), hp = (S.seats || {})[net.uid];
+  const n = seats.length; room.pubN = n;
+  if (!room.pubDisc) { room.pubDisc = true; Promise.resolve(net.onDisc(`pub/${room.code}`, null)).catch(() => {}); }
+  Promise.resolve(net.set(`pub/${room.code}`, { eu: !!S.eu, n, h: String((hp && hp.name) || store.get('bj-mp-name', '') || 'Player').slice(0, 16), t: net.now() })).catch(() => {});
+}
+function pubHost() {
+  if (room && room.meta && room.meta.pub && isHost()) { if (!room.pubTimer) { room.pubTimer = setInterval(pubBeat, 20000); pubBeat(); } }
+  else if (room && room.pubTimer) { clearInterval(room.pubTimer); room.pubTimer = null; room.pubDisc = false; }
+}
 function hostCheck() {
   if (!room || !room.meta) return;
+  pubHost();
   if (isHost()) { if (!room.eng) { room.eng = Engine(room.code, () => room.players, isHost); if (room.S) room.eng.load(room.S); } room.eng.run(); return; }
   if (room.eng) { room.eng.stop(); room.eng = null; }
   const h = room.meta.host, hp = room.players[h], now = net.now();
@@ -278,12 +293,18 @@ function send(o) { if (!room) return; const n = Math.max(net.now(), room.lastSen
 function onState() {
   const S = room.S;
   if (room.eng && !room.eng.S) room.eng.load(S);
+  if (room.meta && room.meta.pub && isHost()) {
+    const n = Object.keys(S.seats || {}).length;
+    if (n !== room.pubN) pubBeat();
+    if (S.phase === 'lobby' && n && !room.autoStart) { room.autoStart = true; send({ a: 'start' }); }
+  }
   if (S.phase === 'lobby') { renderLobby(); return; }
   if (!room.entered) { room.entered = true; hideUI(); BJ.mpEnter({ uid: net.uid, code: room.code, now: () => net.now(), send, leave }); }
   BJ.mpSync(S);
 }
 async function leave() {
-  if (room) { try { await net.set(`rooms/${room.code}/players/${net.uid}/on`, false); } catch (e) {} if (room.eng) room.eng.stop(); room.unsub.forEach(f => { try { f && f(); } catch (e) {} }); }
+  if (room) { if (room.pubTimer) clearInterval(room.pubTimer); if (room.meta && room.meta.pub && isHost()) { try { await net.remove(`pub/${room.code}`); } catch (e) {} }
+    try { await net.set(`rooms/${room.code}/players/${net.uid}/on`, false); } catch (e) {} if (room.eng) room.eng.stop(); room.unsub.forEach(f => { try { f && f(); } catch (e) {} }); }
   room = null; location.replace(location.pathname + (/[?&]fakedb/.test(location.search) ? '?fakedb' : ''));
 }
 
@@ -314,9 +335,12 @@ const css = `
 .mpx .pl b{flex:1;color:#fff}.mpx .pl small{color:#e3c27a;font-weight:600}
 .mpx .err{color:#ffb4a8;font-weight:600;margin-top:8px;min-height:1.4em}
 .mpx .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mpx .sm{width:auto;min-height:40px;margin:0;padding:0 18px;flex:none}
+.mpx .pub b small{display:block;color:rgba(241,234,214,.7);font-weight:500}
+.mpx .empty{font-size:14px;color:rgba(241,234,214,.7);margin:12px 0 0}
 .mpx code{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px}
 `;
-let ui = null;
+let ui = null, pubUnsub = null, pubList = {}, pubTick = 0;
 function shell(title, back) {
   if (!ui) { const st = el('style'); st.textContent = css; document.head.appendChild(st); ui = el('div', 'mpx'); document.body.appendChild(ui); }
   ui.style.display = 'flex';
@@ -337,8 +361,9 @@ async function open() {
   const name0 = store.get('bj-mp-name', '');
   B.innerHTML = `<p>Play at the same table as your friends: one dealer, up to 5 players, each with their own hand.</p>
    <div class="card"><label for="nm">Your name</label><input id="nm" maxlength="16" autocomplete="nickname" placeholder="e.g. Sébastien" value="${esc(name0)}"></div>
+   <div class="card"><h2>Public tables</h2><p>Sit down with blackjack players from anywhere. Public tables start on their own and you can join between two hands.</p><button class="btn" id="qp">Quick play</button><div id="publ"></div></div>
    <div class="card"><h2>Join a table</h2><label for="cd">Table code</label><input id="cd" class="code" maxlength="4" placeholder="ABCD" value="${esc(code0)}" autocapitalize="characters"><button class="btn" id="jn">Join the table</button></div>
-   <div class="card"><h2>Create a table</h2><p>You will be the host: share the code or the WhatsApp link.</p><div class="seg"><button data-e="0" class="${BJ.eu ? '' : 'on'}">American</button><button data-e="1" class="${BJ.eu ? 'on' : ''}">European</button></div><button class="btn ${code0 ? 'ghost' : ''}" id="cr">Create a table</button></div>
+   <div class="card"><h2>Private table</h2><p>Only friends with the code or the link can join. You will be the host: share the code or the WhatsApp link.</p><div class="seg"><button data-e="0" class="${BJ.eu ? '' : 'on'}">American</button><button data-e="1" class="${BJ.eu ? 'on' : ''}">European</button></div><button class="btn ${code0 ? 'ghost' : ''}" id="cr">Create a table</button></div>
    <div class="err" id="err"></div>`;
   let eu = BJ.eu;
   B.querySelectorAll('.seg button').forEach(b => b.onclick = () => { eu = b.dataset.e === '1'; B.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); });
@@ -346,6 +371,20 @@ async function open() {
   const busy = on => B.querySelectorAll('.btn').forEach(b => b.disabled = on);
   $('#jn', B).onclick = async () => { const n = nm(); if (!n) return; const c = $('#cd', B).value.trim().toUpperCase(); if (c.length !== 4) { $('#err', B).textContent = 'The code has 4 letters.'; return; }
     busy(true); try { await joinRoom(c, n); } catch (e) { busy(false); $('#err', B).textContent = e.message === 'notfound' ? 'No table with this code.' : e.message === 'full' ? 'This table is full (5 players).' : 'Connection problem — try again.'; } };
+  const drawPub = () => {
+    const L = $('#publ', B); if (!L || !document.body.contains(L)) return;
+    const now = net.now(), list = Object.entries(pubList || {}).filter(([c, v]) => v && v.t > now - PUBTTL && (v.n | 0) < 5 && (v.n | 0) > 0).sort((a, b) => (b[1].n | 0) - (a[1].n | 0)).slice(0, 8);
+    L.innerHTML = list.length ? list.map(([c, v]) => `<div class="pl pub"><i></i><b>${esc(c)} · ${v.eu ? 'European' : 'American'}<small>${v.n | 0}/5 player${(v.n | 0) > 1 ? 's' : ''} · host ${esc(v.h || '')}</small></b><button class="btn ghost sm" data-c="${esc(c)}">Join</button></div>`).join('')
+      : '<p class="empty">No public table is open right now. Quick play opens one, and other players can sit down with you.</p>';
+    L.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { const n = nm(); if (!n) return; busy(true); try { await joinRoom(b.dataset.c, n); } catch (e) { busy(false); $('#err', B).textContent = e.message === 'full' ? 'This table just filled up. Try another one.' : e.message === 'notfound' ? 'This table has just closed.' : 'Connection problem — try again.'; } });
+  };
+  if (pubUnsub) { try { pubUnsub(); } catch (e) {} }
+  pubUnsub = net.on('pub', v => { pubList = v || {}; drawPub(); });
+  clearInterval(pubTick); pubTick = setInterval(() => { if (!document.body.contains(B)) { clearInterval(pubTick); return; } drawPub(); }, 10000);
+  $('#qp', B).onclick = async () => { const n = nm(); if (!n) return; busy(true);
+    const now = net.now(), list = Object.entries(pubList || {}).filter(([c, v]) => v && v.t > now - PUBTTL && (v.n | 0) < 5 && (v.n | 0) > 0).sort((a, b) => (b[1].n | 0) - (a[1].n | 0));
+    for (const [c] of list) { try { await joinRoom(c, n); return; } catch (e) {} }
+    try { await createRoom(n, BJ.eu, true); } catch (e) { busy(false); $('#err', B).textContent = 'Connection problem — try again.'; } };
   $('#cr', B).onclick = async () => { const n = nm(); if (!n) return; busy(true); try { await createRoom(n, eu); } catch (e) { busy(false); $('#err', B).textContent = 'Connection problem — try again.'; } };
   if (code0 && name0) $('#jn', B).focus(); else if (!name0) $('#nm', B).focus();
 }
