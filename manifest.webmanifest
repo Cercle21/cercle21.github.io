@@ -4,7 +4,7 @@
   "description": "A 3D blackjack table to play with friends and learn to play like a pro.",
   "lang": "en",
   "id": "./",
-  "start_url": "./",
+  "start_url": "play.html",
   "scope": "./",
   "display": "fullscreen",
   "display_override": [
@@ -36,6 +36,36 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "img/shot-home.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Cercle 21 home screen"
+    },
+    {
+      "src": "img/shot-coach.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Live coach at the table"
+    },
+    {
+      "src": "img/shot-academy.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "The Blackjack Academy"
+    },
+    {
+      "src": "img/shot-multi.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Shared table with friends"
     }
   ]
 }

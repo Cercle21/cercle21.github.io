@@ -6,7 +6,9 @@ Table de blackjack rétro, en plein écran et jouable aux gestes, installable co
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Le jeu complet (cartes, jetons, sons, règles) |
+| `index.html` | La vitrine (présentation, installation, partage) — redirige l'appli installée et les liens d'invitation vers le jeu |
+| `play.html` | Le jeu complet (cartes, jetons, sons, règles) |
+| `img/` | Captures d'écran (vitrine + manifest) et image de partage `og.jpg` |
 | `fond.jpg` | Fond de la page d'accueil |
 | `manifest.webmanifest` | Nom, icônes, plein écran, orientation portrait |
 | `sw.js` | Service worker : met tout en cache pour jouer hors ligne |
@@ -37,12 +39,12 @@ Sur Android, ouvre cette adresse dans Chrome puis menu **⋮ → Installer l'app
 
 ## Mettre à jour le jeu
 
-Remplace `index.html`, puis change le nom du cache dans `sw.js` (`blackjack-v1` → `blackjack-v2`)
+Remplace `play.html` (ou `index.html` pour la vitrine), puis change le nom du cache dans `sw.js` (`blackjack-v1` → `blackjack-v2`)
 pour que les appareils déjà installés récupèrent la nouvelle version.
 
 ## Blackjack Academy
 
-`academy.js` (chargé à la demande depuis l'écran titre) contient le cours complet (18 leçons), les tableaux de stratégie, les exercices (stratégie, comptage, true count, index) et le mode coach. Le moteur de stratégie `bsMove` est dans `index.html` et sert à la fois au conseil, au coach, aux tableaux et aux exercices.
+`academy.js` (chargé à la demande depuis l'écran titre) contient le cours complet (18 leçons), les tableaux de stratégie, les exercices (stratégie, comptage, true count, index) et le mode coach. Le moteur de stratégie `bsMove` est dans `play.html` et sert à la fois au conseil, au coach, aux tableaux et aux exercices.
 
 ## Multijoueur (table partagée)
 
