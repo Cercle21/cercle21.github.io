@@ -74,6 +74,9 @@ body.athome #gl{display:none}
 .mb{position:fixed;top:8px;left:8px;width:42px;height:42px;border-radius:12px;border:1px solid rgba(227,194,122,.55);background:rgba(4,24,13,.55);color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
 .mb svg,.x svg{width:22px;height:22px}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+.shr{position:fixed;right:max(12px,env(safe-area-inset-right));top:46%;z-index:4;display:flex;align-items:center;gap:7px;padding:10px 15px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f);color:#2a1806;font:700 15px Inter,sans-serif;box-shadow:0 3px 0 #6d4a14,0 10px 22px rgba(0,0,0,.5);cursor:pointer;animation:shrIn .45s cubic-bezier(.2,1.6,.4,1)}
+.shr[hidden]{display:none}.shr svg{width:18px;height:18px}
+@keyframes shrIn{from{transform:scale(.4);opacity:0}}
 .sheet{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
 .panel{width:min(100%,520px);max-height:86vh;max-height:86dvh;overflow:auto;background:#0d2a1a;border:1px solid rgba(227,194,122,.4);border-bottom:0;border-radius:20px 20px 0 0;padding:14px 18px 26px}
@@ -114,6 +117,7 @@ details li{margin:3px 0}
   </div>
 </div>
 <button class="mb" id="menu" aria-label="Menu and options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button class="shr" id="shr" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Share</span></button>
 <div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-label="Options">
     <div class="ph"><h2>Options</h2><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -128,6 +132,7 @@ details li{margin:3px 0}
     <button class="wide" id="fsb">Full screen</button>
     <button class="wide" id="tohome">Back to home</button>
     <button class="wide" id="reload">Reset balance to €1,000</button>
+    <button class="wide acadw" id="shst">Share my stats</button>
     <p id="stats"></p>
     <h3>Gestures</h3>
     <ul class="gest">
@@ -186,7 +191,7 @@ let P=1,cache=new Map(),felt=null;
 let shoe=[],cutAt=0,needShuffle=false,discCount=0,cutFx=null,hudDirty=true,moving=true;
 let bank=1000,bet=0,lastBet=0,stats={p:0,w:0,l:0};
 try{const s=JSON.parse(localStorage.getItem('bj-state')||'null');if(s&&typeof s.bank==='number'){bank=s.bank;lastBet=+s.lastBet||0;stats=s.stats||stats}}catch(e){}
-let mp=null,others=[];
+let mp=null,others=[],lastWin=null;
 const save=()=>{if(mp)return;try{localStorage.setItem('bj-state',JSON.stringify({bank,lastBet,stats}))}catch(e){}};
 let eu=false;try{eu=localStorage.getItem('bj-eu')==='1'}catch(e){}
 let state='home',dealer=[],hands=[],cur=0,ins=0,banner=null,sprites=[],busy=false,muted=false,pop=null,ptr=null;try{muted=localStorage.getItem('bj-mute')==='1'}catch(e){}
@@ -1300,6 +1305,67 @@ async function dealerPlay(){
   if(!dbj&&hands.some(h=>h.res!=='bust'&&h.res!=='sur'&&!isBJ(h)))while(hv(dealer).t<17){await deal(dealer);await wait(260)}
   await wait(300);settle(note);
 }
+/* ---- image de résultat à partager ---- */
+const hiImg=(k,sc)=>{const o=P;P=sc;try{return k==='back'?back():face(k.slice(0,-1),k.slice(-1))}finally{P=o}};
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function goldFill(g,x0,y0,x1,y1){const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#fff2c8');gr.addColorStop(.3,'#e9c46e');gr.addColorStop(.62,'#b8862e');gr.addColorStop(1,'#f3d98f');return gr}
+function spaced(g,t,x,y,sp){try{g.letterSpacing=sp+'px'}catch(e){}g.fillText(t,x+sp/2,y);try{g.letterSpacing='0px'}catch(e){}}
+async function shareCard(kind,demo){
+  const lastWin=demo||window.__lw||null,fr=FRL(),Wd=1080,Hd=1350,c=document.createElement('canvas');c.width=Wd;c.height=Hd;const g=c.getContext('2d');
+  try{await Promise.all([document.fonts.load('600 60px Cinzel'),document.fonts.load('italic 600 60px "Bodoni Moda"'),document.fonts.load('700 40px "Libre Baskerville"'),document.fonts.load('600 30px Inter')])}catch(e){}
+  g.fillStyle='#12061a';g.fillRect(0,0,Wd,Hd);
+  const bg=await loadImg('fond.jpg');if(bg)g.drawImage(bg,0,-40,Wd,bg.height*Wd/bg.width);
+  let gr=g.createLinearGradient(0,0,0,Hd);gr.addColorStop(0,'rgba(18,6,26,.45)');gr.addColorStop(.3,'rgba(18,6,26,.8)');gr.addColorStop(1,'rgba(14,4,20,.98)');g.fillStyle=gr;g.fillRect(0,0,Wd,Hd);
+  g.textAlign='center';g.textBaseline='alphabetic';
+  /* logo : CERCLE + médaillon 21 */
+  g.font='600 64px Cinzel';try{g.letterSpacing='10px'}catch(e){}const tw=g.measureText('CERCLE').width;try{g.letterSpacing='0px'}catch(e){}
+  const R=50,tot=tw+24+2*R,lx=Wd/2-tot/2,ly=150;
+  g.save();g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=18;g.shadowOffsetY=6;g.fillStyle=goldFill(g,lx,ly-60,lx+tw,ly);g.textAlign='left';spaced(g,'CERCLE',lx,ly,10);g.restore();
+  const mx=lx+tw+24+R,my=ly-23;g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=16;g.beginPath();g.arc(mx,my,R,0,7);g.fillStyle=goldFill(g,mx-R,my-R,mx+R,my+R);g.fill();g.restore();
+  g.beginPath();g.arc(mx,my,R-3,0,7);gr=g.createRadialGradient(mx-15,my-18,4,mx,my,R);gr.addColorStop(0,'#4f1f63');gr.addColorStop(1,'#12041c');g.fillStyle=gr;g.fill();
+  g.beginPath();g.arc(mx,my,R-8,0,7);g.strokeStyle='rgba(233,196,110,.55)';g.lineWidth=1.5;g.stroke();
+  g.font='italic 600 58px "Bodoni Moda"';g.fillStyle=goldFill(g,mx,my-30,mx,my+20);g.fillText('21',mx-2,my+20);
+  g.font='600 22px Cinzel';g.fillStyle='#f3e3b8';spaced(g,'BLACKJACK ACADEMY',Wd/2,ly+56,9);
+  /* titre */
+  const st=stats,wr=st.w+st.l?Math.round(100*st.w/(st.w+st.l)):0;let y=300;
+  if(kind==='win'&&lastWin){const L=lastWin;
+    g.save();g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=24;g.font='600 '+(L.bj?104:92)+'px Cinzel';g.fillStyle=goldFill(g,0,y,0,y+100);
+    g.fillText(L.bj?'BLACKJACK !':(fr?'GAGNÉ !':'I WON!'),Wd/2,y+92);g.restore();
+    g.font='700 54px "Libre Baskerville"';g.fillStyle='#fff';g.fillText('+'+fmt(L.net),Wd/2,y+168);
+    /* cartes */
+    const hs=L.hands.slice(0,2),cw=hs.length>1?184:232,ch=cw*CH/CW,cy=y+215+(hs.length>1?30:0);
+    hs.forEach((cs,hi)=>{const n=cs.length,cx0=hs.length>1?Wd/2+(hi-.5)*480:Wd/2,step=Math.min(hs.length>1?78:120,(hs.length>1?190:300)/Math.max(1,n-1));
+      cs.forEach((k,i)=>{const a=(i-(n-1)/2)*.1,x=cx0+(i-(n-1)/2)*step;g.save();g.translate(x,cy+ch/2+Math.abs(i-(n-1)/2)*10);g.rotate(a);
+        g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=26;g.shadowOffsetY=12;g.drawImage(hiImg(k,4),-cw/2,-ch/2,cw,ch);g.restore()})});
+    g.font='italic 400 30px "Libre Baskerville"';g.fillStyle='#d9cbe6';
+    g.fillText(L.dbj?(fr?'Le croupier avait aussi blackjack':'Dealer had blackjack too'):L.d>21?(fr?'Le croupier a sauté':'The dealer busted'):(fr?'Contre '+L.d+' pour le croupier':'Against the dealer’s '+L.d),Wd/2,cy+ch+80);
+    y=cy+ch+130;
+  }else{
+    g.save();g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=24;g.font='600 84px Cinzel';g.fillStyle=goldFill(g,0,y,0,y+90);g.fillText(fr?'MA TABLE':'MY TABLE',Wd/2,y+84);g.restore();
+    g.font='700 112px "Libre Baskerville"';g.fillStyle='#fff';g.fillText(fmt(bank+bet),Wd/2,y+250);
+    g.font='600 26px Inter';g.fillStyle='#b7a9c4';spaced(g,fr?'SOLDE':'BALANCE',Wd/2,y+300,6);
+    if(st.peak>bank+bet){g.font='italic 400 30px "Libre Baskerville"';g.fillStyle='#d9cbe6';g.fillText((fr?'Record : ':'Best: ')+fmt(st.peak),Wd/2,y+352)}
+    y+=500;
+  }
+  /* statistiques */
+  const items=[[st.p,fr?'mains jouées':'hands played'],[wr+' %',fr?'gagnées':'won'],[st.bj|0,'blackjacks'],[st.best|0,fr?'meilleure série':'best streak']];
+  if(coachOk+coachMiss)items.splice(3,1,[Math.round(100*coachOk/(coachOk+coachMiss))+' %',fr?'coups justes':'right moves']);
+  const bw=220,bx0=Wd/2-bw*items.length/2;
+  g.strokeStyle='rgba(233,196,110,.35)';g.lineWidth=1.5;g.beginPath();g.moveTo(120,y);g.lineTo(Wd-120,y);g.stroke();
+  items.forEach(([v,l],i)=>{const x=bx0+bw*(i+.5);g.font='700 46px "Libre Baskerville"';g.fillStyle='#f3e3b8';g.fillText(String(v),x,y+78);g.font='600 21px Inter';g.fillStyle='#b7a9c4';g.fillText(l.toUpperCase(),x,y+114)});
+  g.beginPath();g.moveTo(120,y+150);g.lineTo(Wd-120,y+150);g.stroke();
+  /* pied */
+  g.font='600 26px Inter';g.fillStyle='#e9c46e';g.fillText(fr?'◆ Gratuit   ◆ Sans pub   ◆ Sans argent réel':'◆ Free   ◆ No ads   ◆ No real money',Wd/2,Hd-120);
+  g.font='400 24px Inter';g.fillStyle='#b7a9c4';g.fillText(location.host+location.pathname.replace(/play\.html$/,''),Wd/2,Hd-72);
+  const url=location.origin+location.pathname.replace(/play\.html$/,'');
+  const txt=kind==='win'&&lastWin?(lastWin.bj?(fr?'Blackjack ! ':'Blackjack! '):(fr?'Je viens de gagner ':'I just won '))+'+'+fmt(lastWin.net)+(fr?' au Cercle 21. Viens jouer avec moi (gratuit, sans pub) : ':' at Cercle 21. Come play with me (free, no ads): ')+url
+    :(fr?'Ma table au Cercle 21 : ':'My table at Cercle 21: ')+fmt(bank+bet)+(fr?'. Viens jouer (gratuit, sans pub) : ':'. Come play (free, no ads): ')+url;
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'cercle21.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cercle21.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  try{await navigator.clipboard.writeText(txt)}catch(e){}say(fr?'Image enregistrée':'Image saved')
+}
+window.__shareCard=shareCard;
 function settle(note){
   const d=hv(dealer).t,dbj=dealer.length===2&&d===21;let ret=0,staked=0;
   for(const h of hands){
@@ -1310,12 +1376,15 @@ function settle(note){
     ret+=h.back;staked+=h.bet;if(h.back>h.bet)stats.w++;else if(h.back<h.bet)stats.l++;
   }
   bank+=ret;const net=ret-staked;
+  {const nb=hands.filter(h=>h.res==='bj').length;stats.bj=(stats.bj|0)+nb;stats.peak=Math.max(stats.peak|0,bank);stats.sk=net>0?(stats.sk|0)+1:net<0?0:(stats.sk|0);stats.best=Math.max(stats.best|0,stats.sk);
+   lastWin=window.__lw=nb||net>=100?{bj:nb>0,net,d,dbj,hands:hands.map(h=>h.cards.map(c=>c.r+c.s))}:null}
   banner={t:hands.some(h=>h.res==='bj')?'Blackjack! +'+fmt(net):net>0?'You win '+fmt(net):net<0?'You lose '+fmt(-net):'Push, bet returned',s:note||(dbj?'Dealer blackjack':d>21?'Dealer busts':null),c:net>0?'#ffe08a':'#fff',l:99};
   net>0?winSnd(hands.some(h=>h.res==='bj')):net<0?loseSnd():tone(660,.12,'sine',.05);
   if(net>0)setTimeout(()=>chipCascade(6+Math.min(8,hands.length*3)),430);
   state='done';busy=false;save();ui();
 }
 function ui(){hudDirty=true;
+  $('shr').hidden=!(lastWin&&state==='done'&&!mp);$('shr').lastChild.textContent=FRL()?'Partager':'Share';$('shst').hidden=!!mp;
   $('hbank').textContent=fmt(bank+bet);$('tohome').disabled=mp?false:state!=='bet'||busy;$('tohome').textContent=mp?'Leave the table':'Back to home';$('reload').hidden=!!mp;$('eu').disabled=!!mp;
   for(const b of document.querySelectorAll('.rules button'))b.setAttribute('aria-checked',String((b.dataset.r==='eu')===eu));
   if(!mp){$('eu').disabled=state!=='bet'||busy;$('reload').disabled=state!=='bet'||busy}
@@ -1459,6 +1528,8 @@ for(const r of document.querySelectorAll('input[name=bk]')){r.checked=r.value===
 $('snd').checked=!muted;
 $('snd').addEventListener('change',()=>{muted=!$('snd').checked;try{localStorage.setItem('bj-mute',muted?'1':'')}catch(e){}});
 $('reload').onclick=()=>{if(state!=='bet'||busy)return;bank=1000;bet=0;save();say('Balance: €1,000');closeSheet()};
+let sharing=false;const doShare=async k=>{if(sharing)return;sharing=true;try{await shareCard(k)}catch(e){console.error(e)}sharing=false};
+$('shr').onclick=e=>{e.stopPropagation();doShare('win')};$('shst').onclick=()=>{closeSheet();doShare('stats')};
 const fsLabel=()=>{$('fsb').textContent=fsEl()?'Exit full screen':'Full screen'};
 $('fsb').onclick=async()=>{try{if(fsEl())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFs()}catch(e){}setTimeout(fsLabel,300)};
 document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
