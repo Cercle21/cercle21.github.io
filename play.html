@@ -149,6 +149,7 @@ details li{margin:3px 0}
     <label><input type="checkbox" id="countc"> <span>Hi-Lo count <small>· for counting practice</small></span></label>
     <label><input type="checkbox" id="eu"> <span>European rules <small>· between hands</small></span></label>
     <label><input type="checkbox" id="snd" checked> Sound</label>
+    <label id="vibl"><input type="checkbox" id="vibc" checked> <span>Vibrations <small id="vibs">· Android only</small></span></label>
     <div class="seg" role="radiogroup" aria-label="Card backs"><span>Card backs</span>
       <label><input type="radio" name="bk" value="red"> Red</label><label><input type="radio" name="bk" value="blue"> Blue</label></div>
     <button class="wide acadw" id="acadb">Blackjack Academy</button>
@@ -220,13 +221,13 @@ let P=1,cache=new Map(),felt=null;
 let shoe=[],cutAt=0,needShuffle=false,discCount=0,cutFx=null,hudDirty=true,moving=true;
 let bank=1000,bet=0,lastBet=0,stats={p:0,w:0,l:0};
 try{const s=JSON.parse(localStorage.getItem('bj-state')||'null');if(s&&typeof s.bank==='number'){bank=s.bank;lastBet=+s.lastBet||0;stats=s.stats||stats}}catch(e){}
-const VERSION='1.1.0';let mp=null,others=[],lastWin=null;
+const VERSION='1.1.1';let mp=null,others=[],lastWin=null;
 const save=()=>{if(mp||chal)return;try{localStorage.setItem('bj-state',JSON.stringify({bank,lastBet,stats}))}catch(e){}};
 let eu=false;try{eu=localStorage.getItem('bj-eu')==='1'}catch(e){}
 let state='home',dealer=[],hands=[],cur=0,ins=0,banner=null,sprites=[],busy=false,muted=false,pop=null,ptr=null;try{muted=localStorage.getItem('bj-mute')==='1'}catch(e){}
 
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),cw=r.width||1,ch=r.height||1;cv.width=Math.max(1,Math.round(cw*d));cv.height=Math.max(1,Math.round(ch*d));
-  H=Math.max(560,Math.min(900,W*ch/cw));P=Math.min(cw/W,ch/H)*d;OX=(cv.width-W*P)/2;OY=(cv.height-H*P)/2;geom();cache.clear();felt=null;hudDirty=true;if(typeof GL!=='undefined'&&GL)GL.resize()}
+  H=Math.max(560,Math.min(900,W*ch/cw));P=Math.min(cw/W,ch/H)*d;OX=(cv.width-W*P)/2;OY=(cv.height-H*P)/2;geom();cache.clear();felt=null;hudDirty=true;homeG=null;if(typeof GL!=='undefined'&&GL)GL.resize()}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 document.fonts&&document.fonts.ready.then(()=>{cache.clear();felt=null});
 
@@ -450,7 +451,7 @@ function newShoe(){shoe=[];for(let d=0;d<DECKS;d++)for(const s of SUITS)for(cons
   cutAt=Math.floor(shoe.length*(.22+Math.random()*.06));needShuffle=false;discCount=0;cutFx=null;rc=0}
 function take(){if(!shoe.length)newShoe();return shoe.pop()}
 /* la carte de coupe jaune arrive en tête du sabot : le croupier la sort, on finit la donne, puis on mélange */
-async function cutOut(){cutFx={t0:performance.now()/1000,back:0};banner={t:'Cut card!',s:'Last hand before the shuffle',l:2.4,c:'#ffd84a'};cutSnd();buzz([25,60,25,60,40]);hudDirty=true;await wait(GL&&!RMo?2050:900)}
+async function cutOut(){cutFx={t0:performance.now()/1000,back:0};banner={t:'Cut card!',s:'Last hand before the shuffle',l:2.4,c:'#ffd84a'};cutSnd();buzz('cut');hudDirty=true;await wait(GL&&!RMo?2050:900)}
 function hv(cs){let t=0,a=0;for(const c of cs){t+=v(c);if(c.r==='A')a++}while(t>21&&a){t-=10;a--}return{t,soft:a>0}}
 const isBJ=h=>!h.split&&h.cards.length===2&&hv(h.cards).t===21;
 
@@ -464,7 +465,8 @@ function initAudio(ctx){
   const len=Math.floor(sr*.9),ir=ac.createBuffer(2,len,sr);for(let c=0;c<2;c++){const a=ir.getChannelData(c);for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)*.6}
   verb=ac.createConvolver();verb.buffer=ir;const wet=ac.createGain();wet.gain.value=.16;verb.connect(wet).connect(comp);
 }
-function au(){try{if(!ac)initAudio(new (window.AudioContext||window.webkitAudioContext)());if(ac.state==='suspended'&&ac.resume){const p=ac.resume();p&&p.catch&&p.catch(()=>{})}}catch(e){}return ac}
+let acIdle=0;function acNap(){clearTimeout(acIdle);acIdle=setTimeout(()=>{try{ac&&ac.state==='running'&&ac.suspend()}catch(e){}},30000)}
+function au(){acNap();try{if(!ac)initAudio(new (window.AudioContext||window.webkitAudioContext)());if(ac.state==='suspended'&&ac.resume){const p=ac.resume();p&&p.catch&&p.catch(()=>{})}}catch(e){}return ac}
 function out(n,wet=.4){n.connect(master);if(wet&&verb){const g=ac.createGain();g.gain.value=wet;n.connect(g).connect(verb)}}
 const now0=()=>ac.currentTime+.005,ok=()=>!muted&&au();
 function nz(t,d,o={}){
@@ -670,9 +672,9 @@ function txt(t,x,y,font,col,align='center'){cx.font=font;cx.fillStyle=col;cx.tex
 /* ---------- accueil : éventail de cartes animées en 3D ---------- */
 const HOMEC=[['A','S'],['K','H'],['Q','D'],['J','C'],['10','S']];
 const HCHIPS=[];
-function drawHome(){
+let homeG=null;function drawHome(){
   /* l'éventail se cale entre le titre et les boutons, et rétrécit (ou disparaît) sur les petits écrans */
-  let cyp=H*.55,sc=1.22;try{const r=cv.getBoundingClientRect(),d=cv.width/r.width,b1=document.querySelector('#home .brand').getBoundingClientRect().bottom,b2=document.querySelector('#home .hbot').getBoundingClientRect().top,g=((b2-b1)*d)/P;cyp=((((b1+b2)/2)-r.top)*d-OY)/P+CH*.2;sc=Math.min(1.22,g/(CH*1.5));if(sc<.62)sc=0}catch(e){}
+  if(!homeG||performance.now()-homeG.t>1000){homeG={t:performance.now(),cyp:H*.55,sc:1.22};try{const r=cv.getBoundingClientRect(),d=cv.width/r.width,b1=document.querySelector('#home .brand').getBoundingClientRect().bottom,b2=document.querySelector('#home .hbot').getBoundingClientRect().top,g=((b2-b1)*d)/P;homeG.cyp=((((b1+b2)/2)-r.top)*d-OY)/P+CH*.2;homeG.sc=Math.min(1.22,g/(CH*1.5));if(homeG.sc<.62)homeG.sc=0}catch(e){}}const cyp=homeG.cyp,sc=homeG.sc;
   const t=performance.now()/1000,cxp=W/2,w=CW*sc,h=CH*sc,spread=RMo?1:1+.07*Math.sin(t*1.1);
   for(const[fx,fy,v,s]of HCHIPS){const x=W*fx,y=H*fy+(RMo?0:Math.sin(t*1.3+fx*9)*6);
     cx.save();cx.globalAlpha=.35;cx.fillStyle='#000';cx.beginPath();cx.ellipse(x+3,y+5*s+3,16*s,8*s,0,0,6.283);cx.fill();cx.restore();
@@ -1182,13 +1184,13 @@ function initGL(T){try{
 }catch(e){console.error(e);GL=null;const c=document.getElementById('gl');if(c)c.style.display='none'}}
 import('./vendor/three-bj.min.js').then(initGL).catch(()=>{});
 /* le HUD n'est redessiné que s'il change : au repos, plus aucun travail graphique (batterie, chaleur, fluidité) */
-let lastHud='',lastHudT=0,emaDt=1/60,nAct=0,prevR=false;const hintEl=$('hint');
+let lastHud='',lastHudT=0,lastHomeT=0,emaDt=1/60,nAct=0,prevR=false;const hintEl=$('hint');
 const hudSig=()=>state+'|'+bank+'|'+bet+'|'+ins+'|'+lastBet+'|'+busy+'|'+cur+'|'+eu+'|'+pendingBet+'|'+(hintEl&&hintEl.checked)+'|'+hands.map(h=>h.bet+','+h.res+','+h.cards.length+','+h.cards.filter(seen).length+','+(h.sa?1:0)+','+(h.back||0)).join(';')
-  +'|'+dealer.length+','+dealer.filter(seen).length+'|'+(banner?banner.t+(banner.s||'')+(banner.l<90?banner.l:''):'')+'|'+cv.width+'x'+cv.height+'|'+coach+showCount+rc+lang+(mp?'|'+mp.sig+'|'+Math.floor(mp.now()/1000):'');
+  +'|'+dealer.length+','+dealer.filter(seen).length+'|'+(banner?banner.t+(banner.s||'')+(banner.l<.45?banner.l:''):'')+'|'+cv.width+'x'+cv.height+'|'+coach+showCount+rc+lang+(mp?'|'+mp.sig+'|'+Math.floor(mp.now()/1000):'');
 function hudAnim(n){if(flying.length||ptr||pop||moving||(GL&&GL.introOn()))return true;if(cutFx&&(n-cutFx.t0<2.5||(cutFx.back&&n-cutFx.back<.8)))return true;
   for(const h of hands)if((h.payT&&n-h.payT<1.8)||(h.lostT&&n-h.lostT<.9))return true;return!!(dealer.bustT&&n-dealer.bustT<.8)}
 function loop(t){const dt=Math.min((t-last)/1000,.05);last=t;update(dt);if(pop){pop.l-=dt;if(pop.l<=0)pop=null}
-  const sg=hudSig();if(state==='home'||hudDirty||sg!==lastHud||hudAnim(t/1000)||t-lastHudT>1500){draw();lastHud=sg;hudDirty=false;lastHudT=t}
+  const sg=hudSig();if((state==='home'&&!RMo&&t-lastHomeT>=31&&(lastHomeT=t))||hudDirty||sg!==lastHud||hudAnim(t/1000)||t-lastHudT>1500){draw();lastHud=sg;hudDirty=false;lastHudT=t}
   if(GL){const r=GL.render();
     /* résolution adaptative : si l'animation rame, on allège un peu le rendu 3D */
     if(r&&prevR&&dt<.05){emaDt=emaDt*.94+dt*.06;if(++nAct>50&&emaDt>1/40&&GL.q>.66){GL.setQ(Math.round((GL.q-.17)*100)/100);nAct=0;emaDt=1/60}}prevR=r}
@@ -1314,9 +1316,9 @@ async function afterIns(){
 async function act(a){
   if(busy||state!=='play')return;const h=hands[cur],o=opts();if(!o[a])return;
   if(a==='hit'){busy=true;ui();await deal(h.cards);const t=hv(h.cards).t;
-    if(t>21){h.res='bust';loseSnd();await wait(350);return next(true)}if(t===21)return next(true);busy=false;ui()}
+    if(t>21){h.res='bust';loseSnd();buzz('bust');await wait(350);return next(true)}if(t===21)return next(true);busy=false;ui()}
   else if(a==='stand')return next(true);
-  else if(a==='double'){busy=true;bank-=h.bet;h.bet*=2;h.dbl=true;clack();ui();await deal(h.cards);if(hv(h.cards).t>21){h.res='bust';loseSnd()}await wait(350);return next(true)}
+  else if(a==='double'){busy=true;bank-=h.bet;h.bet*=2;h.dbl=true;clack();ui();await deal(h.cards);if(hv(h.cards).t>21){h.res='bust';loseSnd();buzz('bust')}await wait(350);return next(true)}
   else if(a==='split'){busy=true;bank-=h.bet;clack();const s2=h.cards.pop(),nh={cards:[s2],bet:h.bet,split:true,x:h.x,sc:h.sc};h.split=true;
     const aces=h.cards[0].r==='A';h.sa=nh.sa=aces;hands.splice(cur+1,0,nh);ui();await wait(380);await deal(h.cards);
     if(aces||hv(h.cards).t===21)return next(true);busy=false;ui()}
@@ -1422,7 +1424,7 @@ function settle(note){
   {const nb=hands.filter(h=>h.res==='bj').length;stats.bj=(stats.bj|0)+nb;stats.peak=Math.max(stats.peak|0,bank);stats.sk=net>0?(stats.sk|0)+1:net<0?0:(stats.sk|0);stats.best=Math.max(stats.best|0,stats.sk);
    lastWin=window.__lw=net>=1000?{bj:nb>0,net,d,dbj,hands:hands.map(h=>h.cards.map(c=>c.r+c.s))}:null}
   banner={t:hands.some(h=>h.res==='bj')?'Blackjack! +'+fmt(net):net>0?'You win '+fmt(net):net<0?'You lose '+fmt(-net):'Push, bet returned',s:note||(dbj?'Dealer blackjack':d>21?'Dealer busts':null),c:net>0?'#ffe08a':'#fff',l:99};
-  net>0?winSnd(hands.some(h=>h.res==='bj')):net<0?loseSnd():tone(660,.12,'sine',.05);
+  net>0?winSnd(hands.some(h=>h.res==='bj')):net<0?loseSnd():tone(660,.12,'sine',.05);if(!hands.some(h=>h.res==='bust'))buzz(hands.some(h=>h.res==='bj')?'bj':net>0?'win':net<0?'lose':0);
   if(net>0)setTimeout(()=>chipCascade(6+Math.min(8,hands.length*3)),430);
   state='done';busy=false;save();ui();if(chal)chalAfter(net);
 }
@@ -1459,7 +1461,7 @@ function mpSync(S){
     mp.keys=new Map();mp.hobj=[];mp.oobj={};mp.round=S.round;dealer=[];hands=[];others=[];bet=0;pendingBet=0}
   if(mp.shoeId!==S.shoeId){if(mp.shoeId!=null){if(cutFx&&GL&&!RMo){cutFx.back=nowS;cardSlide()}setTimeout(()=>{if(mp)cutFx=null},750);riffle();banner={t:'Shuffling the shoe',s:'6 decks, new cut card',l:1.6}}else cutFx=null;mp.shoeId=S.shoeId;rc=0}
   const n=(S.shoe||'').length/2|0;if(shoe.length!==n)shoe=new Array(n);cutAt=S.cutAt|0;needShuffle=!!S.needShuffle;
-  if(S.ev&&S.ev.n!==mp.evN){if(mp.evN!=null&&S.ev.u!==mp.uid){if(S.ev.k==='cut'){cutFx={t0:nowS,back:0};cutSnd();buzz([25,60,25])}if(S.ev.t)banner={t:S.ev.t,s:S.ev.s||null,l:S.ev.k==='cut'?2.4:1.6,c:S.ev.k==='cut'?'#ffd84a':null}}mp.evN=S.ev.n}
+  if(S.ev&&S.ev.n!==mp.evN){if(mp.evN!=null&&S.ev.u!==mp.uid){if(S.ev.k==='cut'){cutFx={t0:nowS,back:0};cutSnd();buzz('cut')}if(S.ev.t)banner={t:S.ev.t,s:S.ev.s||null,l:S.ev.k==='cut'?2.4:1.6,c:S.ev.k==='cut'?'#ffd84a':null}}mp.evN=S.ev.n}
   dealer=(S.dealer||[]).map((c,i)=>mpSprite(c,!(i===1&&S.hole)));
   if(S.peekT&&S.peekT!==mp.peekT){mp.peekT=S.peekT;if(dealer[1]){dealer[1].peekT=nowS;if(!GL)dealer[1].peek2d=1}flick()}
   hands=((me&&me.hands)||[]).map((h,j)=>mpHand(mp.hobj[j]||(mp.hobj[j]={}),h));
@@ -1471,7 +1473,7 @@ function mpSync(S){
   const prev=state;
   state=ph==='bet'||ph==='lobby'?'bet':ph==='ins'?(me&&me.ins===-1&&hands.length?'ins':'deal'):ph==='play'?(myTurn&&!S.pend?'play':'deal'):ph==='done'?'done':ph==='dealer'?'dealer':'deal';
   cur=myTurn?S.turn.h:99;busy=!(state==='play'||state==='ins'||state==='bet');
-  if(myTurn&&prev!=='play'&&state==='play'){buzz([30,40,30]);tone(880,.08,'sine',.05)}
+  if(myTurn&&prev!=='play'&&state==='play'){buzz('turn');tone(880,.08,'sine',.05)}
   if(ph==='done'&&me&&me.net!=null&&hands.length&&mp.paid!==S.round){mp.paid=S.round;const net=me.net,bj=hands.some(h=>h.res==='bj'),d=hv(dealer).t,dbj=dealer.length===2&&d===21;
     banner={t:bj?'Blackjack! +'+fmt(net):net>0?'You win '+fmt(net):net<0?'You lose '+fmt(-net):'Push, bet returned',s:dbj?'Dealer blackjack':d>21?'Dealer busts':null,c:net>0?'#ffe08a':'#fff',l:4};
     net>0?winSnd(bj):net<0?loseSnd():tone(660,.12,'sine',.05);if(net>0)setTimeout(()=>chipCascade(6+Math.min(8,hands.length*3)),430)}
@@ -1481,19 +1483,22 @@ function mpEnter(o){mp=Object.assign({keys:new Map(),hobj:[],oobj:{},sig:0,round
   if(GL&&!RMo){GL.intro();introSnd()}ui()}
 
 /* ---------- gestes ---------- */
-const LP=650,buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const LP=650,VIBOK=typeof navigator.vibrate==='function';let vib=true;try{vib=localStorage.getItem('bj-vib')!=='0'}catch(e){}
+/* vibrations : sous ~20 ms, la plupart des moteurs de téléphone ne démarrent même pas — d'où des durées de 25 ms minimum */
+const HAP={tap:25,act:30,err:[40,60,40],miss:[35,60,35],win:[35,70,35],bj:[40,60,40,60,120],lose:80,bust:[70,50,40],cut:[40,70,40,70,60],turn:[45,60,45]};
+const buzz=k=>{if(!vib||!VIBOK)return;try{navigator.vibrate(typeof k==='string'?HAP[k]:k)}catch(e){}};
 const say=(t,c)=>{pop={t,c,l:.9,L:.9}};
 function toL(e){const r=cv.getBoundingClientRect(),d=cv.width/r.width;return[((e.clientX-r.left)*d-OX)/P,((e.clientY-r.top)*d-OY)/P]}
 function doAct(a){
   if(state!=='play'||busy)return;if(mp&&!(mp.S&&mp.S.turn&&mp.S.turn.u===mp.uid))return;
-  if(!opts()[a]){banner={t:'Can\'t '+LBL[a].toLowerCase()+' now',l:1.1};buzz([20,40,20]);tone(180,.12,'sine',.05);return}
+  if(!opts()[a]){banner={t:'Can\'t '+LBL[a].toLowerCase()+' now',l:1.1};buzz('err');tone(180,.12,'sine',.05);return}
   xJudge(a);
-  if(coach){const r=coachRec();if(r&&r.m!==a&&opts()[r.m]){coachMiss++;banner=FRL()?{t:'Coach : il fallait '+LBLFR[r.m].toLowerCase(),s:r.idx?'Coup de comptage (index)':'Stratégie de base',l:2.4,c:'#ffc2b0'}:{t:'Coach: '+LBL[r.m]+' was the play',s:r.idx?'Count-based play (index)':'Basic strategy',l:2.4,c:'#ffc2b0'};buzz([15,30,15])}else coachOk++;saveCoach()}
-  say(LBL[a]);buzz(12);if(mp){mp.send({a});busy=true;ui();return}act(a);
+  if(coach){const r=coachRec();if(r&&r.m!==a&&opts()[r.m]){coachMiss++;banner=FRL()?{t:'Coach : il fallait '+LBLFR[r.m].toLowerCase(),s:r.idx?'Coup de comptage (index)':'Stratégie de base',l:2.4,c:'#ffc2b0'}:{t:'Coach: '+LBL[r.m]+' was the play',s:r.idx?'Count-based play (index)':'Basic strategy',l:2.4,c:'#ffc2b0'};buzz('miss')}else coachOk++;saveCoach()}
+  say(LBL[a]);buzz('act');if(mp){mp.send({a});busy=true;ui();return}act(a);
 }
 const saveCoach=()=>{try{localStorage.setItem('bj-cst',JSON.stringify([coachOk,coachMiss]))}catch(e){}};
 try{const c=JSON.parse(localStorage.getItem('bj-cst')||'null');if(c){coachOk=c[0]|0;coachMiss=c[1]|0}}catch(e){}
-function placeChip(val){if(bank>=val&&bet+val<=MAX){bank-=val;bet+=val;pendingBet+=val;buzz(8);const n=chipList(bet-pendingBet).length,[fx2,fy2]=tp(W/2,BETY),fy3=GL?fy2-n*3:BETY-n*3.5;flyChip(val,rackX(RACK.indexOf(val)),BZ()-14,fx2,fy3,.36,()=>{pendingBet=Math.max(0,pendingBet-val);clack()});chipLift()}else{banner={t:bet+val>MAX?'Maximum bet: €500':'Insufficient balance',s:bet+val>MAX?null:'Disponible '+fmt(bank),l:1.3};tone(180,.1,'sine',.04);buzz([20,40,20])}}
+function placeChip(val){if(bank>=val&&bet+val<=MAX){bank-=val;bet+=val;pendingBet+=val;buzz('tap');const n=chipList(bet-pendingBet).length,[fx2,fy2]=tp(W/2,BETY),fy3=GL?fy2-n*3:BETY-n*3.5;flyChip(val,rackX(RACK.indexOf(val)),BZ()-14,fx2,fy3,.36,()=>{pendingBet=Math.max(0,pendingBet-val);clack()});chipLift()}else{banner={t:bet+val>MAX?'Maximum bet: €500':'Insufficient balance',s:bet+val>MAX?null:'Disponible '+fmt(bank),l:1.3};tone(180,.1,'sine',.04);buzz('err')}}
 function inPlay(){if(state==='bet')return bet;if(state==='done')return 0;let t=ins;for(const h of hands)t+=h.res==='bust'?0:h.res==='sur'?h.bet/2:h.bet;return t}
 function deal0(){
   if(state!=='bet'||busy)return;
@@ -1571,7 +1576,9 @@ $('eu').checked=eu;
 $('eu').addEventListener('change',()=>{if((state!=='bet'&&state!=='home')||busy){$('eu').checked=eu;return}eu=$('eu').checked;try{localStorage.setItem('bj-eu',eu?'1':'')}catch(e){}felt=null;
   banner={t:eu?'European rules':'American rules',s:eu?'No hole card · double on 9, 10, 11 only':'Hole card: checking for blackjack',l:2.4}});
 for(const r of document.querySelectorAll('input[name=bk]')){r.checked=r.value===backCol;r.addEventListener('change',()=>{backCol=r.value;try{localStorage.setItem('bj-back',backCol)}catch(e){}cache.clear()})}
-$('snd').checked=!muted;
+$('snd').checked=!muted;$('vibc').checked=vib&&VIBOK;
+if(!VIBOK){$('vibc').disabled=true;$('vibs').textContent='· not supported by this browser (iPhone)'}
+$('vibc').addEventListener('change',()=>{vib=$('vibc').checked;try{localStorage.setItem('bj-vib',vib?'1':'0')}catch(e){}if(vib)buzz([60,80,60])});
 $('snd').addEventListener('change',()=>{muted=!$('snd').checked;try{localStorage.setItem('bj-mute',muted?'1':'')}catch(e){}});
 $('reload').onclick=()=>{if(state!=='bet'||busy)return;bank=1000;bet=0;save();say('Balance: €1,000');closeSheet()};
 let sharing=false;const doShare=async k=>{if(sharing)return;sharing=true;try{await shareCard(k)}catch(e){console.error(e)}sharing=false};
@@ -1581,7 +1588,7 @@ $('shr').onclick=e=>{e.stopPropagation();doShare('win')};$('shst').onclick=()=>{
 const fsLabel=()=>{$('fsb').textContent=fsEl()?'Exit full screen':'Full screen'};
 $('fsb').onclick=async()=>{try{if(fsEl())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFs()}catch(e){}setTimeout(fsLabel,300)};
 document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
-document.addEventListener('visibilitychange',()=>{last=performance.now()});
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)try{ac&&ac.state==='running'&&ac.suspend()}catch(e){}});
 
 function setEu(v){eu=v;$('eu').checked=v;try{localStorage.setItem('bj-eu',v?'1':'')}catch(e){}felt=null;ui()}
 for(const b of document.querySelectorAll('.rules button'))b.onclick=()=>{au();setEu(b.dataset.r==='eu');tone(1500,.03,'triangle',.03)};
