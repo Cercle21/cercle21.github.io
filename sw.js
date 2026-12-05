@@ -6,7 +6,7 @@
      changer le numéro ci-dessous les recharge tous.
    - Le pré-chargement contourne le cache HTTP de GitHub Pages (10 min), sinon une
      nouvelle version pouvait enregistrer d'anciens fichiers. */
-const CACHE = 'blackjack-v39';
+const CACHE = 'blackjack-v40';
 const FILES = [
   './', 'index.html', 'play.html', 'fond.jpg', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
@@ -29,8 +29,10 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
+const BASE = new URL(self.registration.scope).pathname;
 const pageKey = req => /play\.html$/.test(new URL(req.url).pathname) ? 'play.html' : 'index.html';
-const isPage = req => req.mode === 'navigate' || /\/(index\.html|play\.html)?$/.test(new URL(req.url).pathname);
+/* seules la vitrine et le jeu passent par le cache ; les pages de leçons (learn/, fr/apprendre/) vont directement au réseau */
+const isPage = req => { const p = new URL(req.url).pathname; return p === BASE || p === BASE + 'index.html' || p === BASE + 'play.html'; };
 
 /* réseau d'abord pour la page, avec repli sur le cache si pas de réponse en 4 s */
 function pageFirst(req) {
@@ -49,6 +51,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (isPage(req)) { e.respondWith(pageFirst(req)); return; }
+  if (req.mode === 'navigate') return;
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
