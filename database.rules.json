@@ -27,6 +27,15 @@
         ".write": "auth != null && root.child('rooms/' + $code + '/meta/host').val() === auth.uid",
         ".validate": "!newData.exists() || (newData.hasChildren(['n','t']) && newData.child('n').isNumber() && newData.child('t').isNumber())"
       }
+    },
+    "lb": {
+      "$week": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['n','p']) && newData.child('n').isString() && newData.child('n').val().length <= 16 && newData.child('p').isNumber() && newData.child('p').val() >= 0 && newData.child('p').val() <= 700"
+        }
+      }
     }
   }
 }

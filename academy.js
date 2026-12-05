@@ -393,5 +393,6 @@ function idxDrill() {
 /* ---------------- coach at the table ---------------- */
 function coachStart() { tab = 2; store.set('bj-acad-tab', 2); stack = []; home(); }
 
-window.Academy = { open, close };
+function openLesson(id) { open(); loadLessons(() => { const i = CH.findIndex(c => c.id === id); if (i >= 0) { stack = []; lesson(i); } }); }
+window.Academy = { open, close, openLesson };
 })();

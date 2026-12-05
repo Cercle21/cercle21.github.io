@@ -54,13 +54,13 @@ body.athome .home{display:flex}
 .orn i:last-child{background:linear-gradient(90deg,#e9c46e,transparent)}
 .sub{margin:0;font:600 clamp(11px,3.3vw,14px)/1.2 "Cinzel","Libre Baskerville",Georgia,serif;letter-spacing:.42em;margin-right:-.42em;color:#f3e3b8;text-shadow:0 2px 8px rgba(0,0,0,.85)}
 @media (prefers-reduced-motion:reduce){.gold{animation:none}}
-.hbot{width:min(100%,360px);display:grid;gap:12px}
+.hbot{width:min(100%,360px);display:grid;gap:9px}
 .hbank{margin:0;color:#f3e3b8;font-size:15px;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .hbank b{color:#fff;font-size:18px;font-variant-numeric:tabular-nums}
 .rules{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:rgba(10,4,16,.6);border:1px solid rgba(227,194,122,.45)}
 .rules button{min-height:42px;border:0;border-radius:10px;background:transparent;color:#e9dcc0;font:600 15px Inter,sans-serif;cursor:pointer}
 .rules button[aria-checked=true]{background:#e3c27a;color:#23160a}
-.play{min-height:58px;border:0;border-radius:16px;background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f);color:#2a1806;font:700 20px "Libre Baskerville",Georgia,serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 0 #6d4a14,0 12px 24px rgba(0,0,0,.5)}
+.play{min-height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f);color:#2a1806;font:700 20px "Libre Baskerville",Georgia,serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 0 #6d4a14,0 12px 24px rgba(0,0,0,.5)}
 .play:active{transform:translateY(3px);box-shadow:0 1px 0 #6d4a14,0 6px 14px rgba(0,0,0,.5)}
 .hrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acad{min-height:50px;border:1.5px solid rgba(227,194,122,.85);border-radius:16px;background:rgba(10,4,16,.62);color:#f6dc95;font:700 17px "Libre Baskerville",Georgia,serif;cursor:pointer;display:grid;place-items:center;gap:1px;padding:6px}
@@ -91,7 +91,24 @@ h3{margin:16px 0 6px;font:700 16px/1.2 "Libre Baskerville",Georgia,serif;color:v
 .seg>span{color:#9fb5a8;font-size:15px;margin-right:4px}
 .seg label{min-height:44px}
 .acadw{background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f)!important;color:#2a1806!important;border:0!important;font:700 15px "Libre Baskerville",Georgia,serif!important}
-.adult{margin:14px 0 0;text-align:center;font:500 12px Inter,sans-serif;color:rgba(255,255,255,.6)}.adult b{display:inline-block;margin-right:6px;padding:1px 6px;border:1px solid rgba(227,194,122,.7);border-radius:6px;color:#e3c27a;font-weight:700}
+.chb{display:flex;align-items:baseline;justify-content:center;gap:8px;width:100%;margin:0;min-height:42px;padding:8px 12px;border-radius:14px;border:1px solid rgba(227,194,122,.75);background:rgba(227,194,122,.12);color:#f3e3b8;font:700 16px "Libre Baskerville",Georgia,serif;cursor:pointer}.chb small{font:500 12px Inter,sans-serif;color:rgba(255,255,255,.7)}
+.tut{position:fixed;left:50%;top:43%;transform:translateX(-50%);z-index:6;width:min(92vw,380px);padding:12px 14px 12px;border-radius:16px;background:rgba(14,4,20,.92);border:1px solid rgba(227,194,122,.7);box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none;text-align:center;animation:tutIn .35s ease}
+.tut b{display:block;font:700 17px "Libre Baskerville",Georgia,serif;color:#f3e3b8}.tut span{display:block;margin-top:4px;font:500 13px/1.4 Inter,sans-serif;color:rgba(255,255,255,.8)}
+.tut button{pointer-events:auto;position:absolute;top:6px;right:8px;border:0;background:none;color:rgba(255,255,255,.6);font:600 12px Inter,sans-serif;cursor:pointer}.tut[hidden],.chp[hidden],.xov[hidden]{display:none}
+@keyframes tutIn{from{opacity:0;transform:translate(-50%,8px)}}
+.chp{position:fixed;top:calc(52px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;padding:5px 12px;border-radius:999px;background:rgba(14,4,20,.85);border:1px solid rgba(227,194,122,.6);color:#f3e3b8;font:600 12px Inter,sans-serif;white-space:nowrap;pointer-events:none}
+.xov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(6,2,10,.72);backdrop-filter:blur(4px)}
+.xcard{width:min(94vw,420px);max-height:88vh;overflow:auto;padding:20px 18px;border-radius:20px;background:linear-gradient(160deg,#2a1038,#14061c);border:1px solid rgba(227,194,122,.5);color:#ece4f2;font:400 15px/1.5 Inter,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.xcard h2{margin:0 0 8px;font:700 22px "Libre Baskerville",Georgia,serif;color:#f3e3b8}.xs{margin:8px 0;color:rgba(236,228,242,.85);font-size:14px}.xs.c{text-align:center}
+.xbig{margin:14px 0 4px;text-align:center;font:700 54px "Libre Baskerville",Georgia,serif;color:#f0cf7a}
+.xrow{display:flex;gap:10px;margin-top:14px}.xbtn{flex:1;min-height:44px;border-radius:12px;border:0;background:linear-gradient(180deg,#f6dc95,#d6a849 55%,#b9862f);color:#2a1806;font:700 15px "Libre Baskerville",Georgia,serif;cursor:pointer;padding:0 12px}
+.xbtn.ghost{background:transparent;border:1px solid rgba(227,194,122,.6);color:#f3e3b8}.xlink{display:block;margin:14px auto 0;border:0;background:none;color:rgba(236,228,242,.7);font:600 13px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.xbars{margin:12px 0}.xb{display:grid;grid-template-columns:110px 1fr 64px;align-items:center;gap:8px;margin:8px 0;font-size:14px}.xb i{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.xb i b{display:block;height:100%;border-radius:6px}
+.xb em{font-style:normal;text-align:right;font-weight:700;color:#f3e3b8}.xb em small{display:block;font-weight:500;font-size:11px;color:rgba(255,255,255,.55)}
+.xlb ol{list-style:none;margin:10px 0;padding:0}.xlb li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:7px 10px;border-radius:10px}.xlb li:nth-child(odd){background:rgba(255,255,255,.05)}.xlb li.me{outline:1px solid #e3c27a}.xlb li span{color:rgba(255,255,255,.55)}.xlb li em{font-style:normal;font-weight:700;color:#f0cf7a}
+.xname{display:flex;gap:8px;margin-top:12px}.xname input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(227,194,122,.5);background:rgba(0,0,0,.3);color:#fff;padding:0 12px;font:500 15px Inter,sans-serif}.xname .xbtn{flex:none}
+.ver.kbd{font-size:11px;opacity:.75}
+.adult{margin:2px 0 0;text-align:center;font:500 12px Inter,sans-serif;color:rgba(255,255,255,.6)}.adult b{display:inline-block;margin-right:6px;padding:1px 6px;border:1px solid rgba(227,194,122,.7);border-radius:6px;color:#e3c27a;font-weight:700}
 .ver{margin:18px 0 4px;text-align:center;font:500 12px Inter,sans-serif;color:rgba(255,255,255,.55)}.ver b{color:#e3c27a;font-weight:600}
 .wide{display:block;width:100%;min-height:46px;margin-top:8px;border-radius:12px;border:1px solid #2c6b48;background:#123d28;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
 .wide:disabled{opacity:.4;cursor:default}
@@ -115,12 +132,15 @@ details li{margin:3px 0}
     <p class="hbank">Balance <b id="hbank">€1,000</b></p>
     <div class="rules" role="radiogroup" aria-label="Table rules"><button role="radio" data-r="us">American</button><button role="radio" data-r="eu">European</button></div>
     <button class="play" id="play">Play</button>
+    <button class="chb" id="chb"><span>Daily challenge</span><small id="chbs">· same 20 hands for all</small></button>
     <div class="hrow"><button class="acad" id="mpb"><span>Multiplayer</span><small>Play with friends</small></button><button class="acad" id="acad"><span>Academy</span><small>Course · drills · coach</small></button></div>
     <p class="adult"><b>18+</b> Simulation for adults · no real money</p>
   </div>
 </div>
 <button class="mb" id="menu" aria-label="Menu and options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <button class="shr" id="shr" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Share</span></button>
+<div class="tut" id="tut" hidden></div>
+<div class="chp" id="chp" hidden></div>
 <div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-label="Options">
     <div class="ph"><h2>Options</h2><button class="x" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -136,6 +156,9 @@ details li{margin:3px 0}
     <button class="wide" id="tohome">Back to home</button>
     <button class="wide" id="reload">Reset balance to €1,000</button>
     <button class="wide acadw" id="shst">Share my stats</button>
+    <button class="wide" id="bilb">My progress</button>
+    <button class="wide" id="lbb">Weekly leaderboard</button>
+    <button class="wide" id="tutb">Replay the tutorial</button>
     <button class="wide" id="siteb">The Cercle 21 website</button>
     <p id="stats"></p>
     <h3>Gestures</h3>
@@ -167,6 +190,7 @@ details li{margin:3px 0}
         <li>Insurance is still offered against an Ace; it is settled when the dealer draws a second card.</li>
       </ul>
     </details>
+    <p class="ver kbd">Keyboard: H hit · S stand · D double · P split · R surrender · 1–4 chips · Space deal · Y/N insurance</p>
     <p class="ver">Cercle 21 – Blackjack Academy · version <b id="verv"></b> · 18+</p>
   </div>
 </div>
@@ -196,8 +220,8 @@ let P=1,cache=new Map(),felt=null;
 let shoe=[],cutAt=0,needShuffle=false,discCount=0,cutFx=null,hudDirty=true,moving=true;
 let bank=1000,bet=0,lastBet=0,stats={p:0,w:0,l:0};
 try{const s=JSON.parse(localStorage.getItem('bj-state')||'null');if(s&&typeof s.bank==='number'){bank=s.bank;lastBet=+s.lastBet||0;stats=s.stats||stats}}catch(e){}
-const VERSION='1.0.1';let mp=null,others=[],lastWin=null;
-const save=()=>{if(mp)return;try{localStorage.setItem('bj-state',JSON.stringify({bank,lastBet,stats}))}catch(e){}};
+const VERSION='1.1.0';let mp=null,others=[],lastWin=null;
+const save=()=>{if(mp||chal)return;try{localStorage.setItem('bj-state',JSON.stringify({bank,lastBet,stats}))}catch(e){}};
 let eu=false;try{eu=localStorage.getItem('bj-eu')==='1'}catch(e){}
 let state='home',dealer=[],hands=[],cur=0,ins=0,banner=null,sprites=[],busy=false,muted=false,pop=null,ptr=null;try{muted=localStorage.getItem('bj-mute')==='1'}catch(e){}
 
@@ -647,11 +671,13 @@ function txt(t,x,y,font,col,align='center'){cx.font=font;cx.fillStyle=col;cx.tex
 const HOMEC=[['A','S'],['K','H'],['Q','D'],['J','C'],['10','S']];
 const HCHIPS=[];
 function drawHome(){
-  const t=performance.now()/1000,cxp=W/2,cyp=H*.55,sc=1.22,w=CW*sc,h=CH*sc,spread=RMo?1:1+.07*Math.sin(t*1.1);
+  /* l'éventail se cale entre le titre et les boutons, et rétrécit (ou disparaît) sur les petits écrans */
+  let cyp=H*.55,sc=1.22;try{const r=cv.getBoundingClientRect(),d=cv.width/r.width,b1=document.querySelector('#home .brand').getBoundingClientRect().bottom,b2=document.querySelector('#home .hbot').getBoundingClientRect().top,g=((b2-b1)*d)/P;cyp=((((b1+b2)/2)-r.top)*d-OY)/P+CH*.2;sc=Math.min(1.22,g/(CH*1.5));if(sc<.62)sc=0}catch(e){}
+  const t=performance.now()/1000,cxp=W/2,w=CW*sc,h=CH*sc,spread=RMo?1:1+.07*Math.sin(t*1.1);
   for(const[fx,fy,v,s]of HCHIPS){const x=W*fx,y=H*fy+(RMo?0:Math.sin(t*1.3+fx*9)*6);
     cx.save();cx.globalAlpha=.35;cx.fillStyle='#000';cx.beginPath();cx.ellipse(x+3,y+5*s+3,16*s,8*s,0,0,6.283);cx.fill();cx.restore();
     for(let j=0;j<3;j++)chip3d(x,y-j*3.8*s,v,14*s,j===2)}
-  HOMEC.forEach(([r,su],i)=>{
+  if(sc)HOMEC.forEach(([r,su],i)=>{
     const k=i-2,ang=k*.2*spread,piv=150;
     const ph=RMo?-1:((t*.55-i*.22)%2.4),th=Math.PI+(ph>=0&&ph<1?(1-Math.cos(ph*Math.PI))/2*2*Math.PI:0);
     const lift=ph>=0&&ph<1?Math.sin(ph*Math.PI):0,bob=RMo?0:Math.sin(t*1.6+i)*3;
@@ -1257,7 +1283,7 @@ function coachRec(){const h=hands[cur];if(!h||!dealer[0])return null;const c=h.c
   return{m,why}}
 function advise(){const r=coachRec();return r&&r.m}
 const insWhy=()=>FRL()?(showCount&&tcNow()>=3?'Coup de compteur : à +3 ou plus, plus d\'un tiers des cartes restantes sont des 10 — l\'assurance devient rentable. Prenez-la.':'L\'assurance paie 2 contre 1 : il faudrait un 10 plus d\'une fois sur trois. Dans un sabot normal, il n\'y a qu\'environ 31 % de 10 : refusez.'):showCount&&tcNow()>=3?'Counter\'s play: at true count +3 or more, more than a third of the remaining cards are tens — insurance becomes a good bet. Take it.':'Insurance pays 2 to 1, so it needs a ten more than one time in three. In a full shoe only about 31% of cards are tens: decline it.';async function startRound(){
-  if(busy||state!=='bet'||bet<MIN)return;busy=true;lastBet=bet;stats.p++;
+  if(busy||state!=='bet'||bet<MIN)return;busy=true;lastBet=bet;stats.p++;if(chal)chalShoe();
   hands=[{cards:[],bet,x:W/2,sc:1}];bet=0;cur=0;ins=0;dealer=[];banner=null;state='deal';ui();save();
   await deal(hands[0].cards);await deal(dealer);await deal(hands[0].cards);if(!eu)await deal(dealer,false);await wait(200);
   if(dealer[0].r==='A'){if(bank>=hands[0].bet/2){state='ins';busy=false;ui();return}
@@ -1266,6 +1292,7 @@ const insWhy=()=>FRL()?(showCount&&tcNow()>=3?'Coup de compteur : à +3 ou plus,
 }
 async function insurance(yes){
   if(state!=='ins')return;
+  xIns(yes);
   if(coach){const good=showCount&&tcNow()>=3;if(yes!==good){coachMiss++;banner=FRL()?{t:good?'Coach : il fallait prendre l\'assurance':'Coach : refusez l\'assurance',s:good?'True count de +3 ou plus':'Elle coûte environ 7 % de la mise d\'assurance',l:2.4,c:'#ffc2b0'}:{t:good?'Coach: insurance was right here':'Coach: skip insurance',s:good?'True count +3 or more':'It costs about 7% of the side bet in a normal shoe',l:2.4,c:'#ffc2b0'}}else coachOk++;saveCoach()}
   busy=true;
   if(mp){mp.send({a:'ins',v:!!yes});state='deal';if(yes)clack();ui();return}
@@ -1347,6 +1374,13 @@ async function shareCard(kind,demo){
     g.font='italic 400 30px "Libre Baskerville"';g.fillStyle='#d9cbe6';
     g.fillText(L.dbj?(fr?'Le croupier avait aussi blackjack':'Dealer had blackjack too'):L.d>21?(fr?'Le croupier a sauté':'The dealer busted'):(fr?'Contre '+L.d+' pour le croupier':'Against the dealer’s '+L.d),Wd/2,cy+ch+80);
     y=cy+ch+130;
+  }else if(kind==='chal'&&lastChal){const C=lastChal,pc=C.tot?Math.round(100*C.ok/C.tot):0;
+    g.save();g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=24;g.font='600 64px Cinzel';g.fillStyle=goldFill(g,0,y,0,y+70);g.fillText(fr?'DÉFI DU JOUR':'DAILY CHALLENGE',Wd/2,y+64);g.restore();
+    g.font='italic 400 30px "Libre Baskerville"';g.fillStyle='#d9cbe6';g.fillText(new Date(C.day+'T12:00:00Z').toLocaleDateString(fr?'fr-FR':'en-GB',{day:'numeric',month:'long',year:'numeric'}),Wd/2,y+118);
+    g.font='700 150px "Libre Baskerville"';g.fillStyle='#fff';g.fillText(C.ok+'/'+C.tot,Wd/2,y+290);
+    g.font='600 26px Inter';g.fillStyle='#b7a9c4';spaced(g,fr?'DÉCISIONS JUSTES · '+pc+' %':'RIGHT DECISIONS · '+pc+'%',Wd/2,y+340,5);
+    g.font='italic 400 32px "Libre Baskerville"';g.fillStyle='#d9cbe6';g.fillText((fr?'Résultat ':'Result ')+(C.net>=0?'+':'−')+fmt(Math.abs(C.net))+(C.streak>1?(fr?' · série de '+C.streak+' jours':' · '+C.streak+'-day streak'):''),Wd/2,y+400);
+    y+=500;
   }else{
     g.save();g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=24;g.font='600 84px Cinzel';g.fillStyle=goldFill(g,0,y,0,y+90);g.fillText(fr?'MA TABLE':'MY TABLE',Wd/2,y+84);g.restore();
     g.font='700 112px "Libre Baskerville"';g.fillStyle='#fff';g.fillText(fmt(bank+bet),Wd/2,y+250);
@@ -1355,17 +1389,19 @@ async function shareCard(kind,demo){
     y+=500;
   }
   /* statistiques */
+  if(kind!=='chal'){
   const items=[[st.p,fr?'mains jouées':'hands played'],[wr+' %',fr?'gagnées':'won'],[st.bj|0,'blackjacks'],[st.best|0,fr?'meilleure série':'best streak']];
   if(coachOk+coachMiss)items.splice(3,1,[Math.round(100*coachOk/(coachOk+coachMiss))+' %',fr?'coups justes':'right moves']);
   const bw=220,bx0=Wd/2-bw*items.length/2;
   g.strokeStyle='rgba(233,196,110,.35)';g.lineWidth=1.5;g.beginPath();g.moveTo(120,y);g.lineTo(Wd-120,y);g.stroke();
   items.forEach(([v,l],i)=>{const x=bx0+bw*(i+.5);g.font='700 46px "Libre Baskerville"';g.fillStyle='#f3e3b8';g.fillText(String(v),x,y+78);g.font='600 21px Inter';g.fillStyle='#b7a9c4';g.fillText(l.toUpperCase(),x,y+114)});
   g.beginPath();g.moveTo(120,y+150);g.lineTo(Wd-120,y+150);g.stroke();
+  }
   /* pied */
   g.font='600 26px Inter';g.fillStyle='#e9c46e';g.fillText(fr?'◆ Gratuit   ◆ Sans pub   ◆ Sans argent réel':'◆ Free   ◆ No ads   ◆ No real money',Wd/2,Hd-120);
   g.font='400 24px Inter';g.fillStyle='#b7a9c4';g.fillText(location.host+location.pathname.replace(/play\.html$/,''),Wd/2,Hd-72);
   const url=location.origin+location.pathname.replace(/play\.html$/,'');
-  const txt=kind==='win'&&lastWin?(lastWin.bj?(fr?'Blackjack ! ':'Blackjack! '):(fr?'Je viens de gagner ':'I just won '))+'+'+fmt(lastWin.net)+(fr?' au Cercle 21. Viens jouer avec moi (gratuit, sans pub) : ':' at Cercle 21. Come play with me (free, no ads): ')+url
+  const txt=kind==='chal'&&lastChal?(fr?`Défi du jour au Cercle 21 : ${lastChal.ok}/${lastChal.tot} décisions justes. À toi de jouer, mêmes cartes pour tout le monde : `:`Cercle 21 daily challenge: ${lastChal.ok}/${lastChal.tot} right decisions. Your turn — same cards for everyone: `)+url:kind==='win'&&lastWin?(lastWin.bj?(fr?'Blackjack ! ':'Blackjack! '):(fr?'Je viens de gagner ':'I just won '))+'+'+fmt(lastWin.net)+(fr?' au Cercle 21. Viens jouer avec moi (gratuit, sans pub) : ':' at Cercle 21. Come play with me (free, no ads): ')+url
     :(fr?'Ma table au Cercle 21 : ':'My table at Cercle 21: ')+fmt(bank+bet)+(fr?'. Viens jouer (gratuit, sans pub) : ':'. Come play (free, no ads): ')+url;
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'cercle21.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:txt})}catch(e){}return}
@@ -1388,17 +1424,17 @@ function settle(note){
   banner={t:hands.some(h=>h.res==='bj')?'Blackjack! +'+fmt(net):net>0?'You win '+fmt(net):net<0?'You lose '+fmt(-net):'Push, bet returned',s:note||(dbj?'Dealer blackjack':d>21?'Dealer busts':null),c:net>0?'#ffe08a':'#fff',l:99};
   net>0?winSnd(hands.some(h=>h.res==='bj')):net<0?loseSnd():tone(660,.12,'sine',.05);
   if(net>0)setTimeout(()=>chipCascade(6+Math.min(8,hands.length*3)),430);
-  state='done';busy=false;save();ui();
+  state='done';busy=false;save();ui();if(chal)chalAfter(net);
 }
 function ui(){hudDirty=true;
   $('shr').hidden=!(lastWin&&state==='done'&&!mp);$('shr').lastChild.textContent=FRL()?'Partager':'Share';$('shst').hidden=!!mp;
   $('hbank').textContent=fmt(bank+bet);$('tohome').disabled=mp?false:state!=='bet'||busy;$('tohome').textContent=mp?'Leave the table':'Back to home';$('reload').hidden=!!mp;$('eu').disabled=!!mp;
   for(const b of document.querySelectorAll('.rules button'))b.setAttribute('aria-checked',String((b.dataset.r==='eu')===eu));
-  if(!mp){$('eu').disabled=state!=='bet'||busy;$('reload').disabled=state!=='bet'||busy}
+  if(!mp){$('eu').disabled=state!=='bet'||busy||!!chal;$('reload').disabled=state!=='bet'||busy||!!chal}
   $('stats').textContent=(coachOk+coachMiss?`Coach score: ${coachOk}/${coachOk+coachMiss} correct decisions. `:'')+(stats.p?`${stats.p} hand${stats.p>1?'s':''} played · ${stats.w} won · ${stats.l} lost`:'No hands played yet.');
 }
 async function newRound(mode){
-  if(busy||state!=='done')return;busy=true;
+  if(busy||state!=='done'||(chal&&chal.hand>=CN))return;busy=true;
   sprites.forEach((s,i)=>{s.gone=true;s.up=false;s.delay=i*.045;s.vr=(Math.random()-.5)*6;s.ox=s.oy=s.er=0});
   if(sprites.length)sweep();
   dealer=[];hands=[];banner=null;state='bet';bet=0;ui();
@@ -1451,6 +1487,7 @@ function toL(e){const r=cv.getBoundingClientRect(),d=cv.width/r.width;return[((e
 function doAct(a){
   if(state!=='play'||busy)return;if(mp&&!(mp.S&&mp.S.turn&&mp.S.turn.u===mp.uid))return;
   if(!opts()[a]){banner={t:'Can\'t '+LBL[a].toLowerCase()+' now',l:1.1};buzz([20,40,20]);tone(180,.12,'sine',.05);return}
+  xJudge(a);
   if(coach){const r=coachRec();if(r&&r.m!==a&&opts()[r.m]){coachMiss++;banner=FRL()?{t:'Coach : il fallait '+LBLFR[r.m].toLowerCase(),s:r.idx?'Coup de comptage (index)':'Stratégie de base',l:2.4,c:'#ffc2b0'}:{t:'Coach: '+LBL[r.m]+' was the play',s:r.idx?'Count-based play (index)':'Basic strategy',l:2.4,c:'#ffc2b0'};buzz([15,30,15])}else coachOk++;saveCoach()}
   say(LBL[a]);buzz(12);if(mp){mp.send({a});busy=true;ui();return}act(a);
 }
@@ -1513,8 +1550,10 @@ addEventListener('keydown',e=>{
   if(GL&&GL.introOn()&&state==='bet'){GL.skip();e.preventDefault();return}
   if(!$('sheet').hidden){if(e.key==='Escape')closeSheet();return}
   const k=e.key.toLowerCase();au();
-  const m={t:'hit',r:'stand',d:'double',s:'split',a:'surr'};
+  const m={h:'hit',s:'stand',d:'double',p:'split',r:'surr'};
   if(m[k]&&state==='play'){doAct(m[k]);e.preventDefault()}
+  else if(state==='ins'&&(k==='y'||k==='n')){insurance(k==='y');e.preventDefault()}
+  else if(state==='bet'&&k>='1'&&k<='4'){placeChip(RACK[+k-1]);e.preventDefault()}
   else if(k==='enter'||k===' '){if(state==='home')startPlay();else if(state==='bet')deal0();else if(state==='done')newRound('deal');e.preventDefault()}
 });
 
@@ -1537,6 +1576,7 @@ $('snd').addEventListener('change',()=>{muted=!$('snd').checked;try{localStorage
 $('reload').onclick=()=>{if(state!=='bet'||busy)return;bank=1000;bet=0;save();say('Balance: €1,000');closeSheet()};
 let sharing=false;const doShare=async k=>{if(sharing)return;sharing=true;try{await shareCard(k)}catch(e){console.error(e)}sharing=false};
 $('verv').textContent=VERSION;$('siteb').onclick=()=>{location.href='index.html?site'};
+$('chb').onclick=()=>{au();chalCard()};$('bilb').onclick=()=>{closeSheet();bilan()};$('lbb').onclick=()=>{closeSheet();leaderboard()};$('tutb').onclick=()=>{try{localStorage.removeItem('bj-tut')}catch(e){}tut={};closeSheet()};
 $('shr').onclick=e=>{e.stopPropagation();doShare('win')};$('shst').onclick=()=>{closeSheet();doShare('stats')};
 const fsLabel=()=>{$('fsb').textContent=fsEl()?'Exit full screen':'Full screen'};
 $('fsb').onclick=async()=>{try{if(fsEl())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFs()}catch(e){}setTimeout(fsLabel,300)};
@@ -1550,16 +1590,115 @@ function startPlay(){au();state='bet';document.body.classList.remove('athome');f
   banner={t:eu?'European rules':'American rules',s:'Tap a chip to bet',l:intro?2+3.9:2}}
 $('play').onclick=startPlay;
 /* académie : chargée à la demande depuis academy.js */
+/* ======== 1.1 : premier lancement guidé, défi du jour, classement de la semaine, bilan personnel ======== */
+const st2={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tr=(en,fr)=>FRL()?fr:en;
+function ovl(html){let o=$('xov');if(!o){o=document.createElement('div');o.id='xov';o.className='xov';document.body.appendChild(o)}o.innerHTML=`<div class="xcard">${html}</div>`;o.hidden=false;return o}
+const ovlClose=()=>{const o=$('xov');if(o)o.hidden=true};
+/* ---- bilan : chaque décision est comparée à la stratégie de base, par catégorie ---- */
+let CAT=st2.get('bj-cat',{});
+const CATS=[['hard','Hard hands','Mains dures','hard'],['soft','Soft hands','Mains souples','soft'],['pairs','Pairs','Paires','pairs'],['double','Doubling','Doubler','double'],['surr','Surrender','Abandon','surr'],['ins','Insurance','Assurance','surr']];
+function catRec(k,ok){const a=CAT[k]||[0,0];a[1]++;if(ok)a[0]++;CAT[k]=a;st2.set('bj-cat',CAT)}
+function xJudge(a){ /* appelé par doAct avant l'action */
+  if(mp||state!=='play')return;const h=hands[cur];if(!h||!dealer[0])return;
+  const c=h.cards,{t,soft}=hv(c),pv=c.length===2&&v(c[0])===v(c[1])?v(c[0]):0,o=opts(),m=bsMove(t,soft,pv,v(dealer[0]),o,eu);
+  if(!o[m])return;const k=m==='double'||m==='surr'?m:pv&&o.split?'pairs':soft?'soft':'hard',ok=a===m;catRec(k,ok);
+  if(chal){chal.tot++;if(ok)chal.ok++;else setTimeout(()=>{banner={t:tr('Better: ','Mieux : ')+(FRL()?LBLFR[m]:LBL[m]).toLowerCase(),s:tr('Basic strategy','Stratégie de base'),l:2.2,c:'#ffc2b0'}},50)}
+}
+function xIns(yes){if(mp)return;catRec('ins',!yes);if(chal){chal.tot++;if(!yes)chal.ok++}}
+function bilan(){
+  const rows=CATS.map(([k,en,fr,les])=>{const[a,n]=CAT[k]||[0,0];return{k,l:FRL()?fr:en,les,a,n,p:n?Math.round(100*a/n):null}});
+  const all=rows.reduce((s,r)=>[s[0]+r.a,s[1]+r.n],[0,0]),weak=rows.filter(r=>r.n>=5).sort((x,y)=>x.p-y.p)[0];
+  ovl(`<h2>${tr('My progress','Mon bilan')}</h2><p class="xs">${all[1]?tr(`${all[0]} of ${all[1]} decisions matched basic strategy (${Math.round(100*all[0]/all[1])}%).`,`${all[0]} décisions sur ${all[1]} conformes à la stratégie de base (${Math.round(100*all[0]/all[1])} %).`):tr('Play a few hands: every decision is checked against basic strategy, even with the coach off.','Jouez quelques mains : chaque décision est comparée à la stratégie de base, même coach désactivé.')}</p>
+   <div class="xbars">${rows.map(r=>`<div class="xb"><span>${r.l}</span><i><b style="width:${r.p??0}%;background:${r.p==null?'transparent':r.p>=90?'#2fa860':r.p>=75?'#d6a849':'#c0504d'}"></b></i><em>${r.p==null?'—':r.p+(FRL()?' %':'%')}<small>${r.n?r.a+'/'+r.n:''}</small></em></div>`).join('')}</div>
+   ${weak&&weak.p<95?`<p class="xs">${tr('Your weakest spot: ','Votre point faible : ')}<b>${weak.l}</b>.</p><button class="xbtn" id="xles">${tr('Open the lesson','Ouvrir la leçon')}</button>`:''}
+   <div class="xrow"><button class="xbtn ghost" id="xrst">${tr('Reset','Remettre à zéro')}</button><button class="xbtn" id="xcl">${tr('Close','Fermer')}</button></div>`);
+  if($('xles'))$('xles').onclick=()=>{ovlClose();openAcad(weak.les)};
+  $('xrst').onclick=()=>{CAT={};st2.set('bj-cat',CAT);bilan()};$('xcl').onclick=ovlClose;
+}
+/* ---- premier lancement guidé ---- */
+let tut=st2.get('bj-tut',0)?null:{};
+if(tut&&localStorage.getItem('bj-coach')===null){coach=true;try{localStorage.setItem('bj-coach','1')}catch(e){}}
+function tutTick(){
+  const cp=$('chp');if(cp){if(chal&&state!=='home'){cp.textContent=tr(`Daily challenge · hand ${Math.min(chal.hand+1,CN)}/${CN} · ✓ ${chal.ok}/${chal.tot}`,`Défi du jour · main ${Math.min(chal.hand+1,CN)}/${CN} · ✓ ${chal.ok}/${chal.tot}`);cp.hidden=false}else cp.hidden=true}
+  const el=$('tut');if(!el)return;
+  const off=()=>{el.hidden=true};
+  if(!tut||mp||chal||state==='home'||(GL&&GL.introOn())||!$('sheet').hidden||($('xov')&&!$('xov').hidden))return off();
+  let a,b;
+  if(state==='bet'){if(tut.done){tut=null;st2.set('bj-tut',1);el.hidden=true;banner={t:tr('You\'re all set!','C\'est parti !'),s:tr('Menu ☰: Academy, coach, rules, progress','Menu ☰ : Academy, coach, règles, bilan'),l:3};return}
+    if(bet<MIN){a=tr('Tap a chip to bet','Touchez un jeton pour miser');b=tr('Bets from €5 to €500 — it\'s not real money','De 5 € à 500 € — ce n\'est pas de l\'argent réel')}
+    else{a=tr('Swipe up to deal','Glissez vers le haut pour distribuer');b=tr('Or tap your bet. Swipe down to take it back.','Ou touchez votre mise. Glissez vers le bas pour la reprendre.')}}
+  else if(state==='ins'){a=tr('Insurance? Swipe down to refuse','Assurance ? Glissez vers le bas pour refuser');b=tr('Refusing is the best play without counting','Sans compter les cartes, refuser est le bon choix')}
+  else if(state==='play'){a=tr('Tap to hit · swipe ↔ to stand','Touchez pour tirer · glissez ↔ pour rester');b=tr('Swipe ↑ to double, ↓ to split, hold to surrender. The coach shows the best move.','Glissez ↑ pour doubler, ↓ pour séparer, appui long pour abandonner. Le coach montre le meilleur coup.')}
+  else if(state==='done'){tut.done=1;a=tr('Tap for the next hand','Touchez pour la main suivante');b=tr('Swipe ↑ to deal again with the same bet','Glissez ↑ pour rejouer la même mise')}
+  else return off();
+  el.innerHTML=`<b>${a}</b><span>${b}</span><button id="tutx">${tr('Skip','Passer')}</button>`;el.hidden=false;
+  $('tutx').onclick=e=>{e.stopPropagation();tut=null;st2.set('bj-tut',1);el.hidden=true};
+}
+setInterval(tutTick,300);
+/* ---- défi du jour : 20 mains, les mêmes cartes de départ pour tout le monde ---- */
+const dayKey=()=>new Date().toISOString().slice(0,10);
+function weekKey(ds){const d=new Date(ds+'T12:00:00Z'),w=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-w+3);const y=d.getUTCFullYear(),j=new Date(Date.UTC(y,0,4));return y+'-W'+String(1+Math.round(((d-j)/864e5-3+(j.getUTCDay()+6)%7)/7)).padStart(2,'0')}
+const hashS=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const mul32=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let chal=null;const CN=20,CBET=100;
+function chalShoe(){const r=mul32(hashS(chal.day+'#'+chal.hand));shoe=[];for(let d=0;d<DECKS;d++)for(const s of SUITS)for(const k of RANKS)shoe.push({r:k,s});
+  for(let i=shoe.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[shoe[i],shoe[j]]=[shoe[j],shoe[i]]}cutAt=0;needShuffle=false;rc=0}
+function chalAbort(){const c=chal;if(!c)return;bank=c.sv.bank+(state==='bet'?0:0);lastBet=c.sv.lastBet;stats=c.sv.stats;coach=c.sv.coach;showCount=c.sv.showCount;chal=null;bet=0;newShoe();save();ui()}
+function chalHist(){return st2.get('bj-chal',{})}
+function weekPoints(){const h=chalHist(),wk=weekKey(dayKey());let p=0,d=0;for(const[k,r]of Object.entries(h))if(weekKey(k)===wk&&r.tot){p+=Math.round(100*r.ok/r.tot);d++}return{p,d,wk}}
+function chalStreak(){const h=chalHist();let n=0,d=new Date(dayKey()+'T12:00:00Z');for(;;){const k=d.toISOString().slice(0,10);if(h[k])n++;else if(k!==dayKey())break;d.setUTCDate(d.getUTCDate()-1);if(n>999)break}return n}
+function chalCard(){const r=chalHist()[dayKey()];
+  ovl(`<h2>${tr('Daily challenge','Défi du jour')}</h2><p class="xs">${tr('20 hands, the same starting cards for every player today. No coach: each decision is scored against basic strategy. One attempt per day.','20 mains, les mêmes cartes de départ pour tous les joueurs aujourd\'hui. Sans coach : chaque décision est notée selon la stratégie de base. Un essai par jour.')}</p>
+   ${r?`<div class="xbig">${r.ok}/${r.tot}</div><p class="xs c">${tr('Today\'s score — come back tomorrow for a new challenge.','Votre score du jour — revenez demain pour un nouveau défi.')}</p>`:''}
+   <div class="xrow">${r?'':`<button class="xbtn" id="xgo">${tr('Start the challenge','Lancer le défi')}</button>`}<button class="xbtn ghost" id="xlb">${tr('Weekly leaderboard','Classement de la semaine')}</button></div><button class="xlink" id="xcl">${tr('Close','Fermer')}</button>`);
+  if($('xgo'))$('xgo').onclick=chalStart;$('xlb').onclick=leaderboard;$('xcl').onclick=ovlClose}
+function chalStart(){ovlClose();if(mp)return;
+  chal={day:dayKey(),hand:0,ok:0,tot:0,net:0,sv:{bank,lastBet,stats:JSON.parse(JSON.stringify(stats)),coach,showCount}};
+  coach=false;showCount=false;bank=2000;lastBet=CBET;bet=0;
+  if(state==='home')startPlay();
+  bank-=CBET;bet=CBET;banner={t:tr('Daily challenge · hand 1/20','Défi du jour · main 1/20'),s:tr('Swipe up to deal — €100 per hand','Glissez vers le haut — 100 € par main'),l:3};ui()}
+function chalAfter(net){chal.net+=net;chal.hand++;
+  if(chal.hand>=CN){setTimeout(chalEnd,1600);return}
+  setTimeout(()=>{if(chal&&state==='done')banner={t:tr(`Hand ${chal.hand+1}/20 next`,`Main ${chal.hand+1}/20 ensuite`),s:tr('Tap to continue','Touchez pour continuer'),l:99}},1400)}
+let lastChal=null;
+function chalEnd(){const c=chal;if(!c)return;const h=chalHist();h[c.day]={ok:c.ok,tot:c.tot,net:c.net};st2.set('bj-chal',h);lastChal={...c,streak:chalStreak()};
+  bank=c.sv.bank;lastBet=c.sv.lastBet;stats=c.sv.stats;coach=c.sv.coach;showCount=c.sv.showCount;chal=null;save();newShoe();
+  bet=0;pendingBet=0;if(state==='done')newRound('place');ui();
+  lbSubmit();chalResult()}
+function chalResult(){const c=lastChal,p=c.tot?Math.round(100*c.ok/c.tot):0,w=weekPoints();
+  ovl(`<h2>${tr('Challenge complete','Défi terminé')}</h2><div class="xbig">${c.ok}/${c.tot}</div><p class="xs c">${tr(`right decisions (${p}%) · result ${c.net>=0?'+':'−'}${fmt(Math.abs(c.net))}`,`décisions justes (${p} %) · résultat ${c.net>=0?'+':'−'}${fmt(Math.abs(c.net))}`)}</p>
+   <p class="xs c">${tr(`Streak: ${c.streak} day${c.streak>1?'s':''} · this week: ${w.p} points`,`Série : ${c.streak} jour${c.streak>1?'s':''} · cette semaine : ${w.p} points`)}</p>
+   <div class="xrow"><button class="xbtn" id="xsh">${tr('Share','Partager')}</button><button class="xbtn ghost" id="xlb">${tr('Leaderboard','Classement')}</button></div><button class="xlink" id="xcl">${tr('Back to the table','Retour à la table')}</button>`);
+  $('xsh').onclick=()=>doShare('chal');$('xlb').onclick=leaderboard;$('xcl').onclick=ovlClose}
+/* ---- classement de la semaine (Firebase, pseudo libre, aucun compte) ---- */
+async function lbNet(){if(!window.Multi){await new Promise((res,rej)=>{const s=document.createElement('script');s.src='multi.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}return window.Multi.net()}
+async function lbSubmit(){const name=st2.get('bj-mp-name',null)||localStorage.getItem('bj-mp-name');if(!name)return false;const w=weekPoints();
+  try{const n=await lbNet();if(!n)return false;await n.set(`lb/${w.wk}/${n.uid}`,{n:String(name).slice(0,16),p:w.p,d:w.d,t:n.now()});return true}catch(e){return false}}
+async function leaderboard(){
+  const name=localStorage.getItem('bj-mp-name')||'';
+  ovl(`<h2>${tr('This week\'s leaderboard','Classement de la semaine')}</h2><p class="xs">${tr('Points: your accuracy in each daily challenge this week (up to 100 per day).','Points : votre justesse à chaque défi du jour de la semaine (jusqu\'à 100 par jour).')}</p><div id="xlbl" class="xlb">${tr('Loading…','Chargement…')}</div>
+   <div class="xname"><input id="xnm" maxlength="16" placeholder="${tr('Your name','Votre pseudo')}" value="${esc2(name.replace(/^"|"$/g,''))}"><button class="xbtn" id="xsv">${tr('Save','Enregistrer')}</button></div><button class="xlink" id="xcl">${tr('Close','Fermer')}</button>`);
+  $('xcl').onclick=ovlClose;
+  $('xsv').onclick=async()=>{const v=$('xnm').value.trim().slice(0,16);if(!v)return;try{localStorage.setItem('bj-mp-name',v)}catch(e){}await lbSubmit();leaderboard()};
+  try{const n=await lbNet();const w=weekPoints();const all=(await n.get(`lb/${w.wk}`))||{};
+    const L=Object.entries(all).map(([u,r])=>({u,...r})).filter(r=>typeof r.p==='number').sort((a,b)=>b.p-a.p||a.t-b.t);
+    const me=L.findIndex(r=>r.u===n.uid),top=L.slice(0,20);
+    $('xlbl').innerHTML=L.length?`<ol>${top.map((r,i)=>`<li class="${r.u===n.uid?'me':''}"><span>${i+1}</span><b>${esc2(r.n)}</b><em>${r.p}</em></li>`).join('')}</ol>${me>=20?`<p class="xs c">${tr('Your rank','Votre rang')} : ${me+1}</p>`:''}`:`<p class="xs c">${tr('No scores yet this week — be the first!','Aucun score cette semaine — soyez le premier !')}</p>`;
+  }catch(e){$('xlbl').innerHTML=`<p class="xs c">${tr('Leaderboard unavailable right now.','Classement indisponible pour le moment.')}</p>`}
+}
+
 window.BJ={mpEnter,mpSync,img,bsMove,whyMove,BUST,I18,FAB4,LBL,LBLFR,hilo,get eu(){return eu},get lang(){return lang},setLang(l){lang=l==='fr'?'fr':'en';try{localStorage.setItem('bj-lang',lang)}catch(e){}hudDirty=true},
   playCoach(withCount){coach=true;$('coachc').checked=true;try{localStorage.setItem('bj-coach','1')}catch(e){}if(withCount!==undefined){showCount=!!withCount;$('countc').checked=showCount;try{localStorage.setItem('bj-count',showCount?'1':'')}catch(e){}}if(state==='home')startPlay();hudDirty=true},
   coachScore:()=>[coachOk,coachMiss],coachOff(){coach=false;$('coachc').checked=false;try{localStorage.setItem('bj-coach','')}catch(e){}hudDirty=true},resetCoach(){coachOk=coachMiss=0;saveCoach()},get coachOn(){return coach},get countOn(){return showCount},
   sound:{flick:()=>flick(),clack:()=>clack(),win:()=>winSnd(false),lose:()=>loseSnd()}};
-const openAcad=()=>{au();if(window.Academy)return Academy.open();const s=document.createElement('script');s.src='academy.js';s.onload=()=>Academy.open();document.head.appendChild(s)};
+const openAcad=id=>{au();id=typeof id==='string'?id:null;const go=()=>id&&Academy.openLesson?Academy.openLesson(id):Academy.open();if(window.Academy)return go();const s=document.createElement('script');s.src='academy.js';s.onload=go;document.head.appendChild(s)};
 $('acad').onclick=openAcad;
 /* multijoueur : chargé à la demande (et tout de suite si on arrive par un lien d'invitation) */
 const openMulti=()=>{au();if(window.Multi)return Multi.open();const s=document.createElement('script');s.src='multi.js';document.head.appendChild(s);s.onload=()=>{if(!/[?&]room=/.test(location.search))Multi.open()}};
 $('mpb').onclick=openMulti;if(/[?&]room=/.test(location.search))openMulti();$('acadb').onclick=()=>{closeSheet();openAcad()};
-$('tohome').onclick=()=>{if(mp){mp.leave();return}if(state!=='bet'||busy)return;bank+=bet;bet=0;pendingBet=0;flying=[];state='home';document.body.classList.add('athome');closeSheet();ui()};
+$('tohome').onclick=()=>{if(mp){mp.leave();return}if(chal)chalAbort();if(state!=='bet'||busy)return;bank+=bet;bet=0;pendingBet=0;flying=[];state='home';document.body.classList.add('athome');closeSheet();ui()};
 document.body.classList.add('athome');
 newShoe();fit();ui();requestAnimationFrame(loop);
 /* mises à jour : on vérifie à chaque lancement et à chaque retour dans l'appli ; si une nouvelle version prend la main

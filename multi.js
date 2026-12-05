@@ -406,7 +406,7 @@ function renderLobby() {
   $('#lv', B).onclick = leave;
 }
 
-window.Multi = { open, joinRoom, leave, get room() { return room; } };
+window.Multi = { open, joinRoom, leave, net: getNet, get room() { return room; } };
 /* opened from an invitation link */
 if (/[?&]room=/.test(location.search)) open();
 })();
